@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Production Hub - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#d6b568}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:12px;padding:18px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#071426;border-radius:9px;padding:15px}
+.stat strong{font-size:25px;color:#d6b568;display:block}
+input,select{width:100%;padding:11px;background:#071426;color:white;border:1px solid #405570;border-radius:7px;margin:8px 0 14px}
+button{padding:10px 15px;border:0;border-radius:7px;background:#d6b568;color:#071426;font-weight:bold;cursor:pointer}
+.item{background:#071426;border-left:4px solid #d6b568;border-radius:8px;padding:14px;margin:10px 0}
+.small{font-size:13px;color:#a9bacd}
+a{color:#d6b568}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES PRODUCTION HUB</h1>
+<p class="small">Pusat pengumpulan dan pengawasan hasil produksi DAVDESIGN AI OFFICE</p>
+
+<div class="panel">
+<h2>Ringkasan Produksi</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Jumlah hasil</span></div>
+<div class="stat"><strong id="projects">0</strong><span>Proyek</span></div>
+<div class="stat"><strong id="departments">0</strong><span>Divisi aktif</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Filter Hasil Produksi</h2>
+
+<label>Proyek</label>
+<select id="projectFilter" onchange="render()">
+<option value="">Semua proyek</option>
+</select>
+
+<label>Divisi</label>
+<select id="departmentFilter" onchange="render()">
+<option value="">Semua divisi</option>
+</select>
+
+</div>
+
+<div class="panel">
+<h2>Hasil Pekerjaan Karyawan</h2>
+<div id="results">Belum ada hasil produksi.</div>
+</div>
+
+<div class="panel">
+<h2>Ekspor Data Produksi</h2>
+<p class="small">Simpan seluruh hasil pekerjaan HARMES sebagai file JSON.</p>
+<button onclick="exportData()">DOWNLOAD DATA PRODUKSI</button>
+</div>
+
+</div>
+
+<script>
+const KEY="davdesign_harmes_agent_outputs";
+
+function read(){
+try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function init(){
+const data=read();
+
+const projectNames=[...new Set(data.map(x=>x.project_title).filter(Boolean))];
+const departmentNames=[...new Set(data.map(x=>x.stage_name).filter(Boolean))];
+
+document.getElementById("projectFilter").innerHTML=
+'<option value="">Semua proyek</option>'+
+projectNames.map(x=>`<option value="${safe(x)}">${safe(x)}</option>`).join("");
+
+document.getElementById("departmentFilter").innerHTML=
+'<option value="">Semua divisi</option>'+
+departmentNames.map(x=>`<option value="${safe(x)}">${safe(x)}</option>`).join("");
+
+render();
+}
+
+function render(){
+const data=read();
+const project=document.getElementById("projectFilter").value;
+const department=document.getElementById("departmentFilter").value;
+
+const filtered=data.filter(x=>
+(!project||x.project_title===project)&&
+(!department||x.stage_name===department)
+);
+
+document.getElementById("total").textContent=data.length;
+document.getElementById("projects").textContent=
+new Set(data.map(x=>x.project_id)).size;
+document.getElementById("departments").textContent=
+new Set(data.map(x=>x.stage_name)).size;
+
+const area=document.getElementById("results");
+
+if(!filtered.length){
+area.innerHTML="Belum ada hasil pekerjaan untuk filter ini.";
+return;
+}
+
+area.innerHTML=filtered.map(x=>`
+<div class="item">
+<strong>${safe(x.title)}</strong>
+<p class="small">${safe(x.project_title)}</p>
+<p>Divisi: ${safe(x.stage_name)}</p>
+<p>Karyawan: ${safe(x.employee)}</p>
+<p>${safe(x.content).slice(0,350)}${x.content.length>350?"...":""}</p>
+${x.file_link?`<a href="${safe(x.file_link)}" target="_blank" rel="noopener">Buka file hasil</a>`:""}
+<p class="small">${safe(x.created_at)}</p>
+</div>
+`).join("");
+}
+
+function exportData(){
+const data=read();
+if(!data.length)return alert("Belum ada data untuk diekspor.");
+
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="davdesign-harmes-production-results.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>
