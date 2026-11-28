@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Strategic Planning</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:90px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item,.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:10px 0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{margin:0}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR STRATEGIC PLANNING</h1>
+<p class="small">Pusat perencanaan strategi, sasaran perusahaan, dan pengembangan DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-director-strategy.html">Director Strategy</a>
+<a class="btn secondary" href="harmes-director-targets.html">Director Targets</a>
+<a class="btn secondary" href="harmes-director-reports.html">Director Reports</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Perencanaan</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total rencana</span></div>
+<div class="stat"><strong id="active">0</strong><span class="small">Sedang berjalan</span></div>
+<div class="stat"><strong id="done">0</strong><span class="small">Selesai</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Rencana Strategis</h2>
+
+<label>Direktur penanggung jawab</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Judul rencana</label>
+<input id="title" placeholder="Contoh: Membangun studio animasi DAVDESIGN">
+
+<label>Kategori strategi</label>
+<select id="category">
+<option>Pengembangan perusahaan</option>
+<option>Produksi animasi</option>
+<option>Pengembangan teknologi AI</option>
+<option>Pengembangan karyawan</option>
+<option>Pengembangan karakter dan IP</option>
+<option>Bisnis dan pendapatan</option>
+<option>Pemasaran dan publikasi</option>
+<option>Pengembangan jangka panjang</option>
+</select>
+
+<label>Jangka waktu</label>
+<select id="period">
+<option>Jangka pendek (0–3 bulan)</option>
+<option>Jangka menengah (3–12 bulan)</option>
+<option>Jangka panjang (1–3 tahun)</option>
+<option>Visi jangka panjang (lebih dari 3 tahun)</option>
+</select>
+
+<label>Tujuan utama</label>
+<textarea id="goal" placeholder="Apa yang ingin dicapai?"></textarea>
+
+<label>Strategi pelaksanaan</label>
+<textarea id="strategy" placeholder="Bagaimana cara mencapai tujuan tersebut?"></textarea>
+
+<label>Hasil yang diharapkan</label>
+<textarea id="result" placeholder="Tuliskan hasil akhir yang diharapkan..."></textarea>
+
+<label>Tanggal mulai</label>
+<input id="start" type="date">
+
+<label>Tenggat waktu</label>
+<input id="deadline" type="date">
+
+<label>Status rencana</label>
+<select id="status">
+<option>Direncanakan</option>
+<option>Berjalan</option>
+<option>Selesai</option>
+<option>Ditunda</option>
+</select>
+
+<button onclick="savePlan()">SIMPAN RENCANA STRATEGIS</button>
+</div>
+
+<div class="panel">
+<h2>Daftar Rencana Strategis</h2>
+<div id="history" class="small">Belum ada rencana.</div>
+<button class="secondary" onclick="downloadReport()">UNDUH LAPORAN TXT</button>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_plans";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function savePlan(){
+const title=document.getElementById("title").value.trim();
+const goal=document.getElementById("goal").value.trim();
+const strategy=document.getElementById("strategy").value.trim();
+
+if(!title||!goal||!strategy){
+alert("Judul, tujuan, dan strategi wajib diisi.");
+return;
+}
+
+const data=read();
+data.push({
+id:"HMP-"+Date.now(),
+director:document.getElementById("director").value,
+title,
+category:document.getElementById("category").value,
+period:document.getElementById("period").value,
+goal,
+strategy,
+result:document.getElementById("result").value.trim(),
+start:document.getElementById("start").value,
+deadline:document.getElementById("deadline").value,
+status:document.getElementById("status").value,
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("title").value="";
+document.getElementById("goal").value="";
+document.getElementById("strategy").value="";
+document.getElementById("result").value="";
+render();
+alert("Rencana strategis berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+document.getElementById("total").textContent=data.length;
+document.getElementById("active").textContent=data.filter(x=>x.status==="Berjalan").length;
+document.getElementById("done").textContent=data.filter(x=>x.status==="Selesai").length;
+
+const area=document.getElementById("history");
+if(!data.length){
+area.textContent="Belum ada rencana strategis.";
+return;
+}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.title)}</h3>
+<p class="small">ID: ${safe(x.id)} | Direktur: ${safe(x.director)}</p>
+<p><b>Kategori:</b> ${safe(x.category)}</p>
+<p><b>Periode:</b> ${safe(x.period)}</p>
+<p><b>Tujuan:</b> ${safe(x.goal)}</p>
+<p><b>Strategi:</b> ${safe(x.strategy)}</p>
+<p><b>Hasil yang diharapkan:</b> ${safe(x.result||"-")}</p>
+<p><b>Mulai:</b> ${safe(x.start||"-")} | <b>Tenggat:</b> ${safe(x.deadline||"-")}</p>
+<p class="small">Status: ${safe(x.status)}</p>
+</div>`).join("");
+}
+
+function downloadReport(){
+const data=read();
+if(!data.length){
+alert("Belum ada rencana untuk diunduh.");
+return;
+}
+
+const content=data.map(x=>[
+"ID: "+x.id,
+"Judul: "+x.title,
+"Direktur: "+x.director,
+"Kategori: "+x.category,
+"Periode: "+x.period,
+"Tujuan: "+x.goal,
+"Strategi: "+x.strategy,
+"Hasil: "+x.result,
+"Mulai: "+x.start,
+"Tenggat: "+x.deadline,
+"Status: "+x.status,
+"-------------------------"
+].join("\n")).join("\n\n");
+
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-DIRECTOR-STRATEGIC-PLANNING.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
