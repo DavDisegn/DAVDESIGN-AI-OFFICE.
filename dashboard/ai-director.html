@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Director - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{background:#071426;color:#fff;font-family:Arial,sans-serif;margin:0}
+.wrap{max-width:1050px;margin:auto;padding:22px}
+.header,.panel{
+ background:#10233b;border:1px solid rgba(201,162,39,.3);
+ border-radius:14px;padding:20px;margin-bottom:18px
+}
+h1,h2{color:#d8b443}
+label{display:block;margin:13px 0 6px}
+input,select,textarea{
+ width:100%;padding:12px;border-radius:8px;
+ border:1px solid #52647a;background:#f5f7fa;color:#111;
+ font-size:14px
+}
+textarea{min-height:100px;resize:vertical}
+button{
+ border:0;border-radius:8px;padding:12px 18px;
+ background:#c9a227;color:#111;font-weight:bold;
+ cursor:pointer;margin-top:15px
+}
+.idea{
+ border:1px solid rgba(201,162,39,.3);
+ border-radius:10px;padding:15px;margin:12px 0;
+ background:#0b1b30;overflow-wrap:anywhere
+}
+.idea h3{color:#e1bd4e}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+.status{color:#63d69a;font-size:13px}
+a{color:#e1bd4e}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="header">
+<h1>DAVDESIGN AI DIRECTOR</h1>
+<p class="muted">Pusat penerimaan ide dan pengaturan produksi animasi.</p>
+<p class="status">● Pusat kendali siap menerima ide</p>
+</header>
+
+<section class="panel">
+<h2>Perintah Produksi Baru</h2>
+<p class="muted">
+Masukkan satu ide animasi. Sistem akan menyimpannya sebagai proyek
+untuk disiapkan ke dalam alur produksi.
+</p>
+
+<form id="directorForm">
+
+<label>Judul Animasi</label>
+<input id="title" required placeholder="Contoh: Petualangan David">
+
+<label>Ide dan Cerita Animasi</label>
+<textarea id="idea" required placeholder="Jelaskan ide cerita animasi secara lengkap..."></textarea>
+
+<label>Gaya Animasi</label>
+<select id="style">
+<option value="Animasi 3D">Animasi 3D</option>
+<option value="Animasi 2D">Animasi 2D</option>
+<option value="Anime">Anime</option>
+<option value="Kartun">Kartun</option>
+</select>
+
+<label>Durasi Video</label>
+<select id="duration">
+<option value="1 menit">1 menit</option>
+<option value="3 menit">3 menit</option>
+<option value="5 menit">5 menit</option>
+<option value="10 menit">10 menit</option>
+<option value="15 menit">15 menit</option>
+<option value="20 menit">20 menit</option>
+</select>
+
+<label>Bahasa</label>
+<select id="language">
+<option value="Bahasa Indonesia">Bahasa Indonesia</option>
+<option value="Bahasa Inggris">Bahasa Inggris</option>
+<option value="Tanpa dialog">Tanpa dialog</option>
+</select>
+
+<label>Target Penonton</label>
+<select id="audience">
+<option value="Anak-anak">Anak-anak</option>
+<option value="Remaja">Remaja</option>
+<option value="Keluarga">Keluarga</option>
+<option value="Umum">Umum</option>
+</select>
+
+<label>Instruksi Tambahan</label>
+<textarea id="notes" placeholder="Pesan khusus untuk tim produksi..."></textarea>
+
+<button type="submit">Simpan Perintah Produksi</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Daftar Perintah Produksi</h2>
+<div id="ideaList" class="muted">Memuat data...</div>
+</section>
+
+<section class="panel">
+<h2>Langkah Selanjutnya</h2>
+<p class="muted">
+1. Masukkan ide animasi di atas.<br>
+2. Buka halaman Alur Produksi untuk membuat tahapan kerja.<br>
+3. Buka Tim Produksi untuk membagikan tugas.<br>
+4. Pantau pengerjaan melalui Monitor Produksi.<br>
+5. Periksa hasil melalui Quality Control.
+</p>
+<p>
+<a href="production-workflow.html">Buka Alur Produksi</a><br><br>
+<a href="production-team.html">Buka Tim Produksi</a><br><br>
+<a href="production-monitor.html">Buka Monitor Produksi</a><br><br>
+<a href="dashboard.html">Kembali ke Dashboard</a>
+</p>
+</section>
+
+</main>
+
+<script>
+const KEY="davdesign_production_requests";
+
+function getIdeas(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function saveIdeas(data){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+document.getElementById("directorForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const ideas=getIdeas();
+
+ const nextNumber=ideas.reduce((max,item)=>{
+  const number=parseInt(String(item.id||"").replace("PRD-",""),10);
+  return Number.isFinite(number)?Math.max(max,number):max;
+ },0)+1;
+
+ const project={
+  id:"PRD-"+String(nextNumber).padStart(3,"0"),
+  title:document.getElementById("title").value.trim(),
+  idea:document.getElementById("idea").value.trim(),
+  style:document.getElementById("style").value,
+  duration:document.getElementById("duration").value,
+  language:document.getElementById("language").value,
+  audience:document.getElementById("audience").value,
+  notes:document.getElementById("notes").value.trim(),
+  status:"Menunggu Alur Produksi",
+  created_at:new Date().toISOString()
+ };
+
+ ideas.push(project);
+ saveIdeas(ideas);
+
+ alert("Perintah produksi berhasil disimpan: "+project.id);
+ this.reset();
+ renderIdeas();
+});
+
+function renderIdeas(){
+ const container=document.getElementById("ideaList");
+ const ideas=getIdeas();
+
+ container.innerHTML="";
+
+ if(!ideas.length){
+  container.textContent="Belum ada perintah produksi.";
+  return;
+ }
+
+ ideas.slice().reverse().forEach(project=>{
+  const card=document.createElement("div");
+  card.className="idea";
+
+  const title=document.createElement("h3");
+  title.textContent=project.title;
+
+  const id=document.createElement("p");
+  id.textContent="ID Proyek: "+project.id;
+
+  const details=document.createElement("p");
+  details.textContent=
+   project.style+" | "+project.duration+" | "+project.language;
+
+  const description=document.createElement("p");
+  description.textContent=project.idea;
+
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent="Status: "+(project.status||"Menunggu");
+
+  card.append(title,id,details,description,status);
+  container.appendChild(card);
+ });
+}
+
+renderIdeas();
+</script>
+</body>
+</html>
