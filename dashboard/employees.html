@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Karyawan AI - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f4f7fb;font-family:Arial,sans-serif}
+.employees-page{max-width:1250px;margin:auto;padding:22px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.back{color:#f4ce78;text-decoration:none;font-size:13px}
+.hero{background:linear-gradient(130deg,#102c4c,#17446a);border:1px solid #315879;border-radius:15px;padding:23px;margin-bottom:20px}
+.hero h1{margin:0 0 10px;font-size:25px}
+.hero p{color:#c6d8e9;font-size:14px;line-height:1.6}
+.tag{display:inline-block;background:#174d3d;color:#9ff0c5;border-radius:20px;padding:7px 12px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.stat-card{background:#10243b;border:1px solid #29435e;border-radius:11px;padding:16px}
+.stat-card small{color:#9eb2c8}
+.stat-card strong{display:block;font-size:27px;color:#f4ce78;margin-top:7px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.toolbar input,.toolbar select{flex:1;min-width:190px;padding:13px;border:1px solid #36516c;border-radius:8px;background:#10243b;color:white;font-size:14px}
+.employee-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.employee-card{background:#10243b;border:1px solid #29435e;border-radius:12px;padding:17px;transition:.2s}
+.employee-card:hover{border-color:#d9ad55;transform:translateY(-2px)}
+.employee-id{font-size:11px;color:#d5b66d;margin-bottom:9px}
+.employee-card h3{color:#f4ce78;margin:0 0 12px;font-size:18px}
+.employee-card p{font-size:13px;color:#c6d5e4;line-height:1.5;margin:7px 0}
+.employee-card .division{color:#f0d28d}
+.badge{display:inline-block;margin-top:9px;background:#1b3a58;border-radius:20px;padding:6px 10px;font-size:10px;color:#bcd4e9}
+.count{color:#f4ce78;margin:16px 0;font-size:13px}
+.message{background:#10243b;border:1px solid #29435e;border-radius:10px;padding:16px;color:#c6d5e4;font-size:13px}
+.error{color:#ff9999}
+button{background:#d9ad55;color:#10243b;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
+footer{text-align:center;color:#758ba2;font-size:11px;padding:25px}
+@media(max-width:600px){
+.employees-page{padding:14px}
+.hero{padding:18px}
+.hero h1{font-size:21px}
+.toolbar{flex-direction:column}
+.toolbar input,.toolbar select{width:100%}
+}
+</style>
+</head>
+
+<body>
+<main class="employees-page">
+
+<div class="topbar">
+<a class="back" href="dashboard.html">← Kembali ke Dashboard</a>
+</div>
+
+<section class="hero">
+<h1>DAVDESIGN AI OFFICE</h1>
+<p>Employee Management Center — pusat data 30 karyawan AI dan delapan divisi operasional DAVDESIGN.</p>
+<span class="tag">EMPLOYEE DATABASE</span>
+</section>
+
+<div class="stats">
+<div class="stat-card">
+<small>Total Karyawan</small>
+<strong id="totalEmployees">0</strong>
+</div>
+<div class="stat-card">
+<small>Jumlah Divisi</small>
+<strong id="totalDivisions">0</strong>
+</div>
+<div class="stat-card">
+<small>Hasil Pencarian</small>
+<strong id="filteredEmployees">0</strong>
+</div>
+</div>
+
+<div class="toolbar">
+<input type="search" id="searchEmployee" placeholder="Cari nama, ID, jabatan...">
+<select id="filterDivision">
+<option value="">Semua Divisi</option>
+</select>
+</div>
+
+<div class="count" id="employeeCount">Memuat database karyawan...</div>
+
+<div class="employee-grid" id="employeeList"></div>
+
+<p class="message error" id="errorMessage" hidden></p>
+
+<footer>DAVDESIGN AI OFFICE • EMPLOYEE MANAGEMENT</footer>
+</main>
+
+<script>
+let employees=[];
+
+const employeeList=document.getElementById("employeeList");
+const employeeCount=document.getElementById("employeeCount");
+const searchInput=document.getElementById("searchEmployee");
+const divisionFilter=document.getElementById("filterDivision");
+const errorMessage=document.getElementById("errorMessage");
+
+async function loadEmployees(){
+try{
+const response=await fetch("../database/employees.json");
+
+if(!response.ok){
+throw new Error("Database karyawan tidak ditemukan.");
+}
+
+const data=await response.json();
+
+if(!Array.isArray(data)){
+throw new Error("Format database harus berupa array JSON.");
+}
+
+employees=data;
+
+const divisions=[...new Set(
+employees.map(employee=>employee.division).filter(Boolean)
+)];
+
+divisions.forEach(division=>{
+const option=document.createElement("option");
+option.value=division;
+option.textContent=division;
+divisionFilter.appendChild(option);
+});
+
+document.getElementById("totalEmployees").textContent=employees.length;
+document.getElementById("totalDivisions").textContent=divisions.length;
+
+displayEmployees(employees);
+
+}catch(error){
+employeeCount.textContent="Database belum dapat dimuat.";
+errorMessage.hidden=false;
+errorMessage.textContent=error.message+
+" Pastikan database/employees.json berisi data JSON yang valid.";
+}
+}
+
+function displayEmployees(data){
+employeeList.innerHTML="";
+employeeCount.textContent="Menampilkan "+data.length+" karyawan";
+document.getElementById("filteredEmployees").textContent=data.length;
+
+if(data.length===0){
+employeeList.innerHTML=
+'<div class="message">Karyawan tidak ditemukan.</div>';
+return;
+}
+
+data.forEach(employee=>{
+const card=document.createElement("article");
+card.className="employee-card";
+
+const id=document.createElement("div");
+id.className="employee-id";
+id.textContent=employee.id||"ID belum tersedia";
+
+const name=document.createElement("h3");
+name.textContent=employee.name||"Nama belum tersedia";
+
+const position=document.createElement("p");
+position.textContent="Jabatan: "+(employee.position||"-");
+
+const division=document.createElement("p");
+division.className="division";
+division.textContent="Divisi: "+(employee.division||"-");
+
+const type=document.createElement("p");
+type.textContent="Tipe: "+(employee.type||"-");
+
+const badge=document.createElement("span");
+badge.className="badge";
+badge.textContent="KARYAWAN DAVDESIGN";
+
+card.append(id,name,position,division,type,badge);
+employeeList.appendChild(card);
+});
+}
+
+function filterEmployees(){
+const keyword=searchInput.value.trim().toLowerCase();
+const division=divisionFilter.value;
+
+const filtered=employees.filter(employee=>{
+const searchable=[
+employee.id,
+employee.name,
+employee.position,
+employee.division,
+employee.type
+].join(" ").toLowerCase();
+
+const matchesKeyword=searchable.includes(keyword);
+const matchesDivision=!division||employee.division===division;
+
+return matchesKeyword&&matchesDivision;
+});
+
+displayEmployees(filtered);
+}
+
+searchInput.addEventListener("input",filterEmployees);
+divisionFilter.addEventListener("change",filterEmployees);
+
+loadEmployees();
+</script>
+</body>
+</html>
