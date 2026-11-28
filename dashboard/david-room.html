@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Direktur Utama | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .room-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .room-header, .room-panel {
+      background: rgba(10, 25, 48, .96);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 14px;
+      padding: 22px;
+      margin: 20px 0;
+    }
+
+    .room-header h1,
+    .room-panel h2 {
+      color: #e5c477;
+    }
+
+    .room-panel textarea,
+    .room-panel input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+    }
+
+    .room-panel button {
+      background: #b99a55;
+      color: #101d30;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .record {
+      border-bottom: 1px solid #b99a55;
+      padding: 12px 0;
+    }
+
+    .record small {
+      color: #d5b66d;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="room-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <section class="room-header">
+      <p>EXECUTIVE OFFICE</p>
+      <h1>Ruang Direktur Utama</h1>
+      <h2>David</h2>
+      <p>ID Karyawan: EMP-001</p>
+      <p>Jabatan: Direktur Utama</p>
+      <p>Divisi: Direksi dan Operasional</p>
+    </section>
+
+    <section class="room-panel">
+      <h2>Instruksi Pimpinan</h2>
+
+      <form id="instructionForm">
+        <textarea
+          id="instructionText"
+          rows="4"
+          placeholder="Tulis instruksi atau arahan pimpinan..."
+          required
+        ></textarea>
+
+        <button type="submit">Simpan Instruksi</button>
+      </form>
+    </section>
+
+    <section class="room-panel">
+      <h2>Prioritas Pekerjaan</h2>
+
+      <form id="priorityForm">
+        <input
+          id="priorityText"
+          type="text"
+          placeholder="Masukkan pekerjaan prioritas..."
+          required
+        >
+
+        <button type="submit">Tambah Prioritas</button>
+      </form>
+
+      <div id="priorityList"></div>
+    </section>
+
+    <section class="room-panel">
+      <h2>Riwayat Instruksi</h2>
+      <div id="instructionList"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const INSTRUCTION_KEY = "davdesign_david_instructions";
+    const PRIORITY_KEY = "davdesign_david_priorities";
+
+    let instructions = JSON.parse(
+      localStorage.getItem(INSTRUCTION_KEY) || "[]"
+    );
+
+    let priorities = JSON.parse(
+      localStorage.getItem(PRIORITY_KEY) || "[]"
+    );
+
+    function renderInstructions() {
+      const container =
+        document.getElementById("instructionList");
+
+      container.innerHTML = "";
+
+      if (instructions.length === 0) {
+        container.textContent = "Belum ada instruksi.";
+        return;
+      }
+
+      [...instructions].reverse().forEach(item => {
+        const record = document.createElement("div");
+        record.className = "record";
+
+        const text = document.createElement("p");
+        text.textContent = item.text;
+
+        const date = document.createElement("small");
+        date.textContent =
+          new Date(item.date).toLocaleString("id-ID");
+
+        record.append(text, date);
+        container.appendChild(record);
+      });
+    }
+
+    function renderPriorities() {
+      const container =
+        document.getElementById("priorityList");
+
+      container.innerHTML = "";
+
+      if (priorities.length === 0) {
+        container.textContent = "Belum ada prioritas.";
+        return;
+      }
+
+      priorities.forEach((item, index) => {
+        const record = document.createElement("div");
+        record.className = "record";
+
+        const label = document.createElement("p");
+        label.textContent = item;
+
+        const remove = document.createElement("button");
+        remove.textContent = "Selesai / Hapus";
+
+        remove.addEventListener("click", () => {
+          priorities.splice(index, 1);
+
+          localStorage.setItem(
+            PRIORITY_KEY,
+            JSON.stringify(priorities)
+          );
+
+          renderPriorities();
+        });
+
+        record.append(label, remove);
+        container.appendChild(record);
+      });
+    }
+
+    document.getElementById("instructionForm")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        const text =
+          document.getElementById("instructionText")
+            .value.trim();
+
+        instructions.push({
+          text,
+          date: new Date().toISOString()
+        });
+
+        localStorage.setItem(
+          INSTRUCTION_KEY,
+          JSON.stringify(instructions)
+        );
+
+        event.target.reset();
+        renderInstructions();
+      });
+
+    document.getElementById("priorityForm")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        const text =
+          document.getElementById("priorityText")
+            .value.trim();
+
+        priorities.push(text);
+
+        localStorage.setItem(
+          PRIORITY_KEY,
+          JSON.stringify(priorities)
+        );
+
+        event.target.reset();
+        renderPriorities();
+      });
+
+    renderInstructions();
+    renderPriorities();
+  </script>
+</body>
+</html>
