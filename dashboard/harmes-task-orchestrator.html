@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Task Orchestrator - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#d6b568}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:12px;padding:18px;margin:16px 0}
+.item{background:#071426;border:1px solid #29415c;border-left:4px solid #d6b568;border-radius:8px;padding:14px;margin:12px 0}
+select,textarea{width:100%;padding:11px;background:#071426;color:white;border:1px solid #405570;border-radius:7px;margin:8px 0}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6b568;color:#071426;border:0;border-radius:7px;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px 4px 5px 0}
+.secondary{background:#29415c;color:white}
+.small{font-size:13px;color:#a9bacd;line-height:1.6}
+.badge{display:inline-block;padding:5px 9px;border-radius:6px;background:#29415c;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#071426;padding:13px;border-radius:8px;border:1px solid #29415c}
+.stat strong{display:block;font-size:24px;color:#d6b568;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES TASK ORCHESTRATOR</h1>
+<p class="small">Pengatur urutan tugas, kesiapan pekerjaan, dan koordinasi antar divisi DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">← HARMES Control Center</a>
+<a class="btn secondary" href="harmes-agent-center.html">Agent Center</a>
+<a class="btn secondary" href="harmes-handoff-center.html">Handoff Center</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Tugas</h2>
+<div class="stats">
+<div class="stat">Total Tahap<strong id="total">0</strong></div>
+<div class="stat">Selesai<strong id="done">0</strong></div>
+<div class="stat">Menunggu<strong id="waiting">0</strong></div>
+<div class="stat">Siap Diteruskan<strong id="ready">0</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Pilih Proyek</h2>
+<select id="project"></select>
+<button onclick="loadProject()">PERIKSA TUGAS</button>
+</div>
+
+<div class="panel">
+<h2>Urutan Pekerjaan</h2>
+<div id="tasks" class="small">Pilih proyek terlebih dahulu.</div>
+</div>
+
+</div>
+
+<script>
+const WORKFLOW_KEY="davdesign_harmes_workflows";
+const OUTPUT_KEY="davdesign_harmes_agent_outputs";
+
+function read(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(data)?data:[];
+}catch(e){return []}
+}
+
+function saveWorkflows(data){
+localStorage.setItem(WORKFLOW_KEY,JSON.stringify(data));
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function init(){
+const workflows=read(WORKFLOW_KEY);
+const select=document.getElementById("project");
+
+if(!workflows.length){
+select.innerHTML='<option value="">Belum ada proyek</option>';
+return;
+}
+
+select.innerHTML='<option value="">Pilih proyek</option>'+
+workflows.map(w=>
+`<option value="${safe(w.id)}">${safe(w.project_title||w.id)}</option>`
+).join("");
+
+if(workflows.length===1){
+select.value=workflows[0].id;
+loadProject();
+}
+}
+
+function loadProject(){
+const id=document.getElementById("project").value;
+const workflow=read(WORKFLOW_KEY).find(w=>w.id===id);
+const area=document.getElementById("tasks");
+
+if(!workflow){
+area.textContent="Proyek tidak ditemukan.";
+updateStats([]);
+return;
+}
+
+const outputs=read(OUTPUT_KEY);
+const stages=Array.isArray(workflow.stages)?workflow.stages:[];
+
+let done=0,waiting=0,ready=0;
+
+area.innerHTML=stages.map((stage,index)=>{
+const stageOutputs=outputs.filter(o=>
+o.workflow_id===workflow.id&&o.stage_name===stage.name
+);
+
+const hasOutput=stageOutputs.length>0;
+const previous=stages[index-1];
+
+const previousOutputs=previous?outputs.filter(o=>
+o.workflow_id===workflow.id&&o.stage_name===previous.name
+):[];
+
+const previousReady=index===0||(
+previous.status==="Selesai"&&previousOutputs.length>0
+);
+
+const isDone=stage.status==="Selesai"&&hasOutput;
+if(isDone)done++;
+else waiting++;
+
+if(previousReady&&hasOutput)ready++;
+
+const statusOptions=["Menunggu","Sedang Dikerjakan","Selesai"].map(s=>
+`<option value="${s}" ${stage.status===s?"selected":""}>${s}</option>`
+).join("");
+
+return `
+<div class="item">
+<strong>${index+1}. ${safe(stage.name)}</strong>
+<p class="small">Penanggung jawab: ${safe(stage.employee)}</p>
+<p>Status: <span class="badge">${safe(stage.status||"Menunggu")}</span></p>
+<p class="small">Hasil kerja tercatat: ${stageOutputs.length}</p>
+<p class="small">Tahap sebelumnya: ${index===0?"Tahap pertama":previousReady?"Siap diteruskan":"Belum siap"}</p>
+<label class="small">Perbarui status:</label>
+<select onchange="changeStatus('${safe(workflow.id)}',${index},this.value)">
+${statusOptions}
+</select>
+${!hasOutput?'<p class="small">Belum ada hasil kerja. Catat hasilnya melalui Agent Center.</p>':""}
+</div>`;
+}).join("");
+
+updateStats(stages);
+}
+
+function changeStatus(workflowId,index,status){
+const workflows=read(WORKFLOW_KEY);
+const workflow=workflows.find(w=>w.id===workflowId);
+
+if(!workflow||!workflow.stages[index])return;
+
+const outputs=read(OUTPUT_KEY);
+const stage=workflow.stages[index];
+
+if(status==="Selesai"){
+const hasOutput=outputs.some(o=>
+o.workflow_id===workflowId&&o.stage_name===stage.name
+);
+if(!hasOutput){
+alert("Tahap belum dapat diselesaikan. Catat hasil kerja terlebih dahulu di Agent Center.");
+loadProject();
+return;
+}
+}
+
+if(index>0&&status==="Sedang Dikerjakan"){
+const previous=workflow.stages[index-1];
+const previousHasOutput=outputs.some(o=>
+o.workflow_id===workflowId&&o.stage_name===previous.name
+);
+if(previous.status!=="Selesai"||!previousHasOutput){
+alert("Tahap sebelumnya belum selesai dan belum memiliki hasil kerja.");
+loadProject();
+return;
+}
+}
+
+workflow.stages[index].status=status;
+saveWorkflows(workflows);
+loadProject();
+}
+
+function updateStats(stages){
+document.getElementById("total").textContent=stages.length;
+document.getElementById("done").textContent=
+stages.filter(s=>s.status==="Selesai").length;
+document.getElementById("waiting").textContent=
+stages.filter(s=>s.status!=="Selesai").length;
+document.getElementById("ready").textContent=
+stages.filter((s,i)=>{
+if(i===0)return true;
+const previous=stages[i-1];
+return previous.status==="Selesai";
+}).length;
+}
+
+init();
+</script>
+</body>
+</html>
