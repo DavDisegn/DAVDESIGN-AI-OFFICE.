@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Decision Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+label{display:block;margin:13px 0 7px;color:#d8e3f0}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:110px;resize:vertical}
+button{background:#d6ad60;color:#101827;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;margin:7px 5px 0 0;cursor:pointer}
+.secondary{background:#29415d;color:white}
+.entry{padding:14px;background:#071426;border:1px solid #29415d;border-radius:9px;margin:12px 0}
+.muted{color:#aebdd0;font-size:13px}
+.status{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DECISION CENTER</h1>
+<p class="muted">Pusat keputusan resmi dan persetujuan manajemen DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<h2>Buat Keputusan Baru</h2>
+
+<label>Proyek</label>
+<select id="project">
+<option value="">Pilih proyek</option>
+</select>
+
+<label>Pengambil Keputusan</label>
+<select id="director">
+<option value="EMP-001">David - Direktur Utama</option>
+<option value="EMP-002">Dika - Direktur</option>
+<option value="EMP-003">Musa - Direktur</option>
+<option value="EMP-004">Nara - Manajer Operasional</option>
+</select>
+
+<label>Judul Keputusan</label>
+<input id="title" placeholder="Contoh: Menyetujui desain karakter utama">
+
+<label>Jenis Keputusan</label>
+<select id="type">
+<option>Persetujuan</option>
+<option>Penolakan</option>
+<option>Revisi</option>
+<option>Prioritas Produksi</option>
+<option>Perubahan Anggaran</option>
+<option>Perubahan Jadwal</option>
+<option>Lainnya</option>
+</select>
+
+<label>Hasil Keputusan</label>
+<select id="result">
+<option>Disetujui</option>
+<option>Ditolak</option>
+<option>Perlu Revisi</option>
+<option>Ditunda</option>
+</select>
+
+<label>Alasan dan Pertimbangan</label>
+<textarea id="reason" placeholder="Jelaskan alasan keputusan ini..."></textarea>
+
+<label>Instruksi untuk Karyawan</label>
+<textarea id="instruction" placeholder="Tuliskan tindakan yang harus dilakukan..."></textarea>
+
+<button onclick="saveDecision()">Simpan Keputusan</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>Daftar Keputusan</h2>
+<input id="search" placeholder="Cari keputusan atau proyek..." oninput="render()">
+<div id="list"></div>
+</div>
+
+<div class="panel">
+<h2>Arsip Keputusan</h2>
+<button onclick="exportData()">Download Arsip JSON</button>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const KEY="davdesign_harmes_decisions";
+const WORKFLOW_KEY="davdesign_harmes_workflows";
+
+function memories(){
+ return JSON.parse(localStorage.getItem(KEY)||"[]");
+}
+
+function loadProjects(){
+ const projects=JSON.parse(localStorage.getItem(WORKFLOW_KEY)||"[]");
+ const select=document.getElementById("project");
+ projects.forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.project_title||p.title||p.id;
+  select.appendChild(option);
+ });
+}
+
+function saveDecision(){
+ const project=document.getElementById("project").value;
+ const title=document.getElementById("title").value.trim();
+ const reason=document.getElementById("reason").value.trim();
+
+ if(!project||!title||!reason){
+  alert("Pilih proyek, isi judul, dan tulis alasan keputusan.");
+  return;
+ }
+
+ const projects=JSON.parse(localStorage.getItem(WORKFLOW_KEY)||"[]");
+ const selected=projects.find(p=>p.id===project);
+ const director=document.getElementById("director");
+
+ const data=memories();
+ data.unshift({
+  id:"DEC-"+Date.now(),
+  project_id:project,
+  project_title:selected?(selected.project_title||selected.title||selected.id):project,
+  director_id:director.value,
+  director_name:director.options[director.selectedIndex].text,
+  title:title,
+  type:document.getElementById("type").value,
+  result:document.getElementById("result").value,
+  reason:reason,
+  instruction:document.getElementById("instruction").value.trim(),
+  created_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(KEY,JSON.stringify(data));
+ document.getElementById("title").value="";
+ document.getElementById("reason").value="";
+ document.getElementById("instruction").value="";
+ document.getElementById("message").textContent="Keputusan berhasil disimpan.";
+ render();
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const data=memories().filter(d=>
+  [d.title,d.project_title,d.director_name,d.reason,d.instruction,d.result]
+  .join(" ").toLowerCase().includes(query)
+ );
+
+ const box=document.getElementById("list");
+ if(!data.length){
+  box.innerHTML="<p class='muted'>Belum ada keputusan tersimpan.</p>";
+  return;
+ }
+
+ box.innerHTML=data.map(d=>`
+  <div class="entry">
+   <h3>${escapeHTML(d.title)}</h3>
+   <p class="status">${escapeHTML(d.result)} · ${escapeHTML(d.type)}</p>
+   <p class="muted">Proyek: ${escapeHTML(d.project_title)}</p>
+   <p class="muted">Diputuskan oleh: ${escapeHTML(d.director_name)}</p>
+   <p><b>Alasan:</b><br>${escapeHTML(d.reason).replace(/\n/g,"<br>")}</p>
+   <p><b>Instruksi:</b><br>${escapeHTML(d.instruction||"-").replace(/\n/g,"<br>")}</p>
+   <p class="muted">ID: ${escapeHTML(d.id)} | ${new Date(d.created_at).toLocaleString("id-ID")}</p>
+   <button class="secondary" onclick="deleteDecision('${d.id}')">Hapus</button>
+  </div>
+ `).join("");
+}
+
+function deleteDecision(id){
+ if(!confirm("Hapus keputusan ini?"))return;
+ localStorage.setItem(KEY,JSON.stringify(memories().filter(d=>d.id!==id)));
+ render();
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(memories(),null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="DAVDESIGN-HARMES-DECISIONS.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+loadProjects();
+render();
+</script>
+</body>
+</html>
