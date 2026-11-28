@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVDESIGN Motion & Video Studio</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.item{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111}
+textarea{min-height:85px;resize:vertical}
+button{padding:11px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:6px 5px 6px 0}
+button.danger{background:#a83232;color:white}
+.muted{font-size:13px;color:#aebaca;line-height:1.6}
+a{color:#e1bd4e}
+.result{background:#091a2e;border-radius:9px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+video{width:100%;max-height:320px;background:#000;border-radius:8px;margin-top:10px}
+audio{width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.status{color:#63d69a;font-size:13px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN MOTION & VIDEO STUDIO</h1>
+<p class="muted">Studio pengaturan gerakan karakter, ekspresi wajah, lip-sync, video, audio, dan subtitle.</p>
+<p class="status">● Character Motion Workspace</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<select id="project">
+<option value="">Pilih proyek animasi</option>
+</select>
+<div id="projectInfo" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>2. Character Animation — Gerakan Karakter</h2>
+
+<label>Nama Adegan</label>
+<input id="motionScene" placeholder="Contoh: David berjalan memasuki ruangan">
+
+<label>Nama Karakter</label>
+<select id="motionCharacter">
+<option value="">Pilih karakter</option>
+</select>
+
+<label>Gerakan Mulut (Lip Sync)</label>
+<select id="mouth">
+<option>Diam / Mulut tertutup</option>
+<option>Berbicara normal</option>
+<option>Membuka dan menutup mengikuti dialog</option>
+<option>Berbicara cepat</option>
+<option>Berbicara pelan</option>
+<option>Berteriak</option>
+<option>Tersenyum tanpa berbicara</option>
+</select>
+
+<label>Sinkronisasi Dialog</label>
+<select id="lipSync">
+<option>Sinkronisasi otomatis mengikuti audio</option>
+<option>Sinkronisasi berdasarkan teks dialog</option>
+<option>Gerakan mulut manual</option>
+<option>Tidak menggunakan lip-sync</option>
+</select>
+
+<label>Gerakan Tangan</label>
+<select id="hands">
+<option>Tangan diam</option>
+<option>Melambaikan tangan</option>
+<option>Menunjuk ke depan</option>
+<option>Mengangkat kedua tangan</option>
+<option>Menggerakkan tangan saat berbicara</option>
+<option>Menyilangkan tangan</option>
+<option>Memegang benda</option>
+<option>Berjalan sambil mengayunkan tangan</option>
+</select>
+
+<label>Gerakan Tubuh dan Kaki</label>
+<select id="body">
+<option>Berdiri diam</option>
+<option>Berjalan maju</option>
+<option>Berjalan mundur</option>
+<option>Berlari</option>
+<option>Melompat</option>
+<option>Duduk</option>
+<option>Berdiri dari kursi</option>
+<option>Menoleh ke kiri</option>
+<option>Menoleh ke kanan</option>
+<option>Membungkuk</option>
+<option>Berjalan mendekati kamera</option>
+</select>
+
+<label>Ekspresi Wajah</label>
+<select id="face">
+<option>Ekspresi normal</option>
+<option>Tersenyum</option>
+<option>Tertawa</option>
+<option>Marah</option>
+<option>Sedih</option>
+<option>Takut</option>
+<option>Terkejut</option>
+<option>Bingung</option>
+<option>Berkedip alami</option>
+</select>
+
+<label>Gerakan Kepala</label>
+<select id="head">
+<option>Gerakan kepala alami</option>
+<option>Mengangguk</option>
+<option>Menggeleng</option>
+<option>Menoleh kiri dan kanan</option>
+<option>Menunduk</option>
+<option>Mengangkat kepala</option>
+</select>
+
+<label>Kecepatan Gerakan</label>
+<select id="speed">
+<option>Pelan dan natural</option>
+<option>Normal</option>
+<option>Cepat</option>
+<option>Sangat cepat</option>
+</select>
+
+<label>Durasi Gerakan (detik)</label>
+<input id="motionDuration" type="number" min="1" value="5">
+
+<label>Dialog Karakter</label>
+<textarea id="motionDialogue" placeholder="Tuliskan kalimat yang diucapkan karakter..."></textarea>
+
+<label>Link Audio Dialog (opsional)</label>
+<input id="motionAudio" type="url" placeholder="https://...">
+
+<label>Instruksi Gerakan Tambahan</label>
+<textarea id="motionExtra" placeholder="Contoh: David berjalan tiga langkah, berhenti, lalu mengangkat tangan kanan sambil tersenyum."></textarea>
+
+<button id="generateMotion">Buat Instruksi Gerakan</button>
+<div id="motionPrompt" class="result">Instruksi gerakan akan tampil di sini.</div>
+<button id="saveMotion" disabled>Simpan Gerakan</button>
+</section>
+
+<section class="panel">
+<h2>3. Daftar Gerakan Tersimpan</h2>
+<div id="motionList"></div>
+</section>
+
+<section class="panel">
+<h2>4. Tambahkan Klip Video</h2>
+
+<label>Judul Adegan</label>
+<input id="clipTitle" placeholder="Contoh: Adegan 1 - Pembukaan">
+
+<label>Nomor Urutan</label>
+<input id="clipOrder" type="number" min="1" value="1">
+
+<label>Tautan Video Adegan</label>
+<input id="clipUrl" type="url" placeholder="https://...">
+
+<label>Durasi (detik)</label>
+<input id="clipDuration" type="number" min="1" value="5">
+
+<button id="addClip">Tambahkan Klip</button>
+<div id="clips"></div>
+</section>
+
+<section class="panel">
+<h2>5. Audio Dialog dan Musik</h2>
+
+<label>Jenis Audio</label>
+<select id="audioType">
+<option>Dialog Karakter</option>
+<option>Musik Latar</option>
+<option>Efek Suara</option>
+<option>Narasi</option>
+</select>
+
+<label>Nama Audio</label>
+<input id="audioTitle" placeholder="Contoh: Dialog David">
+
+<label>Tautan File Audio</label>
+<input id="audioUrl" type="url" placeholder="https://...">
+
+<label>Waktu Mulai (detik)</label>
+<input id="audioStart" type="number" min="0" value="0">
+
+<button id="addAudio">Tambahkan Audio</button>
+<div id="audioList"></div>
+</section>
+
+<section class="panel">
+<h2>6. Subtitle</h2>
+
+<label>Waktu Mulai</label>
+<input id="subStart" placeholder="00:00:01,000">
+
+<label>Waktu Selesai</label>
+<input id="subEnd" placeholder="00:00:04,000">
+
+<label>Nama Karakter</label>
+<input id="subCharacter" placeholder="David">
+
+<label>Teks Subtitle</label>
+<textarea id="subText" placeholder="Tuliskan dialog atau narasi..."></textarea>
+
+<button id="addSubtitle">Tambahkan Subtitle</button>
+<div id="subtitleList"></div>
+<button id="downloadSrt">Unduh Subtitle SRT</button>
+</section>
+
+<section class="panel">
+<h2>7. Pengaturan Video Final</h2>
+
+<div class="grid">
+<div>
+<label>Rasio Video</label>
+<select id="ratio">
+<option>16:9</option>
+<option>9:16</option>
+<option>1:1</option>
+</select>
+</div>
+<div>
+<label>Resolusi</label>
+<select id="resolution">
+<option>720p</option>
+<option selected>1080p</option>
+<option>4K</option>
+</select>
+</div>
+<div>
+<label>Frame Rate</label>
+<select id="fps">
+<option>24 FPS</option>
+<option>25 FPS</option>
+<option>30 FPS</option>
+<option>60 FPS</option>
+</select>
+</div>
+<div>
+<label>Bahasa Subtitle</label>
+<select id="language">
+<option>Indonesia</option>
+<option>English</option>
+<option>Multibahasa</option>
+</select>
+</div>
+</div>
+
+<label>Judul Video Final</label>
+<input id="finalTitle" placeholder="Judul video animasi">
+
+<label>Catatan Editing</label>
+<textarea id="editingNotes" placeholder="Transisi, warna, tempo, dan instruksi editing..."></textarea>
+
+<button id="saveProject">Simpan Rancangan Editing</button>
+<div id="savedProjects"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="animation-studio.html">Animation Studio</a></p>
+<p><a href="voice-sound-studio.html">Voice & Sound Studio</a></p>
+<p><a href="storyboard-studio.html">Storyboard Studio</a></p>
+<p><a href="quality-control.html">Quality Control</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const CHARACTER_KEY="davdesign_character_identity";
+const MOTION_KEY="davdesign_character_motions";
+const CLIP_KEY="davdesign_editing_clips";
+const AUDIO_KEY="davdesign_editing_audio";
+const SUB_KEY="davdesign_editing_subtitles";
+const EDIT_KEY="davdesign_editing_projects";
+
+const $=id=>document.getElementById(id);
+let currentMotionPrompt="";
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+function validUrl(value){
+ if(!value)return true;
+ try{
+  const u=new URL(value);
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch(e){return false}
+}
+function projectId(){return $("project").value}
+
+function loadProjects(){
+ read(PROJECT_KEY).forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.title;
+  $("project").appendChild(o);
+ });
+}
+
+function loadCharacters(){
+ read(CHARACTER_KEY).forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c.id;
+  o.textContent=c.name+" ("+c.id+")";
+  $("motionCharacter").appendChild(o);
+ });
+}
+
+$("project").addEventListener("change",()=>{
+ const p=read(PROJECT_KEY).find(x=>x.id===projectId());
+ $("projectInfo").textContent=p?"Proyek: "+p.title:"";
+ renderAll();
+});
+
+function buildMotion(){
+ const character=read(CHARACTER_KEY).find(c=>c.id===$("motionCharacter").value);
+ const scene=$("motionScene").value.trim();
+
+ if(!projectId()||!character||!scene){
+  alert("Pilih proyek, karakter, dan isi nama adegan.");
+  return;
+ }
+
+ if(!validUrl($("motionAudio").value.trim())){
+  alert("Link audio dialog tidak valid.");
+  return;
+ }
+
+ currentMotionPrompt=
+ "DAVDESIGN CHARACTER ANIMATION INSTRUCTIONS\n\n"+
+ "SCENE: "+scene+"\n"+
+ "CHARACTER: "+character.name+"\n"+
+ "CHARACTER ID: "+character.id+"\n"+
+ "CHARACTER APPEARANCE: "+(character.appearance||"-")+"\n"+
+ "CLOTHING: "+(character.clothes||"-")+"\n"+
+ "ACCESSORIES: "+(character.accessories||"-")+"\n\n"+
+ "MOUTH MOVEMENT: "+$("mouth").value+"\n"+
+ "LIP SYNC: "+$("lipSync").value+"\n"+
+ "HAND MOVEMENT: "+$("hands").value+"\n"+
+ "BODY AND LEG MOVEMENT: "+$("body").value+"\n"+
+ "FACIAL EXPRESSION: "+$("face").value+"\n"+
+ "HEAD MOVEMENT: "+$("head").value+"\n"+
+ "MOVEMENT SPEED: "+$("speed").value+"\n"+
+ "DURATION: "+$("motionDuration").value+" seconds\n"+
+ "DIALOGUE: "+$("motionDialogue").value+"\n"+
+ "DIALOGUE AUDIO: "+$("motionAudio").value+"\n"+
+ "ADDITIONAL INSTRUCTIONS: "+$("motionExtra").value+"\n\n"+
+ "ANIMATION QUALITY REQUIREMENTS:\n"+
+ "- Keep the character's identity and appearance consistent.\n"+
+ "- Animate mouth movements naturally during speech.\n"+
+ "- Synchronize mouth shapes with spoken audio when supported.\n"+
+ "- Animate hands, arms, legs and body smoothly.\n"+
+ "- Use natural blinking and facial expressions.\n"+
+ "- Avoid stiff movements and unnatural body positions.\n"+
+ "- Maintain correct anatomy and character proportions.\n"+
+ "- Maintain visual continuity between frames.\n";
+
+ $("motionPrompt").textContent=currentMotionPrompt;
+ $("saveMotion").disabled=false;
+}
+
+$("generateMotion").addEventListener("click",buildMotion);
+
+$("saveMotion").addEventListener("click",()=>{
+ if(!currentMotionPrompt)return;
+
+ const character=read(CHARACTER_KEY).find(c=>c.id===$("motionCharacter").value);
+
+ const data=read(MOTION_KEY);
+ data.push({
+  id:"MOT-"+Date.now(),
+  production_id:projectId(),
+  scene:$("motionScene").value.trim(),
+  character_id:character.id,
+  character_name:character.name,
+  mouth:$("mouth").value,
+  lip_sync:$("lipSync").value,
+  hands:$("hands").value,
+  body:$("body").value,
+  face:$("face").value,
+  head:$("head").value,
+  speed:$("speed").value,
+  duration:Number($("motionDuration").value)||5,
+  dialogue:$("motionDialogue").value,
+  audio:$("motionAudio").value.trim(),
+  prompt:currentMotionPrompt,
+  status:"Menunggu Produksi",
+  created_at:new Date().toISOString()
+ });
+
+ save(MOTION_KEY,data);
+ currentMotionPrompt="";
+ $("motionPrompt").textContent="Instruksi gerakan berhasil disimpan.";
+ $("saveMotion").disabled=true;
+ renderAll();
+ alert("Instruksi gerakan karakter tersimpan.");
+});
+
+function renderMotions(){
+ const area=$("motionList");
+ area.innerHTML="";
+ const data=read(MOTION_KEY).filter(x=>x.production_id===projectId());
+
+ if(!projectId()){
+  area.textContent="Pilih proyek terlebih dahulu.";
+  return;
+ }
+ if(!data.length){
+  area.textContent="Belum ada gerakan karakter.";
+  return;
+ }
+
+ data.slice().reverse().forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("h3");
+  title.textContent=item.scene+" — "+item.character_name;
+
+  const details=document.createElement("p");
+  details.textContent=
+   "Mulut: "+item.mouth+
+   "\nTangan: "+item.hands+
+   "\nTubuh: "+item.body+
+   "\nWajah: "+item.face+
+   "\nStatus: "+item.status;
+
+  const prompt=document.createElement("details");
+  const summary=document.createElement("summary");
+  summary.textContent="Lihat instruksi lengkap";
+  const content=document.createElement("p");
+  content.textContent=item.prompt;
+  prompt.append(summary,content);
+
+  const copy=document.createElement("button");
+  copy.textContent="Salin Instruksi";
+  copy.addEventListener("click",()=>copyText(item.prompt));
+
+  card.append(title,details,prompt,copy);
+  area.appendChild(card);
+ });
+}
+
+function copyText(text){
+ const t=document.createElement("textarea");
+ t.value=text;
+ document.body.appendChild(t);
+ t.select();
+ document.execCommand("copy");
+ t.remove();
+ alert("Berhasil disalin.");
+}
+
+$("addClip").addEventListener("click",()=>{
+ const title=$("clipTitle").value.trim();
+ const url=$("clipUrl").value.trim();
+
+ if(!projectId()||!title||!validUrl(url)||!url){
+  alert("Pilih proyek, isi judul, dan tautan video yang valid.");
+  return;
+ }
+
+ const data=read(CLIP_KEY);
+ data.push({
+  id:"CLP-"+Date.now(),
+  production_id:projectId(),
+  title,
+  order:Number($("clipOrder").value)||1,
+  url,
+  duration:Number($("clipDuration").value)||5
+ });
+
+ save(CLIP_KEY,data);
+ $("clipTitle").value="";
+ $("clipUrl").value="";
+ renderAll();
+});
+
+$("addAudio").addEventListener("click",()=>{
+ const title=$("audioTitle").value.trim();
+ const url=$("audioUrl").value.trim();
+
+ if(!projectId()||!title||!url||!validUrl(url)){
+  alert("Pilih proyek dan masukkan nama serta tautan audio yang valid.");
+  return;
+ }
+
+ const data=read(AUDIO_KEY);
+ data.push({
+  id:"AUD-"+Date.now(),
+  production_id:projectId(),
+  type:$("audioType").value,
+  title,
+  url,
+  start:Number($("audioStart").value)||0
+ });
+
+ save(AUDIO_KEY,data);
+ $("audioTitle").value="";
+ $("audioUrl").value="";
+ renderAll();
+});
+
+$("addSubtitle").addEventListener("click",()=>{
+ const start=$("subStart").value.trim();
+ const end=$("subEnd").value.trim();
+ const text=$("subText").value.trim();
+
+ if(!projectId()||!start||!end||!text){
+  alert("Lengkapi semua data subtitle.");
+  return;
+ }
+
+ const data=read(SUB_KEY);
+ data.push({
+  id:"SUB-"+Date.now(),
+  production_id:projectId(),
+  start,end,
+  character:$("subCharacter").value.trim(),
+  text
+ });
+
+ save(SUB_KEY,data);
+ $("subStart").value="";
+ $("subEnd").value="";
+ $("subCharacter").value="";
+ $("subText").value="";
+ renderAll();
+});
+
+function renderClips(){
+ const area=$("clips");
+ area.innerHTML="";
+ read(CLIP_KEY)
+ .filter(x=>x.production_id===projectId())
+ .sort((a,b)=>a.order-b.order)
+ .forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("h3");
+  title.textContent=item.order+". "+item.title;
+  const video=document.createElement("video");
+  video.controls=true;
+  video.preload="metadata";
+  video.src=item.url;
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus";
+  remove.addEventListener("click",()=>{
+   save(CLIP_KEY,read(CLIP_KEY).filter(x=>x.id!==item.id));
+   renderAll();
+  });
+  card.append(title,video,remove);
+  area.appendChild(card);
+ });
+}
+
+function renderAudio(){
+ const area=$("audioList");
+ area.innerHTML="";
+ read(AUDIO_KEY).filter(x=>x.production_id===projectId()).forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("strong");
+  title.textContent=item.type+": "+item.title;
+  const audio=document.createElement("audio");
+  audio.controls=true;
+  audio.src=item.url;
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus";
+  remove.addEventListener("click",()=>{
+   save(AUDIO_KEY,read(AUDIO_KEY).filter(x=>x.id!==item.id));
+   renderAll();
+  });
+  card.append(title,audio,remove);
+  area.appendChild(card);
+ });
+}
+
+function renderSubtitles(){
+ const area=$("subtitleList");
+ area.innerHTML="";
+ read(SUB_KEY).filter(x=>x.production_id===projectId()).forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const text=document.createElement("p");
+  text.textContent=item.start+" → "+item.end+
+   " | "+(item.character?item.character+": ":"")+item.text;
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus";
+  remove.addEventListener("click",()=>{
+   save(SUB_KEY,read(SUB_KEY).filter(x=>x.id!==item.id));
+   renderAll();
+  });
+  card.append(text,remove);
+  area.appendChild(card);
+ });
+}
+
+function renderSaved(){
+ const area=$("savedProjects");
+ area.innerHTML="";
+ read(EDIT_KEY).filter(x=>x.production_id===projectId()).slice().reverse().forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("h3");
+  title.textContent=item.title;
+  const info=document.createElement("p");
+  info.textContent=item.ratio+" | "+item.resolution+" | "+item.fps;
+  const notes=document.createElement("p");
+  notes.textContent=item.notes||"Tidak ada catatan.";
+  card.append(title,info,notes);
+  area.appendChild(card);
+ });
+}
+
+function renderAll(){
+ renderMotions();
+ renderClips();
+ renderAudio();
+ renderSubtitles();
+ renderSaved();
+}
+
+function srtTime(value){
+ return /^\d{2}:\d{2}:\d{2},\d{3}$/.test(value);
+}
+
+$("downloadSrt").addEventListener("click",()=>{
+ const data=read(SUB_KEY).filter(x=>x.production_id===projectId());
+ if(!data.length){alert("Belum ada subtitle.");return;}
+
+ if(data.some(x=>!srtTime(x.start)||!srtTime(x.end))){
+  alert("Gunakan format HH:MM:SS,mmm. Contoh 00:00:01,000");
+  return;
+ }
+
+ const text=data.map((x,i)=>
+  (i+1)+"\n"+x.start+" --> "+x.end+"\n"+
+  (x.character?x.character+": ":"")+x.text+"\n"
+ ).join("\n");
+
+ downloadFile(text,"davdesign-subtitles.srt","text/plain");
+});
+
+function downloadFile(text,name,type){
+ const blob=new Blob([text],{type:type+";charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+$("saveProject").addEventListener("click",()=>{
+ const title=$("finalTitle").value.trim();
+ if(!projectId()||!title){
+  alert("Pilih proyek dan isi judul video.");
+  return;
+ }
+
+ const data=read(EDIT_KEY);
+ data.push({
+  id:"EDIT-"+Date.now(),
+  production_id:projectId(),
+  title,
+  ratio:$("ratio").value,
+  resolution:$("resolution").value,
+  fps:$("fps").value,
+  language:$("language").value,
+  notes:$("editingNotes").value,
+  motion_count:read(MOTION_KEY).filter(x=>x.production_id===projectId()).length,
+  clip_count:read(CLIP_KEY).filter(x=>x.production_id===projectId()).length,
+  audio_count:read(AUDIO_KEY).filter(x=>x.production_id===projectId()).length,
+  subtitle_count:read(SUB_KEY).filter(x=>x.production_id===projectId()).length,
+  created_at:new Date().toISOString()
+ });
+
+ save(EDIT_KEY,data);
+ renderAll();
+ alert("Rancangan editing berhasil disimpan.");
+});
+
+loadProjects();
+loadCharacters();
+renderAll();
+</script>
+</body>
+</html>
