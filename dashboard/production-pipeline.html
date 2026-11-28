@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVDESIGN Production Pipeline</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.stage{background:#10233b;border:1px solid rgba(201,162,39,.3);border-radius:13px;padding:18px;margin-bottom:15px}
+h1,h2,h3{color:#d8b443}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+select{width:100%;padding:12px;border-radius:8px;margin:10px 0;background:#f5f7fa;color:#111}
+button{background:#c9a227;color:#111;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.stage{border-left:5px solid #52647a}
+.stage.ready{border-left-color:#d8b443}
+.stage.approved{border-left-color:#39bd83}
+.stage.locked{opacity:.75}
+.status{font-size:13px;color:#63d69a}
+.warning{color:#f0bd58}
+.result{background:#091a2e;padding:12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+a{color:#e1bd4e}
+.progress{height:10px;background:#091a2e;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:#39bd83;width:0}
+.task-progress{background:#091a2e;border-radius:8px;padding:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN PRODUCTION PIPELINE</h1>
+<p class="muted">Pusat penghubung hasil kerja delapan divisi dari ide sampai persiapan publikasi animasi.</p>
+<p class="status">● Sistem alur produksi aktif</p>
+</section>
+
+<section class="panel">
+<h2>Pilih Proyek Animasi</h2>
+<select id="projectSelect">
+<option value="">Pilih proyek</option>
+</select>
+<div id="projectInfo" class="muted">Pilih proyek untuk melihat tahapan produksi.</div>
+</section>
+
+<section class="panel">
+<h2>Progres Produksi</h2>
+<p id="progressText" class="status">Belum ada proyek dipilih.</p>
+<div class="progress"><span id="progressBar"></span></div>
+<div id="stageList"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="task-dispatch.html">Pembagian Tugas</a></p>
+<p><a href="production-results.html">Pusat Hasil Produksi</a></p>
+<p><a href="division-workspace.html">Ruang Kerja Divisi</a></p>
+<p><a href="production-monitor.html">Monitor Produksi</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const PROJECT_KEY="davdesign_production_requests";
+const TASK_KEY="davdesign_production_assignments";
+const WORK_KEY="davdesign_department_work";
+const PIPELINE_KEY="davdesign_production_pipeline";
+
+const stages=[
+ {id:"DIV-001",name:"Direksi dan Operasional",task:"Arahan dan koordinasi proyek"},
+ {id:"DIV-002",name:"Riset dan Pengembangan",task:"Riset tema dan referensi cerita"},
+ {id:"DIV-003",name:"Cerita dan Penulisan",task:"Naskah dan dialog animasi"},
+ {id:"DIV-004",name:"Desain dan Visual",task:"Desain karakter, lokasi, dan properti"},
+ {id:"DIV-005",name:"Animasi",task:"Storyboard dan produksi adegan animasi"},
+ {id:"DIV-006",name:"Suara dan Musik",task:"Suara karakter, musik, dan efek audio"},
+ {id:"DIV-007",name:"Quality Control",task:"Pemeriksaan kualitas hasil produksi"},
+ {id:"DIV-008",name:"Bisnis dan Publikasi",task:"Persiapan dan publikasi video"}
+];
+
+const projectSelect=document.getElementById("projectSelect");
+const projectInfo=document.getElementById("projectInfo");
+const stageList=document.getElementById("stageList");
+const progressText=document.getElementById("progressText");
+const progressBar=document.getElementById("progressBar");
+
+function readData(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function saveData(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function loadProjects(){
+ const projects=readData(PROJECT_KEY);
+ projectSelect.innerHTML='<option value="">Pilih proyek</option>';
+
+ projects.forEach(project=>{
+  const option=document.createElement("option");
+  option.value=project.id;
+  option.textContent=(project.id||"Tanpa ID")+" — "+(project.title||"Tanpa judul");
+  projectSelect.appendChild(option);
+ });
+}
+
+function getPipeline(){
+ return readData(PIPELINE_KEY);
+}
+
+function isApproved(projectId,divisionId){
+ return getPipeline().some(item=>
+  String(item.production_id)===String(projectId) &&
+  String(item.department_id)===String(divisionId) &&
+  item.status==="Disetujui"
+ );
+}
+
+function getApprovedCount(projectId){
+ return stages.filter(stage=>isApproved(projectId,stage.id)).length;
+}
+
+/* Mengambil hasil terbaru untuk satu tugas. */
+function getLatestWork(taskId,works){
+ return works
+  .filter(work=>String(work.task_id)===String(taskId))
+  .sort((a,b)=>
+   new Date(b.created_at||0).getTime()-
+   new Date(a.created_at||0).getTime()
+  )[0]||null;
+}
+
+/* Mengukur kelengkapan semua tugas divisi. */
+function getDivisionProgress(projectId,divisionId){
+ const tasks=readData(TASK_KEY).filter(task=>
+  String(task.production_id)===String(projectId) &&
+  String(task.department_id)===String(divisionId)
+ );
+
+ const works=readData(WORK_KEY).filter(work=>
+  String(work.production_id)===String(projectId) &&
+  String(work.department_id)===String(divisionId)
+ );
+
+ const completedTasks=tasks.filter(task=>{
+  const latest=getLatestWork(task.id,works);
+
+  return task.status==="Selesai" &&
+   latest &&
+   latest.status==="Selesai";
+ });
+
+ const pendingTasks=tasks.filter(task=>{
+  const latest=getLatestWork(task.id,works);
+
+  return !(task.status==="Selesai" &&
+   latest &&
+   latest.status==="Selesai");
+ });
+
+ return {
+  tasks,
+  works,
+  completedTasks,
+  pendingTasks,
+  total:tasks.length,
+  completed:completedTasks.length,
+  allCompleted:tasks.length>0 && pendingTasks.length===0
+ };
+}
+
+function approveStage(projectId,divisionId){
+ const stageIndex=stages.findIndex(stage=>stage.id===divisionId);
+
+ if(stageIndex<0)return;
+
+ if(isApproved(projectId,divisionId))return;
+
+ if(stageIndex>0){
+  const previousStage=stages[stageIndex-1];
+
+  if(!isApproved(projectId,previousStage.id)){
+   alert("Tahap sebelumnya harus disetujui terlebih dahulu.");
+   return;
+  }
+ }
+
+ /* Periksa ulang semua tugas sebelum menyetujui. */
+ const progress=getDivisionProgress(projectId,divisionId);
+
+ if(progress.total===0){
+  alert("Belum ada tugas yang diberikan kepada divisi ini. Buat tugas melalui halaman Pembagian Tugas terlebih dahulu.");
+  return;
+ }
+
+ if(!progress.allCompleted){
+  alert(
+   progress.completed+" dari "+progress.total+
+   " tugas sudah selesai. Masih ada "+
+   progress.pendingTasks.length+
+   " tugas yang belum memiliki hasil selesai. Persetujuan belum dapat diberikan."
+  );
+  return;
+ }
+
+ const pipeline=getPipeline();
+
+ const existing=pipeline.find(item=>
+  String(item.production_id)===String(projectId) &&
+  String(item.department_id)===String(divisionId)
+ );
+
+ if(existing){
+  existing.status="Disetujui";
+  existing.approved_at=new Date().toISOString();
+ }else{
+  pipeline.push({
+   id:"PIPE-"+Date.now(),
+   production_id:projectId,
+   department_id:divisionId,
+   department_name:stages[stageIndex].name,
+   status:"Disetujui",
+   approved_at:new Date().toISOString()
+  });
+ }
+
+ saveData(PIPELINE_KEY,pipeline);
+ renderPipeline();
+}
+
+function renderPipeline(){
+ const projectId=projectSelect.value;
+ stageList.innerHTML="";
+
+ if(!projectId){
+  projectInfo.textContent="Pilih proyek untuk melihat tahapan produksi.";
+  progressText.textContent="Belum ada proyek dipilih.";
+  progressBar.style.width="0%";
+  return;
+ }
+
+ const project=readData(PROJECT_KEY).find(p=>
+  String(p.id)===String(projectId)
+ );
+
+ projectInfo.textContent=project?
+  "Judul: "+(project.title||"-")+" | Gaya: "+(project.style||"-")+" | Durasi: "+(project.duration||"-"):
+  "Informasi proyek tidak ditemukan.";
+
+ const approvedCount=getApprovedCount(projectId);
+ const percentage=Math.round(approvedCount/stages.length*100);
+
+ progressText.textContent=approvedCount+" dari "+stages.length+" tahapan disetujui ("+percentage+"%).";
+ progressBar.style.width=percentage+"%";
+
+ stages.forEach((stage,index)=>{
+  const progress=getDivisionProgress(projectId,stage.id);
+  const stageResults=progress.works;
+  const approved=isApproved(projectId,stage.id);
+  const previousApproved=index===0||isApproved(projectId,stages[index-1].id);
+  const allCompleted=progress.allCompleted;
+  const locked=!approved&&!previousApproved;
+
+  const card=document.createElement("section");
+  card.className="stage"+(approved?" approved":progress.total?" ready":"")+(locked?" locked":"");
+
+  const title=document.createElement("h3");
+  title.textContent=(index+1)+". "+stage.name;
+
+  const description=document.createElement("p");
+  description.className="muted";
+  description.textContent="Tugas: "+stage.task;
+
+  const taskSummary=document.createElement("div");
+  taskSummary.className="task-progress";
+
+  const taskCount=document.createElement("strong");
+  taskCount.textContent="Progres tugas: "+progress.completed+" / "+progress.total+" selesai";
+
+  const taskNote=document.createElement("p");
+  taskNote.className="muted";
+
+  if(progress.total===0){
+   taskNote.textContent="Belum ada penugasan untuk divisi ini.";
+  }else if(allCompleted){
+   taskNote.textContent="Semua tugas sudah selesai dan memiliki hasil kerja selesai.";
+  }else{
+   taskNote.textContent=progress.pendingTasks.length+" tugas masih perlu diselesaikan atau dilengkapi hasilnya.";
+  }
+
+  taskSummary.append(taskCount,taskNote);
+
+  const status=document.createElement("p");
+  status.className=approved?"status":locked?"warning":"muted";
+
+  if(approved){
+   status.textContent="✓ Tahap disetujui";
+  }else if(locked){
+   status.textContent="🔒 Menunggu persetujuan "+stages[index-1].name;
+  }else if(progress.total===0){
+   status.textContent="Menunggu pembagian tugas";
+  }else if(!allCompleted){
+   status.textContent="Belum memenuhi syarat persetujuan";
+  }else{
+   status.textContent="Semua tugas selesai — menunggu persetujuan";
+  }
+
+  card.append(title,description,taskSummary,status);
+
+  if(progress.pendingTasks.length>0){
+   const pendingBox=document.createElement("div");
+   pendingBox.className="result";
+
+   const pendingTitle=document.createElement("strong");
+   pendingTitle.textContent="Tugas yang belum tuntas";
+
+   pendingBox.appendChild(pendingTitle);
+
+   progress.pendingTasks.forEach(task=>{
+    const line=document.createElement("p");
+    line.className="muted";
+
+    const latest=getLatestWork(task.id,stageResults);
+    const taskStatus=task.status||"Belum ditentukan";
+    const workStatus=latest?
+     latest.status||"Status hasil belum ditentukan":
+     "Belum ada hasil kerja";
+
+    line.textContent=(task.id||"Tugas")+
+     " — "+taskStatus+
+     " | Hasil: "+workStatus;
+
+    pendingBox.appendChild(line);
+   });
+
+   card.appendChild(pendingBox);
+  }
+
+  if(stageResults.length===0){
+   const empty=document.createElement("p");
+   empty.className="muted";
+   empty.textContent="Belum ada hasil dari divisi ini.";
+   card.appendChild(empty);
+  }
+
+  stageResults.forEach(result=>{
+   const box=document.createElement("div");
+   box.className="result";
+
+   const resultTitle=document.createElement("strong");
+   resultTitle.textContent=result.title||"Hasil tanpa judul";
+
+   const content=document.createElement("p");
+   content.textContent=result.content||"Tidak ada keterangan.";
+
+   const workStatus=document.createElement("p");
+   workStatus.className="muted";
+   workStatus.textContent="Status pekerjaan: "+(result.status||"Belum ditentukan");
+
+   box.append(resultTitle,content,workStatus);
+
+   if(result.file_link){
+    const link=document.createElement("a");
+    link.href=result.file_link;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="Buka file hasil";
+    box.appendChild(link);
+   }
+
+   card.appendChild(box);
+  });
+
+  const button=document.createElement("button");
+
+  if(approved){
+   button.textContent="Tahap Sudah Disetujui";
+  }else if(locked){
+   button.textContent="Tahap Terkunci";
+  }else if(progress.total===0){
+   button.textContent="Buat Tugas Dahulu";
+  }else if(!allCompleted){
+   button.textContent="Selesaikan Semua Tugas Dahulu";
+  }else{
+   button.textContent="Setujui dan Teruskan";
+  }
+
+  button.disabled=approved||locked||!allCompleted;
+
+  button.addEventListener("click",()=>{
+   approveStage(projectId,stage.id);
+  });
+
+  card.appendChild(button);
+  stageList.appendChild(card);
+ });
+}
+
+projectSelect.addEventListener("change",renderPipeline);
+
+loadProjects();
+renderPipeline();
+</script>
+</body>
+</html>
