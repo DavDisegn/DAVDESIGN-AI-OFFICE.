@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAVDESIGN AI OFFICE - Dashboard</title>
+<link rel="stylesheet" href="../assets/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f5f5;font-family:Arial,sans-serif}
+.container{max-width:1200px;margin:auto;padding:24px}
+.header{
+ background:linear-gradient(135deg,#102744,#081426);
+ border:1px solid rgba(201,162,39,.4);
+ border-radius:16px;padding:28px;margin-bottom:25px
+}
+.header h1{color:#d8b443;margin:0 0 10px;font-size:28px}
+.header p{color:#c4cbd5;margin:0}
+.status{color:#63d69a;font-size:13px;margin-top:15px}
+.section-title{color:#d8b443;margin:30px 0 15px}
+.stats{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:14px
+}
+.stat{
+ background:#10233b;border:1px solid rgba(201,162,39,.25);
+ padding:18px;border-radius:12px
+}
+.stat h2{font-size:27px;color:#d8b443;margin:0 0 8px}
+.stat p{font-size:13px;color:#c4cbd5;margin:0}
+.menu{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:15px
+}
+.menu a{
+ display:block;text-decoration:none;color:#fff;
+ background:#10233b;border:1px solid rgba(201,162,39,.25);
+ padding:20px;border-radius:12px;transition:.2s
+}
+.menu a:hover{
+ border-color:#d8b443;transform:translateY(-3px);
+ background:#17304e
+}
+.menu h3{color:#d8b443;margin:0 0 9px;font-size:17px}
+.menu p{color:#c4cbd5;font-size:13px;line-height:1.5;margin:0}
+.footer{text-align:center;color:#8391a5;font-size:12px;padding:30px 0}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<header class="header">
+ <h1>DAVDESIGN AI OFFICE</h1>
+ <p>Animation Production Studio — Central Dashboard</p>
+ <div class="status">● Sistem Dashboard Aktif</div>
+</header>
+
+<h2 class="section-title">Ringkasan Kantor</h2>
+
+<section class="stats">
+ <div class="stat">
+  <h2 id="employeeCount">30</h2>
+  <p>Total Karyawan AI</p>
+ </div>
+ <div class="stat">
+  <h2 id="departmentCount">8</h2>
+  <p>Departemen</p>
+ </div>
+ <div class="stat">
+  <h2 id="characterCount">0</h2>
+  <p>Karakter Terdaftar</p>
+ </div>
+ <div class="stat">
+  <h2 id="projectCount">0</h2>
+  <p>Ide Produksi</p>
+ </div>
+ <div class="stat">
+  <h2 id="workflowCount">0</h2>
+  <p>Alur Produksi</p>
+ </div>
+</section>
+
+<h2 class="section-title">Manajemen Kantor</h2>
+<section class="menu">
+ <a href="employees.html">
+  <h3>👥 Karyawan AI</h3>
+  <p>Daftar 30 karyawan dan jabatan masing-masing.</p>
+ </a>
+ <a href="departments.html">
+  <h3>🏢 Departemen</h3>
+  <p>Melihat delapan divisi kantor DAVDESIGN.</p>
+ </a>
+ <a href="david-room.html">
+  <h3>👔 Ruang Direktur Utama</h3>
+  <p>Ruang kerja David sebagai Direktur Utama.</p>
+ </a>
+ <a href="dika-musa-room.html">
+  <h3>📋 Ruang Direksi</h3>
+  <p>Ruang kerja Dika dan Musa.</p>
+ </a>
+ <a href="nara-room.html">
+  <h3>⚙️ Ruang Operasional</h3>
+  <p>Ruang kerja Nara sebagai Manajer Operasional.</p>
+ </a>
+</section>
+
+<h2 class="section-title">Studio Karakter dan Lokasi</h2>
+<section class="menu">
+ <a href="characters.html">
+  <h3>🎭 Database Karakter</h3>
+  <p>Melihat database karakter animasi.</p>
+ </a>
+ <a href="character-identity.html">
+  <h3>➕ Daftarkan Karakter</h3>
+  <p>Mendaftarkan identitas dan suara unik karakter.</p>
+ </a>
+ <a href="character-management.html">
+  <h3>🎨 Kelola Karakter</h3>
+  <p>Mengedit, mencari, dan mengelola karakter resmi.</p>
+ </a>
+ <a href="locations.html">
+  <h3>🌍 Database Lokasi</h3>
+  <p>Mengelola tempat dan latar animasi.</p>
+ </a>
+ <a href="assets-library.html">
+  <h3>🗂️ Asset Library</h3>
+  <p>Mengelola gambar, audio, musik, dan aset produksi.</p>
+ </a>
+</section>
+
+<h2 class="section-title">Pusat Produksi Animasi</h2>
+<section class="menu">
+ <a href="production.html">
+  <h3>💡 Ide Produksi</h3>
+  <p>Masukkan ide animasi yang akan diproduksi.</p>
+ </a>
+ <a href="production-team.html">
+  <h3>👨‍💻 Tim Produksi</h3>
+  <p>Membagikan tugas kepada karyawan AI.</p>
+ </a>
+ <a href="production-workflow.html">
+  <h3>🎬 Alur Produksi</h3>
+  <p>Membuat tahapan kerja dari ide sampai publikasi.</p>
+ </a>
+ <a href="production-monitor.html">
+  <h3>📊 Monitor Produksi</h3>
+  <p>Memantau status setiap tahapan produksi.</p>
+ </a>
+ <a href="quality-control.html">
+  <h3>🔍 Quality Control</h3>
+  <p>Memeriksa kualitas hasil animasi sebelum dirilis.</p>
+ </a>
+ <a href="final-archive.html">
+  <h3>📦 Arsip Video Final</h3>
+  <p>Menyimpan hasil video animasi yang sudah selesai.</p>
+ </a>
+ <a href="publication.html">
+  <h3>🚀 Publikasi</h3>
+  <p>Mencatat jadwal publikasi ke media sosial.</p>
+ </a>
+</section>
+
+<h2 class="section-title">Administrasi dan Laporan</h2>
+<section class="menu">
+ <a href="archive.html">
+  <h3>🗄️ Arsip Kantor</h3>
+  <p>Arsip dan catatan aktivitas kantor.</p>
+ </a>
+ <a href="settings.html">
+  <h3>⚙️ Pengaturan</h3>
+  <p>Pengaturan sistem DAVDESIGN AI OFFICE.</p>
+ </a>
+</section>
+
+<footer class="footer">
+ DAVDESIGN AI OFFICE © 2026<br>
+ Animation Production Studio
+</footer>
+
+</main>
+
+<script>
+async function loadDashboard(){
+
+ try{
+  const employees = await fetch("../database/employees.json");
+  if(employees.ok){
+   const data = await employees.json();
+   document.getElementById("employeeCount").textContent=data.length;
+  }
+ }catch(error){}
+
+ try{
+  const departments = await fetch("../database/departments.json");
+  if(departments.ok){
+   const data = await departments.json();
+   document.getElementById("departmentCount").textContent=data.length;
+  }
+ }catch(error){}
+
+ try{
+  const characters=JSON.parse(
+   localStorage.getItem("davdesign_character_identity")||"[]"
+  );
+  document.getElementById("characterCount").textContent=characters.length;
+ }catch(error){}
+
+ try{
+  const ideas=JSON.parse(
+   localStorage.getItem("davdesign_production_requests")||"[]"
+  );
+  document.getElementById("projectCount").textContent=ideas.length;
+ }catch(error){}
+
+ try{
+  const workflows=JSON.parse(
+   localStorage.getItem("davdesign_production_workflows")||"[]"
+  );
+  document.getElementById("workflowCount").textContent=workflows.length;
+ }catch(error){}
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
