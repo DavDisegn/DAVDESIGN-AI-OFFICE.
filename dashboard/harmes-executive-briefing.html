@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Executive Briefing - DAVDESIGN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f4f7fb;font-family:Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+.panel,.card{background:#10243b;border:1px solid #29435e;border-radius:13px;padding:18px;margin:14px 0}
+h1,h2{color:#f4ce78}
+h1{font-size:25px}
+h2{font-size:17px}
+p,li{color:#c5d3e1;line-height:1.7;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{font-size:27px;color:#f4ce78;font-weight:bold}
+.small{font-size:12px;color:#9eb2c8}
+button,a{display:inline-block;padding:11px 15px;border:0;border-radius:8px;background:#d9ad55;color:#10243b;text-decoration:none;font-weight:bold;margin:5px 5px 5px 0;cursor:pointer}
+.secondary{background:#29445f;color:white}
+li{border-bottom:1px solid #29435e;padding:7px 0}
+.muted{font-size:12px;color:#9eb2c8}
+@media(max-width:600px){main{padding:12px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<h1>HARMES EXECUTIVE BRIEFING</h1>
+<p>Ringkasan kondisi operasional DAVDESIGN AI OFFICE berdasarkan data HARMES yang tersimpan di browser ini.</p>
+<p class="muted" id="generated">Menyiapkan laporan...</p>
+<a href="harmes-executive-dashboard.html">Kembali ke Executive Dashboard</a>
+<a href="harmes-office-integration.html" class="secondary">Dashboard HARMES</a>
+</section>
+
+<section class="panel">
+<h2>1. Ringkasan Eksekutif</h2>
+<div class="grid" id="summary"></div>
+</section>
+
+<section class="panel">
+<h2>2. Aktivitas Terbaru</h2>
+<ul id="activities"><li>Memuat data...</li></ul>
+</section>
+
+<section class="panel">
+<h2>3. Risiko Operasional</h2>
+<ul id="risks"><li>Memuat data...</li></ul>
+</section>
+
+<section class="panel">
+<h2>4. Keputusan HARMES</h2>
+<ul id="decisions"><li>Memuat data...</li></ul>
+</section>
+
+<section class="panel">
+<h2>5. Serah Terima Antar Divisi</h2>
+<ul id="handoffs"><li>Memuat data...</li></ul>
+</section>
+
+<section class="panel">
+<h2>6. Catatan dan Rekomendasi</h2>
+<div id="recommendations"></div>
+</section>
+
+<section class="panel">
+<h2>7. Ekspor Laporan</h2>
+<p>Unduh ringkasan ini sebagai file JSON untuk disimpan sebagai arsip laporan.</p>
+<button onclick="exportReport()">Unduh Laporan JSON</button>
+<button class="secondary" onclick="render()">Perbarui Laporan</button>
+</section>
+
+<p class="muted">DAVDESIGN AI OFFICE • HARMES EXECUTIVE BRIEFING</p>
+</main>
+
+<script>
+const keys={
+ projects:"davdesign_harmes_projects",
+ workflows:"davdesign_harmes_workflows",
+ outputs:"davdesign_harmes_agent_outputs",
+ decisions:"davdesign_harmes_decisions",
+ risks:"davdesign_harmes_risks",
+ handoffs:"davdesign_harmes_handoffs",
+ activity:"davdesign_harmes_activity"
+};
+
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return [];}
+}
+
+function title(item){
+ return item.title||item.name||item.project_name||
+ item.activity||item.description||"Catatan tanpa judul";
+}
+
+function list(id,items,empty){
+ const area=document.getElementById(id);
+ area.replaceChildren();
+
+ if(!items.length){
+  const li=document.createElement("li");
+  li.textContent=empty;
+  area.appendChild(li);
+  return;
+ }
+
+ items.slice(-8).reverse().forEach(item=>{
+  const li=document.createElement("li");
+  li.textContent=title(item)+
+   (item.status?" • "+item.status:"");
+  area.appendChild(li);
+ });
+}
+
+function render(){
+ const data={};
+ Object.keys(keys).forEach(k=>data[k]=read(keys[k]));
+
+ const summary=[
+  ["Proyek",data.projects.length],
+  ["Workflow",data.workflows.length],
+  ["Hasil AI",data.outputs.length],
+  ["Keputusan",data.decisions.length],
+  ["Risiko",data.risks.length],
+  ["Serah Terima",data.handoffs.length]
+ ];
+
+ const area=document.getElementById("summary");
+ area.replaceChildren();
+
+ summary.forEach(([name,value])=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const label=document.createElement("div");
+  label.className="small";
+  label.textContent=name;
+  const number=document.createElement("div");
+  number.className="stat";
+  number.textContent=value;
+  card.append(label,number);
+  area.appendChild(card);
+ });
+
+ list("activities",data.activity,"Belum ada aktivitas tercatat.");
+ list("risks",data.risks,"Belum ada risiko tercatat.");
+ list("decisions",data.decisions,"Belum ada keputusan tercatat.");
+ list("handoffs",data.handoffs,"Belum ada serah terima tercatat.");
+
+ const notes=[];
+ if(!data.projects.length)notes.push("Belum ada proyek HARMES yang tercatat.");
+ if(!data.activity.length)notes.push("Belum ada aktivitas. Mulai catat aktivitas pekerjaan.");
+ if(data.risks.length)notes.push("Periksa daftar risiko dan pastikan setiap risiko memiliki penanggung jawab serta tindak lanjut.");
+ if(!data.risks.length)notes.push("Belum ada risiko yang tercatat. Pastikan pemeriksaan risiko tetap dilakukan.");
+ if(!data.decisions.length)notes.push("Catat keputusan penting direksi agar dapat ditelusuri.");
+ if(!data.handoffs.length)notes.push("Catat serah terima pekerjaan antar divisi.");
+
+ const recommendation=document.getElementById("recommendations");
+ recommendation.replaceChildren();
+ notes.forEach(note=>{
+  const p=document.createElement("p");
+  p.textContent="• "+note;
+  recommendation.appendChild(p);
+ });
+
+ document.getElementById("generated").textContent=
+  "Dibuat: "+new Date().toLocaleString("id-ID")+
+  " • Sumber: localStorage browser";
+
+ return data;
+}
+
+function exportReport(){
+ const data=render();
+ const report={
+  report_type:"DAVDESIGN HARMES EXECUTIVE BRIEFING",
+  generated_at:new Date().toISOString(),
+  note:"Laporan berdasarkan data localStorage browser saat ini.",
+  data
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(report,null,2)],
+  {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="davdesign-harmes-executive-briefing.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+render();
+</script>
+</body>
+</html>
