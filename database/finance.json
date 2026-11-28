@@ -1,0 +1,16 @@
+
+{
+  "id": "FINANCE-DB-001",
+  "organization": "DAVDESIGN AI OFFICE",
+  "currency": "IDR",
+  "budgets": [],
+  "transactions": [],
+  "project_finances": [],
+  "financial_reports": [],
+  "settings": {
+    "require_approval": true,
+    "approval_authority": "EMP-001",
+    "record_transaction_date": true,
+    "allow_negative_balance": false
+  }
+}
