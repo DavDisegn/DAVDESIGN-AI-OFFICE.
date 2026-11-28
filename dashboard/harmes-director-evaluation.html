@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Evaluation - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:90px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat,.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:10px 0;overflow-wrap:anywhere}
+.stat{margin:0}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR EVALUATION</h1>
+<p class="small">Pusat evaluasi kinerja dan kualitas produksi DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-targets.html">Director Targets</a>
+<a class="btn secondary" href="harmes-director-strategy.html">Director Strategy</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Evaluasi</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total evaluasi</span></div>
+<div class="stat"><strong id="average">0</strong><span class="small">Nilai rata-rata</span></div>
+<div class="stat"><strong id="good">0</strong><span class="small">Nilai 80 ke atas</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Evaluasi Baru</h2>
+<label>Penilai</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Divisi yang dinilai</label>
+<select id="division">
+<option>Direksi dan Operasional</option>
+<option>Riset dan Pengembangan</option>
+<option>Cerita dan Penulisan</option>
+<option>Desain dan Visual</option>
+<option>Animasi</option>
+<option>Suara dan Musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan Publikasi</option>
+</select>
+
+<label>Nama proyek atau pekerjaan</label>
+<input id="project" placeholder="Nama proyek atau pekerjaan">
+
+<label>Nilai kinerja (0-100)</label>
+<input id="score" type="number" min="0" max="100" placeholder="Contoh: 85">
+
+<label>Aspek evaluasi</label>
+<select id="aspect">
+<option>Kualitas hasil kerja</option>
+<option>Ketepatan waktu</option>
+<option>Kreativitas</option>
+<option>Konsistensi visual</option>
+<option>Kerja sama tim</option>
+<option>Kualitas audio</option>
+<option>Kualitas animasi</option>
+</select>
+
+<label>Catatan evaluasi</label>
+<textarea id="notes" placeholder="Tuliskan hasil penilaian dan saran perbaikan..."></textarea>
+
+<button onclick="saveEvaluation()">SIMPAN EVALUASI</button>
+</div>
+
+<div class="panel">
+<h2>Riwayat Evaluasi</h2>
+<div id="history" class="small">Belum ada evaluasi.</div>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_evaluations";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function saveEvaluation(){
+const project=document.getElementById("project").value.trim();
+const score=Number(document.getElementById("score").value);
+if(!project||document.getElementById("score").value===""||!Number.isFinite(score)||score<0||score>100){
+alert("Isi nama pekerjaan dan nilai antara 0 sampai 100.");
+return;
+}
+
+const data=read();
+data.push({
+id:"HEVAL-"+Date.now(),
+director:document.getElementById("director").value,
+division:document.getElementById("division").value,
+project,
+score,
+aspect:document.getElementById("aspect").value,
+notes:document.getElementById("notes").value.trim(),
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("project").value="";
+document.getElementById("score").value="";
+document.getElementById("notes").value="";
+render();
+alert("Evaluasi berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+const scores=data.map(x=>Number(x.score)||0);
+const average=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+
+document.getElementById("total").textContent=data.length;
+document.getElementById("average").textContent=average;
+document.getElementById("good").textContent=scores.filter(x=>x>=80).length;
+
+const area=document.getElementById("history");
+if(!data.length){area.textContent="Belum ada evaluasi.";return;}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.project)}</h3>
+<p class="small">ID: ${safe(x.id)}</p>
+<p class="small">Penilai: ${safe(x.director)}</p>
+<p class="small">Divisi: ${safe(x.division)}</p>
+<p>Nilai: <b>${safe(x.score)}/100</b></p>
+<p>Aspek: ${safe(x.aspect)}</p>
+<p>Catatan: ${safe(x.notes||"-")}</p>
+<p class="small">${safe(x.created_at)}</p>
+</div>`).join("");
+}
+render();
+</script>
+</body>
+</html>
