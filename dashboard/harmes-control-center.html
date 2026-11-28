@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Control Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1150px;margin:auto;padding:22px}
+h1{color:#d6b568;font-size:29px}
+.subtitle{color:#a9bacd;font-size:14px}
+.hero{background:linear-gradient(135deg,#142e49,#071426);border:1px solid #405570;padding:25px;border-radius:15px;margin:20px 0}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:12px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.module{background:#071426;border:1px solid #29415c;border-radius:10px;padding:17px;display:flex;flex-direction:column;gap:10px}
+.module h3{color:#d6b568;margin:0}
+.module p{font-size:13px;color:#a9bacd;line-height:1.5;flex:1}
+.module a{display:block;text-align:center;text-decoration:none;background:#d6b568;color:#071426;padding:11px;border-radius:7px;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:#071426;padding:15px;border-radius:9px}
+.stat strong{font-size:25px;color:#d6b568;display:block}
+.small{font-size:13px;color:#a9bacd}
+button{background:#d6b568;color:#071426;border:0;padding:11px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES CONTROL CENTER</h1>
+<p class="subtitle">DAVDESIGN AI OFFICE · CENTRAL MANAGEMENT SYSTEM</p>
+
+<div class="hero">
+<h2>Selamat Datang di HARMES</h2>
+<p>
+Pusat kendali produksi animasi DAVDESIGN.
+Berikan ide, atur pekerjaan, kumpulkan hasil, dan pantau
+seluruh proses produksi dari satu tempat.
+</p>
+<p class="small">Versi awal · Sistem penyimpanan browser</p>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Sistem</h2>
+<div class="stats">
+<div class="stat">
+<strong id="projects">0</strong>
+<span class="small">Perintah produksi</span>
+</div>
+<div class="stat">
+<strong id="workflows">0</strong>
+<span class="small">Alur produksi</span>
+</div>
+<div class="stat">
+<strong id="outputs">0</strong>
+<span class="small">Hasil pekerjaan</span>
+</div>
+<div class="stat">
+<strong id="reviews">0</strong>
+<span class="small">Pemeriksaan akhir</span>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Pusat Kendali HARMES</h2>
+<div class="grid">
+
+<div class="module">
+<h3>HARMES Command</h3>
+<p>Masukkan ide cerita dan perintah produksi baru.</p>
+<a href="h armes-command.html">BUKA COMMAND</a>
+</div>
+
+<div class="module">
+<h3>HARMES Workflow</h3>
+<p>Buat sembilan tahapan pekerjaan produksi animasi.</p>
+<a href="h armes-workflow.html">BUKA WORKFLOW</a>
+</div>
+
+<div class="module">
+<h3>HARMES Agent Center</h3>
+<p>Buat instruksi kerja AI dan simpan hasil pekerjaan.</p>
+<a href="h armes-agent-center.html">BUKA AGENT CENTER</a>
+</div>
+
+<div class="module">
+<h3>HARMES Automation</h3>
+<p>Atur status dan pantau kemajuan setiap tahapan.</p>
+<a href="h armes-automation.html">BUKA AUTOMATION</a>
+</div>
+
+<div class="module">
+<h3>HARMES Production Hub</h3>
+<p>Lihat dan ekspor hasil seluruh divisi.</p>
+<a href="h armes-production-hub.html">BUKA PRODUCTION HUB</a>
+</div>
+
+<div class="module">
+<h3>AI Animation Engine</h3>
+<p>Siapkan paket pekerjaan animasi untuk mesin produksi.</p>
+<a href="ai-animation-engine.html">BUKA ANIMATION ENGINE</a>
+</div>
+
+<div class="module">
+<h3>AI Final Review</h3>
+<p>Periksa kelengkapan dan kualitas hasil produksi.</p>
+<a href="ai-final-review.html">BUKA FINAL REVIEW</a>
+</div>
+
+<div class="module">
+<h3>Video Editing Studio</h3>
+<p>Atur klip, suara, gerakan karakter, dan subtitle.</p>
+<a href="video-editing-studio.html">BUKA EDITING STUDIO</a>
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<h2>Status HARMES</h2>
+<p id="systemStatus" class="small">Memeriksa data sistem...</p>
+<button onclick="refreshStatus()">PERBARUI STATUS</button>
+</div>
+
+</div>
+
+<script>
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch(e){return []}
+}
+
+function refreshStatus(){
+const projects=read("davdesign_harmes_projects");
+const workflows=read("davdesign_harmes_workflows");
+const outputs=read("davdesign_harmes_agent_outputs");
+const reviews=read("davdesign_final_reviews");
+
+document.getElementById("projects").textContent=projects.length;
+document.getElementById("workflows").textContent=workflows.length;
+document.getElementById("outputs").textContent=outputs.length;
+document.getElementById("reviews").textContent=reviews.length;
+
+document.getElementById("systemStatus").textContent=
+"Sistem halaman berhasil dimuat. Data yang terdeteksi tersimpan di browser ini.";
+}
+
+refreshStatus();
+</script>
+</body>
+</html>
