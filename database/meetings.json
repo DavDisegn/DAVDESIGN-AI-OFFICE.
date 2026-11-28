@@ -1,0 +1,36 @@
+
+[
+  {
+    "id": "MTG-001",
+    "title": "",
+    "meeting_type": "Rapat Direksi",
+    "date": "",
+    "start_time": "",
+    "end_time": "",
+    "location_id": "",
+    "organizer_id": "EMP-001",
+    "participants": [
+      "EMP-001",
+      "EMP-002",
+      "EMP-003",
+      "EMP-004"
+    ],
+    "agenda": [],
+    "discussion": [],
+    "decisions": [],
+    "action_items": [
+      {
+        "task_id": "",
+        "employee_id": "",
+        "description": "",
+        "deadline": "",
+        "status": "Belum Dimulai"
+      }
+    ],
+    "minutes": "",
+    "attachments": [],
+    "status": "Dijadwalkan",
+    "created_at": "",
+    "updated_at": ""
+  }
+]
