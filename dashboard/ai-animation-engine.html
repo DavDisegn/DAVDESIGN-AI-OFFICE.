@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>DAVDESIGN AI Animation Engine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:20px}
+.panel{background:#10233b;border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52647a;background:#071426;color:#fff;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 16px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:8px 5px 5px 0}
+button.secondary{background:#294664;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+.result{background:#091a2e;border-radius:9px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.status{color:#63d69a;font-size:13px}
+.warning{color:#ffcb75}
+a{color:#e1bd4e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f2;font-size:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="panel">
+<h1>DAVDESIGN AI ANIMATION ENGINE</h1>
+<p class="muted">Pusat persiapan paket animasi dan pengiriman pekerjaan ke backend AI video.</p>
+<p class="status">● Animation Engine Workspace</p>
+<p class="muted">Halaman ini menyiapkan dan mengirim data. Pembuatan video sungguhan membutuhkan backend dan layanan AI video yang terhubung.</p>
+</section>
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<label>Proyek Produksi</label>
+<select id="project"><option value="">Pilih proyek</option></select>
+<div id="projectInfo" class="muted"></div>
+</section>
+<section class="panel">
+<h2>2. Pengaturan Animasi</h2>
+<div class="grid">
+<div>
+<label>Jenis Animasi</label>
+<select id="animationType">
+<option value="3D">Animasi 3D</option>
+<option value="2D">Animasi 2D</option>
+<option value="Anime">Anime</option>
+<option value="Cartoon">Kartun</option>
+</select>
+</div>
+<div>
+<label>Kualitas Video</label>
+<select id="quality">
+<option>720p</option><option>1080p</option><option>4K</option>
+</select>
+</div>
+<div>
+<label>Frame Rate</label>
+<select id="fps">
+<option value="24">24 FPS</option>
+<option value="30">30 FPS</option>
+<option value="60">60 FPS</option>
+</select>
+</div>
+<div>
+<label>Rasio Video</label>
+<select id="ratio">
+<option value="16:9">16:9 Landscape</option>
+<option value="9:16">9:16 Portrait</option>
+<option value="1:1">1:1 Square</option>
+</select>
+</div>
+</div>
+<label>Layanan AI Video</label>
+<select id="provider">
+<option value="custom">Backend AI sendiri</option>
+<option value="runway">Runway melalui backend</option>
+<option value="kling">Kling AI melalui backend</option>
+<option value="luma">Luma AI melalui backend</option>
+<option value="other">Layanan lainnya melalui backend</option>
+</select>
+<p class="muted">Pilihan ini hanya menentukan label layanan. Belum berarti akun layanan tersebut sudah terhubung.</p>
+</section>
+<section class="panel">
+<h2>3. Identitas Karakter Resmi</h2>
+<div id="characterStatus" class="muted">Pilih proyek untuk memeriksa karakter.</div>
+<div id="characterList"></div>
+</section>
+<section class="panel">
+<h2>4. Backend AI</h2>
+<label>Alamat Backend HTTPS</label>
+<input id="backendUrl" type="url" placeholder="https://server-anda.com/api/animation/jobs">
+<p class="muted">Backend harus menerima POST JSON dan mengizinkan koneksi dari situs GitHub Pages melalui CORS.</p>
+<label>Token sementara (opsional)</label>
+<input id="backendToken" type="password" autocomplete="off" placeholder="Token backend">
+<p class="muted">Token tidak disimpan di localStorage. Jangan pernah menaruh API key rahasia di kode publik GitHub.</p>
+</section>
+<section class="panel">
+<h2>5. Referensi Visual</h2>
+<label>Link Gambar Referensi Tambahan</label>
+<input id="referenceImage" type="url" placeholder="https://...">
+<label>Link Video Referensi Gerakan</label>
+<input id="referenceVideo" type="url" placeholder="https://...">
+<label>Instruksi Visual Tambahan</label>
+<textarea id="visualNotes" placeholder="Pertahankan wajah, pakaian, warna rambut, dan proporsi karakter di seluruh adegan."></textarea>
+</section>
+<section class="panel">
+<h2>6. Instruksi Gerakan Adegan</h2>
+<div id="motionList" class="muted">Pilih proyek untuk melihat instruksi gerakan.</div>
+</section>
+<section class="panel">
+<h2>7. Paket Pekerjaan Animasi</h2>
+<button id="prepare">Siapkan Paket Animasi</button>
+<button id="download" class="secondary" disabled>Unduh JSON</button>
+<button id="send" disabled>Kirim ke Backend AI</button>
+<div id="jobPreview" class="result muted">Paket belum dibuat.</div>
+<div id="sendResult" class="muted"></div>
+</section>
+<section class="panel">
+<h2>8. Riwayat Pengiriman</h2>
+<div id="history"></div>
+</section>
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="characters.html">Database Karakter</a></p>
+<p><a href="character-identity.html">Character Identity</a></p>
+<p><a href="voice-sound-studio.html">Voice & Sound Studio</a></p>
+<p><a href="video-editing-studio.html">Video Editing Studio</a></p>
+<p><a href="ai-final-review.html">AI Final Review</a></p>
+<p><a href="dashboard.html">Dashboard</a></p>
+</section>
+</main>
+<script>
+const KEYS={
+ projects:"davdesign_production_requests",
+ characters:"davdesign_character_identity",
+ voices:"davdesign_character_voices",
+ motions:"davdesign_character_motions",
+ jobs:"davdesign_animation_engine_jobs"
+};
+const $=id=>document.getElementById(id);
+let currentJob=null;
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return []}
+}
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+function validUrl(value){
+ if(!value)return true;
+ try{
+  const url=new URL(value);
+  return url.protocol==="https:"||url.protocol==="http:";
+ }catch(e){return false}
+}
+function project(){
+ return read(KEYS.projects).find(p=>p.id===$("project").value);
+}
+function characters(){
+ return read(KEYS.characters);
+}
+function motions(){
+ return read(KEYS.motions).filter(m=>
+  m.production_id===$("project").value
+ );
+}
+function voices(){
+ return read(KEYS.voices);
+}
+function loadProjects(){
+ const select=$("project");
+ select.replaceChildren();
+ addOption(select,"","Pilih proyek");
+ read(KEYS.projects).forEach(p=>{
+  addOption(select,p.id,(p.id||"")+" — "+(p.title||p.name||"Tanpa judul"));
+ });
+}
+function addOption(select,value,label){
+ const option=document.createElement("option");
+ option.value=value;
+ option.textContent=label;
+ select.appendChild(option);
+}
+function showProject(){
+ const p=project();
+ $("projectInfo").textContent=p?
+  "Judul: "+(p.title||"-")+" | Gaya: "+(p.style||"-")+" | Durasi: "+(p.duration||"-"):
+  "Pilih proyek terlebih dahulu.";
+ showCharacters();
+ showMotions();
+ renderHistory();
+ currentJob=null;
+ $("download").disabled=true;
+ $("send").disabled=true;
+ $("jobPreview").textContent="Paket belum dibuat.";
+ $("sendResult").textContent="";
+}
+function showCharacters(){
+ const area=$("characterList");
+ area.replaceChildren();
+ const list=characters();
+ $("characterStatus").textContent=
+  list.length+" karakter tersedia dalam database resmi.";
+ if(!list.length){
+  $("characterStatus").textContent="Belum ada karakter resmi. Daftarkan karakter terlebih dahulu.";
+  return;
+ }
+ list.forEach(c=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("strong");
+  title.textContent=(c.name||"Tanpa nama")+" ("+(c.id||"-")+")";
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   "Peran: "+(c.role||"-")+
+   " | Model: "+(c.model||"-")+
+   " | Voice ID: "+(c.voice_id||"Belum diisi");
+  card.append(title,detail);
+  area.appendChild(card);
+ });
+}
+function showMotions(){
+ const area=$("motionList");
+ area.replaceChildren();
+ if(!$("project").value){
+  area.textContent="Pilih proyek terlebih dahulu.";
+  return;
+ }
+ const list=motions();
+ if(!list.length){
+  area.textContent="Belum ada instruksi gerakan. Buat instruksi terlebih dahulu di Studio Editing Video.";
+  return;
+ }
+ list.forEach(m=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("strong");
+  title.textContent=(m.scene||"Adegan")+" — "+(m.character_name||m.character_id||"Karakter");
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   "Mulut: "+(m.mouth||"-")+
+   "\nLip-sync: "+(m.lip_sync||"-")+
+   "\nTangan: "+(m.hands||"-")+
+   "\nTubuh: "+(m.body||"-")+
+   "\nEkspresi: "+(m.face||"-")+
+   "\nKepala: "+(m.head||"-")+
+   "\nKecepatan: "+(m.speed||"-")+
+   "\nDurasi: "+(m.duration||"-")+" detik";
+  card.append(title,detail);
+  area.appendChild(card);
+ });
+}
+function buildJob(){
+ const p=project();
+ if(!p){
+  alert("Pilih proyek terlebih dahulu.");
+  return;
+ }
+ const motionList=motions();
+ if(!motionList.length){
+  alert("Proyek ini belum memiliki instruksi gerakan.");
+  return;
+ }
+ const extraImage=$("referenceImage").value.trim();
+ const extraVideo=$("referenceVideo").value.trim();
+ if(!validUrl(extraImage)||!validUrl(extraVideo)){
+  alert("Periksa kembali link referensi visual.");
+  return;
+ }
+ const characterList=characters();
+ const voiceList=voices();
+ const usedIds=[...new Set(motionList.map(m=>m.character_id).filter(Boolean))];
+ const missing=usedIds.filter(id=>
+  !characterList.some(c=>c.id===id)
+ );
+ if(missing.length){
+  alert("Ada karakter dalam instruksi gerakan yang tidak ditemukan di database resmi: "+missing.join(", "));
+  return;
+ }
+ const profiles=usedIds.map(id=>{
+  const c=characterList.find(item=>item.id===id);
+  const voice=voiceList.find(v=>v.character_id===id);
+  return {
+   id:c.id,
+   name:c.name,
+   role:c.role,
+   gender:c.gender,
+   visual_model:c.model,
+   appearance:c.appearance,
+   clothes:c.clothes,
+   accessories:c.accessories,
+   personality:c.personality,
+   reference_image:c.reference_image||"",
+   voice:{
+    voice_id:voice?.voice_id||c.voice_id||"",
+    description:voice?.description||c.voice_description||"",
+    audio_file:voice?.audio_file||c.voice_file||""
+   }
+  };
+ });
+ const missingVoice=profiles.filter(c=>!c.voice.voice_id);
+ if(missingVoice.length){
+  alert("Karakter berikut belum memiliki Voice ID: "+missingVoice.map(c=>c.name).join(", "));
+  return;
+ }
+ const usedVoiceIds=profiles.map(c=>c.voice.voice_id.toLowerCase());
+ if(new Set(usedVoiceIds).size!==usedVoiceIds.length){
+  alert("Ada Voice ID yang sama pada beberapa karakter. Perbaiki database suara terlebih dahulu.");
+  return;
+ }
+ currentJob={
+  job_id:"AIJOB-"+Date.now(),
+  project:{
+   id:p.id,
+   title:p.title||"",
+   idea:p.idea||"",
+   style:p.style||"",
+   duration:p.duration||"",
+   language:p.language||"",
+   audience:p.audience||""
+  },
+  engine:{
+   provider:$("provider").value,
+   animation_type:$("animationType").value,
+   resolution:$("quality").value,
+   fps:Number($("fps").value),
+   aspect_ratio:$("ratio").value
+  },
+  character_profiles:profiles,
+  references:{
+   extra_image:extraImage,
+   motion_video:extraVideo
+  },
+  visual_instructions:$("visualNotes").value.trim(),
+  character_motions:motionList.map(m=>({
+   motion_id:m.id,
+   scene:m.scene,
+   character_id:m.character_id,
+   character_name:m.character_name,
+   mouth:m.mouth,
+   lip_sync:m.lip_sync,
+   hands:m.hands,
+   body:m.body,
+   face:m.face,
+   head:m.head,
+   speed:m.speed,
+   duration:m.duration,
+   dialogue:m.dialogue,
+   dialogue_audio:m.audio,
+   animation_prompt:m.prompt
+  })),
+  status:"Paket Siap Dikirim",
+  created_at:new Date().toISOString()
+ };
+ $("jobPreview").replaceChildren();
+ const heading=document.createElement("strong");
+ heading.textContent="Paket berhasil disiapkan: "+currentJob.job_id;
+ const detail=document.createElement("pre");
+ detail.textContent=JSON.stringify(currentJob,null,2);
+ $("jobPreview").append(heading,detail);
+ $("download").disabled=false;
+ $("send").disabled=false;
+ $("sendResult").textContent="";
+}
+function downloadJob(){
+ if(!currentJob)return;
+ const blob=new Blob([JSON.stringify(currentJob,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=currentJob.job_id+".json";
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function sendJob(){
+ if(!currentJob)return;
+ const endpoint=$("backendUrl").value.trim();
+ if(!endpoint||!validUrl(endpoint)){
+  alert("Masukkan alamat backend yang valid.");
+  return;
+ }
+ if(!endpoint.startsWith("https://")){
+  alert("Backend harus menggunakan HTTPS.");
+  return;
+ }
+ const button=$("send");
+ button.disabled=true;
+ button.textContent="Mengirim...";
+ try{
+  const headers={"Content-Type":"application/json"};
+  const token=$("backendToken").value.trim();
+  if(token)headers.Authorization="Bearer "+token;
+  const response=await fetch(endpoint,{
+   method:"POST",
+   headers,
+   body:JSON.stringify(currentJob)
+  });
+  const result=await response.text();
+  if(!response.ok){
+   throw new Error("HTTP "+response.status+": "+result.slice(0,300));
+  }
+  const history=read(KEYS.jobs);
+  history.push({
+   job_id:currentJob.job_id,
+   production_id:currentJob.project.id,
+   status:"Diterima Backend",
+   created_at:new Date().toISOString(),
+   response:result.slice(0,500)
+  });
+  save(KEYS.jobs,history);
+  $("sendResult").textContent="Backend menerima permintaan. Respons: "+result.slice(0,500);
+  renderHistory();
+ }catch(error){
+  $("sendResult").textContent=
+   "Pengiriman gagal: "+error.message+
+   ". Periksa alamat backend, koneksi internet, dan pengaturan CORS.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Kirim ke Backend AI";
+ }
+}
+function renderHistory(){
+ const area=$("history");
+ area.replaceChildren();
+ if(!$("project").value){
+  area.textContent="Pilih proyek untuk melihat riwayat.";
+  return;
+ }
+ const items=read(KEYS.jobs).filter(j=>
+  j.production_id===$("project").value
+ ).reverse();
+ if(!items.length){
+  area.textContent="Belum ada riwayat pengiriman.";
+  return;
+ }
+ items.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("strong");
+  title.textContent=item.job_id;
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   item.status+" | "+
+   new Date(item.created_at).toLocaleString("id-ID");
+  card.append(title,detail);
+  area.appendChild(card);
+ });
+}
+$("project").addEventListener("change",showProject);
+$("prepare").addEventListener("click",buildJob);
+$("download").addEventListener("click",downloadJob);
+$("send").addEventListener("click",sendJob);
+loadProjects();
+showProject();
+</script>
+</body>
+</html>
