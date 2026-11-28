@@ -1,0 +1,24 @@
+
+[
+  {
+    "id": "MSG-001",
+    "conversation_id": "CONV-001",
+    "sender_id": "EMP-001",
+    "receiver_ids": [
+      "EMP-002",
+      "EMP-003",
+      "EMP-004"
+    ],
+    "department_id": "DIV-001",
+    "project_id": "",
+    "message_type": "Instruksi",
+    "subject": "Instruksi Direksi",
+    "message": "",
+    "attachments": [],
+    "priority": "Normal",
+    "sent_at": "",
+    "read_by": [],
+    "status": "Terkirim",
+    "reply_to": null
+  }
+]
