@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departemen | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .departments-page {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .department-summary {
+      color: #d5b66d;
+      margin: 18px 0;
+    }
+
+    .department-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .department-card {
+      background: rgba(10, 25, 48, 0.95);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .department-card h2 {
+      color: #e5c477;
+      font-size: 19px;
+    }
+
+    .department-id {
+      color: #d5b66d;
+      font-size: 12px;
+    }
+
+    .department-card p {
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .member-list {
+      padding-left: 20px;
+      line-height: 1.8;
+    }
+
+    .department-search {
+      width: 100%;
+      max-width: 450px;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+
+    .error-message {
+      color: #c0392b;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="departments-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <h1>Manajemen Departemen</h1>
+    <p>Struktur organisasi DAVDESIGN AI OFFICE</p>
+
+    <div class="department-summary" id="departmentCount">
+      Memuat departemen...
+    </div>
+
+    <input
+      class="department-search"
+      type="search"
+      id="searchDepartment"
+      placeholder="Cari departemen atau kepala departemen..."
+    >
+
+    <div class="department-grid" id="departmentList"></div>
+
+    <p class="error-message" id="errorMessage"></p>
+
+  </main>
+
+  <script>
+    let departments = [];
+
+    const departmentList =
+      document.getElementById("departmentList");
+
+    const departmentCount =
+      document.getElementById("departmentCount");
+
+    const searchInput =
+      document.getElementById("searchDepartment");
+
+    const errorMessage =
+      document.getElementById("errorMessage");
+
+    async function loadDepartments() {
+      try {
+        const response =
+          await fetch("../database/departments.json");
+
+        if (!response.ok) {
+          throw new Error("Database departemen tidak ditemukan.");
+        }
+
+        departments = await response.json();
+        displayDepartments(departments);
+
+      } catch (error) {
+        departmentCount.textContent =
+          "Departemen belum dapat dimuat.";
+
+        errorMessage.textContent =
+          error.message +
+          " Periksa lokasi database/departments.json.";
+      }
+    }
+
+    function displayDepartments(data) {
+      departmentList.innerHTML = "";
+
+      departmentCount.textContent =
+        "Total departemen: " + data.length;
+
+      if (data.length === 0) {
+        departmentList.textContent =
+          "Belum ada data departemen.";
+        return;
+      }
+
+      data.forEach(department => {
+        const card = document.createElement("article");
+        card.className = "department-card";
+
+        const id = document.createElement("div");
+        id.className = "department-id";
+        id.textContent = department.id || "";
+
+        const title = document.createElement("h2");
+        title.textContent = department.name || "";
+
+        const leader = document.createElement("p");
+        leader.textContent =
+          "Kepala Departemen: " +
+          (department.leader || "-");
+
+        const description = document.createElement("p");
+        description.textContent =
+          department.description || "";
+
+        const memberTitle = document.createElement("h3");
+        memberTitle.textContent = "Anggota";
+
+        const memberList = document.createElement("ul");
+        memberList.className = "member-list";
+
+        const members = department.members || [];
+
+        members.forEach(member => {
+          const item = document.createElement("li");
+          item.textContent =
+            typeof member === "string"
+              ? member
+              : member.name || member.id || "-";
+
+          memberList.appendChild(item);
+        });
+
+        if (members.length === 0) {
+          const item = document.createElement("li");
+          item.textContent = "Belum ada anggota.";
+          memberList.appendChild(item);
+        }
+
+        card.append(
+          id,
+          title,
+          leader,
+          description,
+          memberTitle,
+          memberList
+        );
+
+        departmentList.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", () => {
+      const keyword = searchInput.value.toLowerCase();
+
+      const filtered = departments.filter(department => {
+        const searchable = [
+          department.id,
+          department.name,
+          department.leader,
+          department.description
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(keyword);
+      });
+
+      displayDepartments(filtered);
+    });
+
+    loadDepartments();
+  </script>
+</body>
+</html>
