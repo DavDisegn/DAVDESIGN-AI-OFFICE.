@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsip Video Final - DAVDESIGN</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .wrap { max-width: 950px; margin: auto; padding: 22px; }
+    .panel {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(201,162,39,.35);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 15px 0;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      margin: 7px 0 14px;
+      box-sizing: border-box;
+      border-radius: 7px;
+    }
+    button {
+      background: #c9a227;
+      color: #111;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .archive {
+      padding: 14px;
+      margin: 12px 0;
+      border-left: 4px solid #c9a227;
+      background: rgba(255,255,255,.04);
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+    .archive a { color: #e5c75b; }
+    .muted { opacity: .7; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Arsip Video Final</h1>
+  <p class="muted">Pusat penyimpanan catatan hasil akhir animasi DAVDESIGN.</p>
+
+  <section class="panel">
+    <h2>Daftarkan Video Final</h2>
+
+    <form id="archiveForm">
+      <label>ID Proyek</label>
+      <select id="projectId" required>
+        <option value="">Pilih proyek</option>
+      </select>
+
+      <label>Judul Video</label>
+      <input id="title" required placeholder="Judul animasi">
+
+      <label>Link File Video</label>
+      <input id="videoUrl" type="url" required placeholder="https://...">
+
+      <label>Link Thumbnail (opsional)</label>
+      <input id="thumbnailUrl" type="url" placeholder="https://...">
+
+      <label>Tanggal Selesai</label>
+      <input id="finishDate" type="date" required>
+
+      <label>Status Publikasi</label>
+      <select id="publication">
+        <option value="Belum Dipublikasikan">Belum Dipublikasikan</option>
+        <option value="Siap Dipublikasikan">Siap Dipublikasikan</option>
+        <option value="Sudah Dipublikasikan">Sudah Dipublikasikan</option>
+      </select>
+
+      <label>Catatan</label>
+      <textarea id="notes" rows="3" placeholder="Informasi tambahan"></textarea>
+
+      <button type="submit">Simpan ke Arsip</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Daftar Arsip</h2>
+    <div id="archiveList"></div>
+  </section>
+</main>
+
+<script>
+const FLOW_KEY = "davdesign_production_workflows";
+const QC_KEY = "davdesign_quality_reports";
+const ARCHIVE_KEY = "davdesign_final_archive";
+
+function read(key) {
+  return JSON.parse(localStorage.getItem(key) || "[]");
+}
+
+function loadProjects() {
+  const select = document.getElementById("projectId");
+  const flows = read(FLOW_KEY);
+
+  flows.forEach(flow => {
+    const option = document.createElement("option");
+    option.value = flow.project_id;
+    option.textContent = flow.project_id + " - " + flow.project_title;
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("archiveForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const projectId = document.getElementById("projectId").value;
+  const flows = read(FLOW_KEY);
+  const flow = flows.find(item => item.project_id === projectId);
+
+  if (!flow) {
+    alert("Proyek tidak ditemukan.");
+    return;
+  }
+
+  const reports = read(QC_KEY);
+  const passed = reports.some(report =>
+    report.project_id === projectId &&
+    report.decision === "Lulus QC"
+  );
+
+  if (!passed) {
+    alert("Proyek harus memiliki laporan Lulus QC sebelum masuk arsip final.");
+    return;
+  }
+
+  const archives = read(ARCHIVE_KEY);
+
+  if (archives.some(item => item.project_id === projectId)) {
+    alert("Proyek ini sudah terdaftar di arsip.");
+    return;
+  }
+
+  archives.push({
+    id: "FINAL-" + String(archives.length + 1).padStart(3, "0"),
+    project_id: projectId,
+    title: document.getElementById("title").value,
+    video_url: document.getElementById("videoUrl").value,
+    thumbnail_url: document.getElementById("thumbnailUrl").value,
+    finish_date: document.getElementById("finishDate").value,
+    publication: document.getElementById("publication").value,
+    notes: document.getElementById("notes").value,
+    created_at: new Date().toISOString()
+  });
+
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archives));
+
+  alert("Video berhasil dicatat dalam arsip final.");
+  this.reset();
+  renderArchives();
+});
+
+function renderArchives() {
+  const container = document.getElementById("archiveList");
+  const archives = read(ARCHIVE_KEY).reverse();
+
+  container.innerHTML = "";
+
+  if (archives.length === 0) {
+    container.textContent = "Belum ada video yang diarsipkan.";
+    return;
+  }
+
+  archives.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "archive";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const project = document.createElement("p");
+    project.textContent = "ID Proyek: " + item.project_id;
+
+    const date = document.createElement("p");
+    date.textContent = "Tanggal selesai: " + item.finish_date;
+
+    const status = document.createElement("p");
+    status.textContent = "Publikasi: " + item.publication;
+
+    const video = document.createElement("a");
+    video.href = item.video_url;
+    video.target = "_blank";
+    video.rel = "noopener noreferrer";
+    video.textContent = "Buka Video Final";
+
+    card.append(title, project, date, status, video);
+
+    if (item.thumbnail_url) {
+      const thumbnail = document.createElement("p");
+      const link = document.createElement("a");
+      link.href = item.thumbnail_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Buka Thumbnail";
+      thumbnail.appendChild(link);
+      card.appendChild(thumbnail);
+    }
+
+    const notes = document.createElement("p");
+    notes.textContent = "Catatan: " + (item.notes || "-");
+    card.appendChild(notes);
+
+    container.appendChild(card);
+  });
+}
+
+loadProjects();
+renderArchives();
+</script>
+</body>
+</html>
