@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Pipeline - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.stage{background:#10233b;border:1px solid rgba(201,162,39,.3);border-radius:13px;padding:18px;margin-bottom:15px}
+h1,h2,h3{color:#d8b443}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+select{width:100%;padding:12px;border-radius:8px;margin:10px 0;background:#f5f7fa;color:#111}
+button{background:#c9a227;color:#111;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage{border-left:5px solid #52647a}
+.stage.ready{border-left-color:#d8b443}
+.stage.approved{border-left-color:#39bd83}
+.stage h3{margin-top:0}
+.status{font-size:13px;color:#63d69a}
+.result{background:#091a2e;padding:12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+a{color:#e1bd4e}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN PRODUCTION PIPELINE</h1>
+<p class="muted">
+Pusat penghubung hasil kerja seluruh divisi dari ide sampai publikasi animasi.
+</p>
+<p class="status">● Sistem alur produksi siap</p>
+</section>
+
+<section class="panel">
+<h2>Pilih Proyek Animasi</h2>
+<select id="projectSelect">
+<option value="">Pilih proyek</option>
+</select>
+<div id="projectInfo" class="muted">Pilih proyek untuk melihat tahapan produksi.</div>
+</section>
+
+<section class="panel">
+<h2>Progres Produksi</h2>
+<p id="progressText" class="status">Belum ada proyek dipilih.</p>
+<div id="stageList"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="production-results.html">Pusat Hasil Produksi</a></p>
+<p><a href="division-workspace.html">Ruang Kerja Divisi</a></p>
+<p><a href="production-monitor.html">Monitor Produksi</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const WORK_KEY="davdesign_department_work";
+const PIPELINE_KEY="davdesign_production_pipeline";
+
+const stages=[
+ {id:"DIV-001",name:"Direksi dan Operasional",task:"Arahan dan koordinasi proyek"},
+ {id:"DIV-002",name:"Riset dan Pengembangan",task:"Riset tema dan referensi cerita"},
+ {id:"DIV-003",name:"Cerita dan Penulisan",task:"Naskah dan dialog animasi"},
+ {id:"DIV-004",name:"Desain dan Visual",task:"Desain karakter, lokasi, dan properti"},
+ {id:"DIV-005",name:"Animasi",task:"Storyboard dan produksi adegan animasi"},
+ {id:"DIV-006",name:"Suara dan Musik",task:"Suara karakter, musik, dan efek audio"},
+ {id:"DIV-007",name:"Quality Control",task:"Pemeriksaan kualitas hasil produksi"},
+ {id:"DIV-008",name:"Bisnis dan Publikasi",task:"Persiapan dan publikasi video"}
+];
+
+const projectSelect=document.getElementById("projectSelect");
+const projectInfo=document.getElementById("projectInfo");
+const stageList=document.getElementById("stageList");
+const progressText=document.getElementById("progressText");
+
+function readData(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){return []}
+}
+
+function saveData(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function loadProjects(){
+ const projects=readData(PROJECT_KEY);
+ projectSelect.innerHTML='<option value="">Pilih proyek</option>';
+
+ projects.forEach(project=>{
+  const option=document.createElement("option");
+  option.value=project.id;
+  option.textContent=project.id+" — "+project.title;
+  projectSelect.appendChild(option);
+ });
+}
+
+function getPipeline(){
+ return readData(PIPELINE_KEY);
+}
+
+function isApproved(projectId,divisionId){
+ return getPipeline().some(item=>
+  item.production_id===projectId &&
+  item.department_id===divisionId &&
+  item.status==="Disetujui"
+ );
+}
+
+function approveStage(projectId,divisionId){
+ const results=readData(WORK_KEY).filter(item=>
+  item.production_id===projectId &&
+  item.department_id===divisionId
+ );
+
+ if(results.length===0){
+  alert("Divisi ini belum mengumpulkan hasil pekerjaan.");
+  return;
+ }
+
+ const unfinished=results.some(item=>item.status!=="Selesai");
+
+ if(unfinished){
+  alert("Semua hasil divisi harus berstatus Selesai sebelum disetujui.");
+  return;
+ }
+
+ const pipeline=getPipeline();
+
+ const existing=pipeline.find(item=>
+  item.production_id===projectId &&
+  item.department_id===divisionId
+ );
+
+ if(existing){
+  existing.status="Disetujui";
+  existing.approved_at=new Date().toISOString();
+ }else{
+  pipeline.push({
+   id:"PIPE-"+Date.now(),
+   production_id:projectId,
+   department_id:divisionId,
+   department_name:stages.find(s=>s.id===divisionId).name,
+   status:"Disetujui",
+   approved_at:new Date().toISOString()
+  });
+ }
+
+ saveData(PIPELINE_KEY,pipeline);
+ renderPipeline();
+}
+
+function renderPipeline(){
+ const projectId=projectSelect.value;
+ stageList.innerHTML="";
+
+ if(!projectId){
+  projectInfo.textContent="Pilih proyek untuk melihat tahapan produksi.";
+  progressText.textContent="Belum ada proyek dipilih.";
+  return;
+ }
+
+ const project=readData(PROJECT_KEY).find(p=>p.id===projectId);
+ const results=readData(WORK_KEY);
+
+ projectInfo.textContent=project?
+  "Judul: "+project.title+" | Gaya: "+project.style+" | Durasi: "+project.duration:
+  "Informasi proyek tidak ditemukan.";
+
+ let approvedCount=0;
+
+ stages.forEach((stage,index)=>{
+  const stageResults=results.filter(item=>
+   item.production_id===projectId &&
+   item.department_id===stage.id
+  );
+
+  const approved=isApproved(projectId,stage.id);
+  if(approved)approvedCount++;
+
+  const card=document.createElement("section");
+  card.className="stage"+(approved?" approved":stageResults.length?" ready":"");
+
+  const title=document.createElement("h3");
+  title.textContent=(index+1)+". "+stage.name;
+
+  const description=document.createElement("p");
+  description.className="muted";
+  description.textContent="Tugas: "+stage.task;
+
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent=approved?
+   "✓ Hasil disetujui":
+   stageResults.length?
+   "Hasil sudah dikumpulkan — menunggu persetujuan":
+   "Menunggu hasil pekerjaan";
+
+  card.append(title,description,status);
+
+  if(stageResults.length===0){
+   const empty=document.createElement("p");
+   empty.className="muted";
+   empty.textContent="Belum ada hasil dari divisi ini.";
+   card.appendChild(empty);
+  }
+
+  stageResults.forEach(result=>{
+   const box=document.createElement("div");
+   box.className="result";
+
+   const resultTitle=document.createElement("strong");
+   resultTitle.textContent=result.title;
+
+   const content=document.createElement("p");
+   content.textContent=result.content;
+
+   const workStatus=document.createElement("p");
+   workStatus.className="muted";
+   workStatus.textContent="Status pekerjaan: "+result.status;
+
+   box.append(resultTitle,content,workStatus);
+
+   if(result.file_link){
+    const link=document.createElement("a");
+    link.href=result.file_link;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="Buka file hasil";
+    box.appendChild(link);
+   }
+
+   card.appendChild(box);
+  });
+
+  const button=document.createElement("button");
+  button.textContent=approved?"Tahap Sudah Disetujui":"Setujui dan Teruskan";
+  button.disabled=approved||stageResults.length===0||
+   stageResults.some(item=>item.status!=="Selesai");
+
+  button.addEventListener("click",()=>{
+   approveStage(projectId,stage.id);
+  });
+
+  card.appendChild(button);
+  stageList.appendChild(card);
+ });
+
+ progressText.textContent=
+  approvedCount+" dari "+stages.length+" tahapan sudah disetujui.";
+}
+
+projectSelect.addEventListener("change",renderPipeline);
+
+loadProjects();
+renderPipeline();
+</script>
+</body>
+</html>
