@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Produksi - DAVDESIGN</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .wrap { max-width: 1000px; margin: auto; padding: 22px; }
+    .panel {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(201,162,39,.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    .stat {
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .number { font-size: 26px; font-weight: bold; color: #d9b849; }
+    .stage {
+      border-left: 4px solid #c9a227;
+      padding: 10px 14px;
+      margin: 10px 0;
+      background: rgba(255,255,255,.04);
+      border-radius: 7px;
+    }
+    .stage select { width: 100%; padding: 10px; margin-top: 8px; }
+    button {
+      background: #c9a227; color: #111; border: 0;
+      border-radius: 8px; padding: 11px 16px;
+      font-weight: bold; margin-top: 10px;
+    }
+    .muted { opacity: .7; font-size: 13px; }
+    @media(min-width:650px) {
+      .stats { grid-template-columns: repeat(4,1fr); }
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Monitoring Produksi</h1>
+  <p class="muted">Pemantauan perkembangan proyek animasi DAVDESIGN.</p>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="number" id="total">0</div>
+      <div>Total Proyek</div>
+    </div>
+    <div class="stat">
+      <div class="number" id="waiting">0</div>
+      <div>Menunggu</div>
+    </div>
+    <div class="stat">
+      <div class="number" id="working">0</div>
+      <div>Sedang Dikerjakan</div>
+    </div>
+    <div class="stat">
+      <div class="number" id="done">0</div>
+      <div>Selesai</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Daftar Proyek</h2>
+    <div id="projects"></div>
+  </section>
+</main>
+
+<script>
+const KEY = "davdesign_production_workflows";
+
+function readData() {
+  return JSON.parse(localStorage.getItem(KEY) || "[]");
+}
+
+function saveData(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function updateStage(flowId, stageNumber, status) {
+  const data = readData();
+  const flow = data.find(item => item.id === flowId);
+  if (!flow) return;
+
+  const stage = flow.stages.find(item => item.number === stageNumber);
+  if (!stage) return;
+
+  stage.status = status;
+
+  const allDone = flow.stages.every(item => item.status === "Selesai");
+  const anyWorking = flow.stages.some(item => item.status === "Sedang Dikerjakan");
+
+  flow.status = allDone ? "Selesai" :
+    anyWorking ? "Sedang Dikerjakan" : "Menunggu Proses";
+
+  saveData(data);
+  render();
+}
+
+function render() {
+  const data = readData();
+  let waiting = 0, working = 0, done = 0;
+
+  data.forEach(flow => {
+    flow.stages.forEach(stage => {
+      if (stage.status === "Menunggu") waiting++;
+      if (stage.status === "Sedang Dikerjakan") working++;
+      if (stage.status === "Selesai") done++;
+    });
+  });
+
+  document.getElementById("total").textContent = data.length;
+  document.getElementById("waiting").textContent = waiting;
+  document.getElementById("working").textContent = working;
+  document.getElementById("done").textContent = done;
+
+  const container = document.getElementById("projects");
+  container.innerHTML = "";
+
+  if (data.length === 0) {
+    container.textContent = "Belum ada proyek produksi.";
+    return;
+  }
+
+  data.forEach(flow => {
+    const card = document.createElement("div");
+    card.className = "panel";
+
+    const title = document.createElement("h3");
+    title.textContent = flow.project_title;
+    card.appendChild(title);
+
+    const info = document.createElement("p");
+    info.className = "muted";
+    info.textContent = flow.id + " | " + flow.status;
+    card.appendChild(info);
+
+    flow.stages.forEach(stage => {
+      const item = document.createElement("div");
+      item.className = "stage";
+
+      const heading = document.createElement("strong");
+      heading.textContent = stage.number + ". " + stage.name;
+
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent =
+        "Divisi " + stage.division_id +
+        " | Penanggung jawab " + stage.leader_id;
+
+      const select = document.createElement("select");
+
+      ["Menunggu", "Sedang Dikerjakan", "Selesai"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        option.selected = stage.status === value;
+        select.appendChild(option);
+      });
+
+      select.addEventListener("change", () => {
+        updateStage(flow.id, stage.number, select.value);
+      });
+
+      item.append(heading, details, select);
+      card.appendChild(item);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
