@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asset Library - DAVDESIGN</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .wrap { max-width: 950px; margin: auto; padding: 22px; }
+    .panel {
+      padding: 18px;
+      margin: 15px 0;
+      border: 1px solid rgba(201,162,39,.35);
+      border-radius: 12px;
+      background: rgba(255,255,255,.05);
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      margin: 7px 0 14px;
+      border-radius: 7px;
+    }
+    button {
+      background: #c9a227;
+      color: #111;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .asset {
+      padding: 14px;
+      margin: 12px 0;
+      border-left: 4px solid #c9a227;
+      background: rgba(255,255,255,.04);
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+    .asset a { color: #e5c75b; }
+    .muted { opacity: .7; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>DAVDESIGN Asset Library</h1>
+  <p class="muted">Pusat katalog aset untuk seluruh produksi animasi.</p>
+
+  <section class="panel">
+    <h2>Daftarkan Aset Baru</h2>
+
+    <form id="assetForm">
+      <label>Nama Aset</label>
+      <input id="name" required placeholder="Contoh: Karakter David">
+
+      <label>Kategori Aset</label>
+      <select id="category" required>
+        <option value="Karakter">Karakter</option>
+        <option value="Lokasi">Lokasi dan Latar</option>
+        <option value="Properti">Properti</option>
+        <option value="Suara Karakter">Suara Karakter</option>
+        <option value="Musik">Musik</option>
+        <option value="Efek Suara">Efek Suara</option>
+        <option value="Video">Video</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+
+      <label>ID Karakter atau Aset (opsional)</label>
+      <input id="referenceId" placeholder="Contoh: CHAR-001">
+
+      <label>Link File Aset</label>
+      <input id="fileUrl" type="url" required placeholder="https://...">
+
+      <label>Format File</label>
+      <input id="format" placeholder="PNG, JPG, MP3, WAV, MP4">
+
+      <label>Versi</label>
+      <input id="version" value="1.0">
+
+      <label>Deskripsi</label>
+      <textarea id="description" rows="3" placeholder="Keterangan aset..."></textarea>
+
+      <button type="submit">Simpan Aset</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Filter Aset</h2>
+    <select id="filter" onchange="renderAssets()">
+      <option value="Semua">Semua Kategori</option>
+      <option value="Karakter">Karakter</option>
+      <option value="Lokasi">Lokasi dan Latar</option>
+      <option value="Properti">Properti</option>
+      <option value="Suara Karakter">Suara Karakter</option>
+      <option value="Musik">Musik</option>
+      <option value="Efek Suara">Efek Suara</option>
+      <option value="Video">Video</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
+
+    <div id="assetList"></div>
+  </section>
+</main>
+
+<script>
+const KEY = "davdesign_asset_library";
+
+function readAssets() {
+  return JSON.parse(localStorage.getItem(KEY) || "[]");
+}
+
+function saveAssets(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+document.getElementById("assetForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const assets = readAssets();
+
+  const asset = {
+    id: "ASSET-" + String(assets.length + 1).padStart(3, "0"),
+    name: document.getElementById("name").value.trim(),
+    category: document.getElementById("category").value,
+    reference_id: document.getElementById("referenceId").value.trim(),
+    file_url: document.getElementById("fileUrl").value.trim(),
+    format: document.getElementById("format").value.trim(),
+    version: document.getElementById("version").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    created_at: new Date().toISOString()
+  };
+
+  assets.push(asset);
+  saveAssets(assets);
+
+  alert("Aset berhasil didaftarkan.");
+  this.reset();
+  document.getElementById("version").value = "1.0";
+  renderAssets();
+});
+
+function renderAssets() {
+  const container = document.getElementById("assetList");
+  const filter = document.getElementById("filter").value;
+
+  const assets = readAssets().filter(asset =>
+    filter === "Semua" || asset.category === filter
+  ).reverse();
+
+  container.innerHTML = "";
+
+  if (assets.length === 0) {
+    container.textContent = "Belum ada aset dalam kategori ini.";
+    return;
+  }
+
+  assets.forEach(asset => {
+    const card = document.createElement("div");
+    card.className = "asset";
+
+    const title = document.createElement("h3");
+    title.textContent = asset.name;
+
+    const id = document.createElement("p");
+    id.textContent = asset.id;
+
+    const category = document.createElement("p");
+    category.textContent = "Kategori: " + asset.category;
+
+    const reference = document.createElement("p");
+    reference.textContent = "Referensi: " + (asset.reference_id || "-");
+
+    const format = document.createElement("p");
+    format.textContent = "Format: " + (asset.format || "-");
+
+    const version = document.createElement("p");
+    version.textContent = "Versi: " + (asset.version || "-");
+
+    const description = document.createElement("p");
+    description.textContent = asset.description || "-";
+
+    const link = document.createElement("a");
+    link.href = asset.file_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Buka File Aset";
+
+    card.append(title, id, category, reference, format, version, description, link);
+    container.appendChild(card);
+  });
+}
+
+renderAssets();
+</script>
+</body>
+</html>
