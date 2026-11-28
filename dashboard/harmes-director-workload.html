@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Workload Monitor</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat,.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:0 0 10px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+.btn,button{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+input,select{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+.bar{height:9px;background:#29415c;border-radius:10px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#d6ad59}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR WORKLOAD MONITOR</h1>
+<p class="small">Pemantauan beban kerja dan distribusi tugas delapan divisi DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-department-control.html">Department Control</a>
+<a class="btn secondary" href="harmes-director-reports.html">Director Reports</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Beban Kerja</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total tugas</span></div>
+<div class="stat"><strong id="active">0</strong><span class="small">Tugas berjalan</span></div>
+<div class="stat"><strong id="done">0</strong><span class="small">Tugas selesai</span></div>
+<div class="stat"><strong id="divisions">8</strong><span class="small">Divisi dipantau</span></div>
+</div>
+<p class="small" id="source">Data dibaca dari penyimpanan workflow HARMES.</p>
+</div>
+
+<div class="panel">
+<h2>Filter Divisi</h2>
+<select id="filter" onchange="render()">
+<option value="">Semua Divisi</option>
+<option>Direksi dan Operasional</option>
+<option>Riset dan Pengembangan</option>
+<option>Cerita dan Penulisan</option>
+<option>Desain dan Visual</option>
+<option>Animasi</option>
+<option>Suara dan Musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan Publikasi</option>
+</select>
+</div>
+
+<div class="panel">
+<h2>Beban Kerja Per Divisi</h2>
+<div id="divisionList" class="small">Belum ada data tugas.</div>
+</div>
+
+<div class="panel">
+<h2>Daftar Tugas</h2>
+<div id="taskList" class="small">Belum ada tugas.</div>
+<button class="secondary" onclick="downloadReport()">UNDUH LAPORAN TXT</button>
+<button class="secondary" onclick="render()">SEGARKAN DATA</button>
+</div>
+</div>
+
+<script>
+const DIVISIONS=[
+"Direksi dan Operasional",
+"Riset dan Pengembangan",
+"Cerita dan Penulisan",
+"Desain dan Visual",
+"Animasi",
+"Suara dan Musik",
+"Quality Control",
+"Bisnis dan Publikasi"
+];
+
+const KEYS=[
+"davdesign_harmes_workflows",
+"davdesign_harmes_assignments",
+"davdesign_production_assignments"
+];
+
+function read(key){
+try{
+const d=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function getTasks(){
+const result=[];
+const seen=new Set();
+
+KEYS.forEach(key=>{
+read(key).forEach((x,i)=>{
+const signature=x.id||x.task_id||x.assignment_id||(
+key+"-"+i+"-"+(x.title||x.task||"")
+);
+if(seen.has(signature))return;
+seen.add(signature);
+
+const division=x.division||x.department||x.department_name||
+x.division_name||"Belum ditentukan";
+
+result.push({
+id:signature,
+title:x.title||x.task||x.task_title||x.name||"Tugas tanpa judul",
+division,
+status:x.status||x.stage_status||"Menunggu",
+project:x.project_title||x.project_name||x.project_id||"-",
+owner:x.employee_name||x.assignee||x.assigned_to||x.employee||"-"
+});
+});
+});
+
+return result;
+}
+
+function isDone(status){
+return /selesai|completed|approved|done/i.test(status);
+}
+
+function isActive(status){
+return /berjalan|progress|in progress|working/i.test(status);
+}
+
+function render(){
+const all=getTasks();
+const selected=document.getElementById("filter").value;
+const tasks=selected?all.filter(x=>x.division===selected):all;
+
+document.getElementById("total").textContent=tasks.length;
+document.getElementById("active").textContent=tasks.filter(x=>isActive(x.status)).length;
+document.getElementById("done").textContent=tasks.filter(x=>isDone(x.status)).length;
+
+document.getElementById("source").textContent=
+"Data dibaca dari "+KEYS.length+" penyimpanan tugas di browser ini. Hanya data yang tersedia yang dapat ditampilkan.";
+
+const divisionList=document.getElementById("divisionList");
+const divisions=selected?[selected]:DIVISIONS;
+
+if(!all.length){
+divisionList.textContent="Belum ada data tugas HARMES. Buat workflow atau penugasan terlebih dahulu.";
+}else{
+divisionList.innerHTML=divisions.map(name=>{
+const list=all.filter(x=>x.division===name);
+const done=list.filter(x=>isDone(x.status)).length;
+const active=list.filter(x=>isActive(x.status)).length;
+const percent=list.length?Math.round(done/list.length*100):0;
+return `<div class="item">
+<b>${safe(name)}</b>
+<p class="small">Total: ${list.length} | Berjalan: ${active} | Selesai: ${done}</p>
+<div class="bar"><span style="width:${percent}%"></span></div>
+<p class="small">Penyelesaian: ${percent}% dari tugas yang tercatat</p>
+</div>`;
+}).join("");
+}
+
+const taskList=document.getElementById("taskList");
+if(!tasks.length){
+taskList.textContent="Belum ada tugas untuk filter ini.";
+return;
+}
+
+taskList.innerHTML=tasks.map(x=>`
+<div class="item">
+<b>${safe(x.title)}</b>
+<p class="small">Divisi: ${safe(x.division)}</p>
+<p class="small">Proyek: ${safe(x.project)}</p>
+<p class="small">Penanggung jawab: ${safe(x.owner)}</p>
+<p class="small">Status: ${safe(x.status)}</p>
+</div>`).join("");
+}
+
+function downloadReport(){
+const tasks=getTasks();
+if(!tasks.length){
+alert("Belum ada data tugas untuk diunduh.");
+return;
+}
+const content=tasks.map(x=>[
+"Tugas: "+x.title,
+"Divisi: "+x.division,
+"Proyek: "+x.project,
+"Penanggung jawab: "+x.owner,
+"Status: "+x.status,
+"-------------------------"
+].join("\n")).join("\n\n");
+
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-DIRECTOR-WORKLOAD.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
