@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Executive Dashboard - DAVDESIGN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f4f7fb;font-family:Arial,sans-serif}
+.sidebar{width:255px;background:#0d2036;border-right:1px solid #29435e;padding:18px 13px;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;z-index:20;transition:transform .25s}
+.brand{font-size:19px;font-weight:bold;color:#f4ce78;padding:10px}
+.brand small{display:block;font-size:10px;color:#9eb2c8;margin-top:7px;letter-spacing:2px}
+.group{font-size:10px;color:#7892ad;letter-spacing:1.5px;margin:23px 10px 8px}
+.nav a{display:block;padding:11px;color:#c4d2e0;text-decoration:none;border-radius:8px;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:#1d3c5c;color:#f4ce78}
+.main{margin-left:255px;padding:24px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.menuBtn{background:#d9ad55;color:#10243b;border:0;border-radius:8px;padding:10px 15px;font-size:19px;cursor:pointer}
+h1{font-size:24px;margin:0}
+.header{background:linear-gradient(130deg,#102c4c,#17446a);border:1px solid #315879;border-radius:15px;padding:24px;margin-bottom:20px}
+.header h2{font-size:23px;margin:0 0 10px}
+.header p{color:#c6d8e9;line-height:1.6;font-size:14px}
+.tag{display:inline-block;background:#174d3d;color:#9ff0c5;border-radius:20px;padding:7px 12px;font-size:11px}
+h2.section{font-size:17px;margin:25px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.card{background:#10243b;border:1px solid #29435e;border-radius:12px;padding:16px}
+.card h3{font-size:15px;margin:0 0 8px}
+.card p{font-size:12px;color:#aebfd0;line-height:1.5}
+.stat{font-size:27px;color:#f4ce78;font-weight:bold}
+.small{font-size:11px;color:#9eb2c8}
+.status{background:#142f49;border:1px solid #31506e;border-radius:10px;padding:14px;color:#c9d8e8;font-size:13px;line-height:1.7;margin-bottom:10px}
+.action{background:#d9ad55;color:#10243b;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;margin:8px 5px 8px 0;cursor:pointer}
+.secondary{background:#29445f;color:white}
+.list{padding:0;list-style:none;margin:0}
+.list li{padding:10px 0;border-bottom:1px solid #29435e;font-size:12px;color:#c9d8e8}
+footer{text-align:center;color:#758ba2;font-size:11px;padding:25px}
+.overlay{display:none}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%);width:275px}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:15px}
+.overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:15}
+h1{font-size:19px}
+.header{padding:18px}
+.header h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+<div class="brand">DAVDESIGN AI<small>HARMES CONTROL PANEL</small></div>
+<nav class="nav">
+<div class="group">MENU UTAMA</div>
+<a href="harmes-office-integration.html">▦ Dashboard HARMES</a>
+<a href="harmes-control-center.html">◈ Control Center</a>
+<a class="active" href="harmes-executive-dashboard.html">▣ Executive Dashboard</a>
+
+<div class="group">DIREKSI</div>
+<a href="harmes-director-command.html">Perintah Direksi</a>
+<a href="harmes-director-inbox.html">Kotak Masuk</a>
+<a href="harmes-director-approval.html">Persetujuan Direksi</a>
+<a href="harmes-director-planning.html">Perencanaan</a>
+<a href="harmes-director-strategy.html">Strategi Direksi</a>
+<a href="harmes-director-targets.html">Target Divisi</a>
+<a href="harmes-director-meetings.html">Rapat Direksi</a>
+<a href="harmes-director-reports.html">Laporan Direksi</a>
+
+<div class="group">OPERASIONAL HARMES</div>
+<a href="h%20armes-production-hub.html">Production Hub</a>
+<a href="harmes-task-orchestrator.html">Task Orchestrator</a>
+<a href="harmes-agent-center.html">Agent Center</a>
+<a href="harmes-handoff-center.html">Handoff Center</a>
+<a href="harmes-project-memory.html">Project Memory</a>
+<a href="harmes-decision-center.html">Decision Center</a>
+<a href="harmes-performance-center.html">Performance Center</a>
+<a href="harmes-activity-center.html">Activity Center</a>
+<a href="harmes-risk-center.html">Risk Center</a>
+
+<div class="group">PRODUKSI ANIMASI</div>
+<a href="ai-director.html">AI Director</a>
+<a href="scriptwriter.html">Scriptwriter</a>
+<a href="storyboard-studio.html">Storyboard Studio</a>
+<a href="visual-design-studio.html">Visual Design</a>
+<a href="animation-studio.html">Animation Studio</a>
+<a href="voice-sound-studio.html">Voice & Sound</a>
+<a href="video-editing-studio.html">Video Editing</a>
+<a href="ai-final-review.html">Quality Control</a>
+<a href="final-archive.html">Final Archive</a>
+
+<div class="group">PENGATURAN</div>
+<a href="dashboard.html">Dashboard Utama</a>
+<a href="employees.html">Daftar Karyawan</a>
+<a href="settings.html">Pengaturan Kantor</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<button class="menuBtn" onclick="toggleMenu()" aria-label="Buka menu">☰</button>
+<h1>Executive Dashboard</h1>
+</div>
+
+<section class="header">
+<h2>Laporan Eksekutif DAVDESIGN</h2>
+<p>Panel pemantauan untuk melihat proyek, hasil pekerjaan, keputusan, risiko, dan aktivitas seluruh sistem HARMES.</p>
+<span class="tag">EXECUTIVE MONITORING • FREE SYSTEM</span>
+</section>
+
+<h2 class="section">Ringkasan Eksekutif</h2>
+<div class="grid">
+<div class="card"><div class="small">Proyek</div><div class="stat" id="projects">0</div><p>Data proyek HARMES</p></div>
+<div class="card"><div class="small">Workflow</div><div class="stat" id="workflows">0</div><p>Alur kerja produksi</p></div>
+<div class="card"><div class="small">Hasil Karyawan AI</div><div class="stat" id="outputs">0</div><p>Hasil kerja tercatat</p></div>
+<div class="card"><div class="small">Keputusan</div><div class="stat" id="decisions">0</div><p>Catatan keputusan</p></div>
+<div class="card"><div class="small">Risiko</div><div class="stat" id="risks">0</div><p>Catatan risiko</p></div>
+<div class="card"><div class="small">Serah Terima</div><div class="stat" id="handoffs">0</div><p>Catatan antar divisi</p></div>
+</div>
+
+<h2 class="section">Aktivitas Terbaru</h2>
+<div class="card">
+<ul class="list" id="activityList">
+<li>Memuat aktivitas...</li>
+</ul>
+</div>
+
+<h2 class="section">Risiko yang Tercatat</h2>
+<div class="card">
+<ul class="list" id="riskList">
+<li>Memuat risiko...</li>
+</ul>
+</div>
+
+<h2 class="section">Akses Laporan</h2>
+<div class="grid">
+<div class="card"><h3>Executive Briefing</h3><p>Membuat ringkasan laporan eksekutif.</p><a href="harmes-executive-briefing.html">Buka Briefing →</a></div>
+<div class="card"><h3>Director Reports</h3><p>Melihat laporan dari ruang direksi.</p><a href="harmes-director-reports.html">Buka Laporan →</a></div>
+<div class="card"><h3>Activity Center</h3><p>Memeriksa riwayat aktivitas HARMES.</p><a href="harmes-activity-center.html">Buka Aktivitas →</a></div>
+<div class="card"><h3>Risk Center</h3><p>Mengawasi catatan risiko produksi.</p><a href="harmes-risk-center.html">Buka Risiko →</a></div>
+</div>
+
+<h2 class="section">Status Sistem</h2>
+<div class="status" id="systemStatus">Memeriksa data browser...</div>
+<button class="action" onclick="loadDashboard()">Perbarui Dashboard</button>
+<button class="action secondary" onclick="exportReport()">Ekspor Laporan JSON</button>
+
+<div class="status">
+<strong>Catatan:</strong><br>
+Dashboard ini membaca data yang tersimpan pada localStorage browser. Data tidak otomatis tersinkron ke perangkat lain atau GitHub. Angka nol berarti data pada kunci penyimpanan yang dibaca belum ditemukan.
+</div>
+
+<footer>DAVDESIGN AI OFFICE • EXECUTIVE DASHBOARD</footer>
+</main>
+
+<script>
+function toggleMenu(){
+document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("overlay").classList.toggle("show");
+}
+
+const keys={
+projects:"davdesign_harmes_projects",
+workflows:"davdesign_harmes_workflows",
+outputs:"davdesign_harmes_agent_outputs",
+decisions:"davdesign_harmes_decisions",
+risks:"davdesign_harmes_risks",
+handoffs:"davdesign_harmes_handoffs",
+activity:"davdesign_harmes_activity"
+};
+
+function read(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(data)?data:[];
+}catch(error){return []}
+}
+
+function getTitle(item){
+return item.title||item.name||item.project_name||item.activity||item.description||"Catatan tanpa judul";
+}
+
+function loadDashboard(){
+const data={};
+Object.keys(keys).forEach(name=>{
+data[name]=read(keys[name]);
+const el=document.getElementById(name);
+if(el)el.textContent=data[name].length;
+});
+
+const activity=document.getElementById("activityList");
+const recent=data.activity.slice(-8).reverse();
+activity.innerHTML="";
+if(!recent.length){
+activity.innerHTML="<li>Belum ada aktivitas yang tercatat.</li>";
+}else{
+recent.forEach(item=>{
+const li=document.createElement("li");
+li.textContent=getTitle(item);
+activity.appendChild(li);
+});
+}
+
+const riskList=document.getElementById("riskList");
+const risks=data.risks.slice(-8).reverse();
+riskList.innerHTML="";
+if(!risks.length){
+riskList.innerHTML="<li>Belum ada risiko yang tercatat.</li>";
+}else{
+risks.forEach(item=>{
+const li=document.createElement("li");
+li.textContent=getTitle(item)+" • "+(item.status||"Status belum dicatat");
+riskList.appendChild(li);
+});
+}
+
+let count=0;
+try{
+for(let i=0;i<localStorage.length;i++){
+if((localStorage.key(i)||"").startsWith("davdesign_"))count++;
+}
+document.getElementById("systemStatus").innerHTML=
+"<strong>Penyimpanan browser dapat dibaca.</strong><br>"+
+count+" kelompok data DAVDESIGN terdeteksi. Data aktivitas dan risiko ditampilkan jika tersedia.";
+}catch(error){
+document.getElementById("systemStatus").textContent="Penyimpanan browser tidak dapat dibaca.";
+}
+return data;
+}
+
+function exportReport(){
+const data={generated_at:new Date().toISOString(),system:"DAVDESIGN HARMES EXECUTIVE REPORT",data:{}};
+Object.keys(keys).forEach(name=>data.data[name]=read(keys[name]));
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="davdesign-executive-report.json";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
