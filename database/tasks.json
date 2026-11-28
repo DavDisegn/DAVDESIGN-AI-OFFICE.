@@ -1,0 +1,20 @@
+
+[
+  {
+    "id": "TASK-001",
+    "project_id": "PRJ-001",
+    "employee_id": "EMP-001",
+    "assigned_by": "EMP-001",
+    "title": "",
+    "description": "",
+    "priority": "Normal",
+    "status": "Belum Dimulai",
+    "start_date": "",
+    "deadline": "",
+    "progress": 0,
+    "attachments": [],
+    "report": "",
+    "created_at": "",
+    "updated_at": ""
+  }
+]
