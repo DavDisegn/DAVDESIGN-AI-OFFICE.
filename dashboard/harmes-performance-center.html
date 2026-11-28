@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Performance Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1150px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#071426;padding:16px;border-radius:10px;border:1px solid #29415d}
+.number{font-size:27px;color:#e5bd70;font-weight:bold}
+label{display:block;margin:13px 0 7px;color:#d8e3f0}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:100px}
+button{background:#d6ad60;color:#101827;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;margin:7px 5px 0 0;cursor:pointer}
+.secondary{background:#29415d;color:white}
+.entry{padding:14px;background:#071426;border:1px solid #29415d;border-radius:9px;margin:12px 0}
+.muted{color:#aebdd0;font-size:13px}
+.status{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES PERFORMANCE CENTER</h1>
+<p class="muted">Pusat pemantauan pekerjaan dan evaluasi karyawan DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<h2>Ringkasan Kinerja</h2>
+<div class="stats">
+<div class="stat"><div class="muted">Total Karyawan</div><div class="number" id="totalEmployees">0</div></div>
+<div class="stat"><div class="muted">Total Tugas</div><div class="number" id="totalTasks">0</div></div>
+<div class="stat"><div class="muted">Hasil Diserahkan</div><div class="number" id="totalOutputs">0</div></div>
+<div class="stat"><div class="muted">Tugas Selesai</div><div class="number" id="completedTasks">0</div></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Evaluasi Karyawan</h2>
+
+<label>Pilih Karyawan</label>
+<select id="employee">
+<option value="">Memuat karyawan...</option>
+</select>
+
+<label>Nilai Kinerja (0–100)</label>
+<input id="score" type="number" min="0" max="100" placeholder="Contoh: 90">
+
+<label>Penilaian</label>
+<select id="rating">
+<option>Sangat Baik</option>
+<option>Baik</option>
+<option>Cukup</option>
+<option>Perlu Peningkatan</option>
+</select>
+
+<label>Catatan Evaluasi</label>
+<textarea id="notes" placeholder="Tuliskan hasil evaluasi dan saran perbaikan..."></textarea>
+
+<label>Evaluator</label>
+<select id="evaluator">
+<option value="EMP-001">David - Direktur Utama</option>
+<option value="EMP-002">Dika - Direktur</option>
+<option value="EMP-003">Musa - Direktur</option>
+<option value="EMP-004">Nara - Manajer Operasional</option>
+</select>
+
+<button onclick="saveEvaluation()">Simpan Evaluasi</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>Data Kinerja Karyawan</h2>
+<input id="search" placeholder="Cari nama atau ID karyawan..." oninput="renderEmployees()">
+<div id="employeeList"></div>
+</div>
+
+<div class="panel">
+<h2>Riwayat Evaluasi</h2>
+<div id="evaluationList"></div>
+<button class="secondary" onclick="exportData()">Download Laporan JSON</button>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const EMPLOYEE_KEY="davdesign_employees";
+const TASK_KEY="davdesign_harmes_assignments";
+const OUTPUT_KEY="davdesign_harmes_agent_outputs";
+const EVAL_KEY="davdesign_harmes_evaluations";
+
+let employees=[];
+let tasks=[];
+let outputs=[];
+let evaluations=[];
+
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]");}
+ catch(e){return [];}
+}
+
+function loadData(){
+ employees=read(EMPLOYEE_KEY);
+ tasks=read(TASK_KEY);
+ outputs=read(OUTPUT_KEY);
+ evaluations=read(EVAL_KEY);
+
+ const select=document.getElementById("employee");
+ select.innerHTML='<option value="">Pilih karyawan</option>';
+
+ employees.forEach(e=>{
+  const option=document.createElement("option");
+  option.value=e.id;
+  option.textContent=e.name+" - "+e.position+" ("+e.id+")";
+  select.appendChild(option);
+ });
+
+ document.getElementById("totalEmployees").textContent=employees.length;
+ document.getElementById("totalTasks").textContent=tasks.length;
+ document.getElementById("totalOutputs").textContent=outputs.length;
+ document.getElementById("completedTasks").textContent=
+ tasks.filter(t=>t.status==="Selesai").length;
+
+ renderEmployees();
+ renderEvaluations();
+}
+
+function employeeStats(id){
+ const assigned=tasks.filter(t=>t.employee_id===id);
+ const submitted=outputs.filter(o=>o.employee===id);
+ const done=assigned.filter(t=>t.status==="Selesai");
+ const reviews=evaluations.filter(e=>e.employee_id===id);
+ return {assigned,submitted,done,reviews};
+}
+
+function renderEmployees(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=employees.filter(e=>
+ (e.name+" "+e.id+" "+e.position+" "+e.division).toLowerCase().includes(q)
+ );
+ const box=document.getElementById("employeeList");
+
+ if(!list.length){
+  box.innerHTML="<p class='muted'>Data karyawan belum tersedia. Periksa file database/employees.json.</p>";
+  return;
+ }
+
+ box.innerHTML=list.map(e=>{
+  const s=employeeStats(e.id);
+  const latest=s.reviews[0];
+  return `
+  <div class="entry">
+   <h3>${escapeHTML(e.name)} · ${escapeHTML(e.id)}</h3>
+   <p class="muted">${escapeHTML(e.position)} | ${escapeHTML(e.division)}</p>
+   <p>Tugas diberikan: <b>${s.assigned.length}</b></p>
+   <p>Hasil diserahkan: <b>${s.submitted.length}</b></p>
+   <p>Tugas selesai: <b>${s.done.length}</b></p>
+   <p>Evaluasi terakhir: <b>${latest?latest.score+"/100":"Belum dinilai"}</b></p>
+  </div>`;
+ }).join("");
+}
+
+function saveEvaluation(){
+ const id=document.getElementById("employee").value;
+ const score=Number(document.getElementById("score").value);
+ const notes=document.getElementById("notes").value.trim();
+
+ if(!id||document.getElementById("score").value===""||score<0||score>100||!notes){
+  alert("Pilih karyawan, masukkan nilai 0–100, dan isi catatan evaluasi.");
+  return;
+ }
+
+ const employee=employees.find(e=>e.id===id);
+ if(!employee){
+  alert("Karyawan tidak ditemukan.");
+  return;
+ }
+
+ const evaluator=document.getElementById("evaluator");
+ evaluations=read(EVAL_KEY);
+ evaluations.unshift({
+  id:"EVAL-"+Date.now(),
+  employee_id:id,
+  employee_name:employee.name,
+  division:employee.division,
+  score:score,
+  rating:document.getElementById("rating").value,
+  notes:notes,
+  evaluator_id:evaluator.value,
+  evaluator_name:evaluator.options[evaluator.selectedIndex].text,
+  created_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(EVAL_KEY,JSON.stringify(evaluations));
+ document.getElementById("score").value="";
+ document.getElementById("notes").value="";
+ document.getElementById("message").textContent="Evaluasi berhasil disimpan.";
+ loadData();
+}
+
+function renderEvaluations(){
+ const box=document.getElementById("evaluationList");
+ if(!evaluations.length){
+  box.innerHTML="<p class='muted'>Belum ada evaluasi karyawan.</p>";
+  return;
+ }
+
+ box.innerHTML=evaluations.map(e=>`
+  <div class="entry">
+   <h3>${escapeHTML(e.employee_name)} · ${escapeHTML(e.employee_id)}</h3>
+   <p class="status">${e.score}/100 · ${escapeHTML(e.rating)}</p>
+   <p>${escapeHTML(e.notes)}</p>
+   <p class="muted">Divisi: ${escapeHTML(e.division)}</p>
+   <p class="muted">Evaluator: ${escapeHTML(e.evaluator_name)}</p>
+   <p class="muted">${new Date(e.created_at).toLocaleString("id-ID")}</p>
+  </div>
+ `).join("");
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function exportData(){
+ const report={
+  generated_at:new Date().toISOString(),
+  employees:employees,
+  task_summary:{
+   total:tasks.length,
+   completed:tasks.filter(t=>t.status==="Selesai").length
+  },
+  evaluations:evaluations
+ };
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="DAVDESIGN-HARMES-PERFORMANCE.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+fetch("../database/employees.json")
+.then(r=>{if(!r.ok)throw new Error("Gagal membaca database");return r.json();})
+.then(data=>{
+ employees=Array.isArray(data)?data:(data.employees||[]);
+ loadData();
+})
+.catch(()=>{
+ loadData();
+ document.getElementById("message").textContent=
+ "Database karyawan belum berhasil dimuat. Periksa koneksi atau file employees.json.";
+});
+</script>
+</body>
+</html>
