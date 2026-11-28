@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Inbox - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat,.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px}
+.stat strong{display:block;font-size:26px;color:#e5bd68}
+.item{margin:12px 0;overflow-wrap:anywhere}
+input,select{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR INBOX</h1>
+<p class="small">Pusat penerimaan instruksi dari David, Dika, dan Musa.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-task-orchestrator.html">Task Orchestrator</a>
+<a class="btn secondary" href="harmes-executive-dashboard.html">Executive Dashboard</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Instruksi</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total</span></div>
+<div class="stat"><strong id="normal">0</strong><span class="small">Normal</span></div>
+<div class="stat"><strong id="high">0</strong><span class="small">Tinggi</span></div>
+<div class="stat"><strong id="urgent">0</strong><span class="small">Darurat</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Filter Instruksi</h2>
+<label class="small">Pimpinan</label>
+<select id="director" onchange="render()">
+<option value="">Semua pimpinan</option>
+<option>David</option>
+<option>Dika</option>
+<option>Musa</option>
+</select>
+<label class="small">Cari instruksi</label>
+<input id="search" placeholder="Cari judul, proyek, atau perintah..." oninput="render()">
+<button onclick="render()">MUAT ULANG</button>
+<button class="secondary" onclick="downloadData()">UNDUH JSON</button>
+</div>
+
+<div class="panel">
+<h2>Daftar Instruksi</h2>
+<div id="list" class="small">Memuat...</div>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_commands";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function render(){
+const all=read();
+document.getElementById("total").textContent=all.length;
+document.getElementById("normal").textContent=all.filter(c=>c.priority==="Normal").length;
+document.getElementById("high").textContent=all.filter(c=>c.priority==="Tinggi").length;
+document.getElementById("urgent").textContent=all.filter(c=>c.priority==="Darurat").length;
+
+const director=document.getElementById("director").value;
+const search=document.getElementById("search").value.toLowerCase();
+
+const data=all.filter(c=>{
+const name=c.director_name||"";
+const text=[c.title,c.project_title,c.instruction,c.purpose,name].join(" ").toLowerCase();
+return (!director||name===director)&&text.includes(search);
+}).slice().reverse();
+
+const list=document.getElementById("list");
+if(!data.length){
+list.textContent="Belum ada instruksi yang sesuai.";
+return;
+}
+
+list.innerHTML=data.map(c=>`
+<div class="item">
+<h3>${safe(c.title||"Tanpa judul")}</h3>
+<p class="small">ID: ${safe(c.id)}</p>
+<p class="small">Pimpinan: ${safe(c.director_name)} - ${safe(c.director_position)}</p>
+<p class="small">Proyek: ${safe(c.project_title||"Instruksi umum")}</p>
+<p class="small">Prioritas: ${safe(c.priority)} | Status: ${safe(c.status)}</p>
+<p><b>Instruksi:</b><br>${safe(c.instruction)}</p>
+<p><b>Tujuan:</b><br>${safe(c.purpose||"-")}</p>
+<p class="small">Tanggal: ${safe(c.created_at)}</p>
+</div>`).join("");
+}
+
+function downloadData(){
+const data=read();
+if(!data.length){alert("Belum ada instruksi.");return;}
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-Director-Inbox.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
