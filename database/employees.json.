@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karyawan | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .employees-page {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .employee-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+
+    .employee-toolbar input,
+    .employee-toolbar select {
+      padding: 12px;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .employee-card {
+      background: rgba(10, 25, 48, 0.94);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .employee-card h3 {
+      color: #e5c477;
+      margin: 0 0 10px;
+    }
+
+    .employee-card p {
+      margin: 7px 0;
+      font-size: 14px;
+    }
+
+    .employee-id {
+      color: #d5b66d;
+      font-size: 12px;
+    }
+
+    .employee-count {
+      margin: 16px 0;
+      color: #d5b66d;
+    }
+
+    .error-message {
+      color: #c0392b;
+      padding: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="employees-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <h1>Daftar Karyawan AI</h1>
+    <p>DAVDESIGN AI OFFICE — Employee Management</p>
+
+    <div class="employee-count" id="employeeCount">
+      Memuat database karyawan...
+    </div>
+
+    <div class="employee-toolbar">
+      <input
+        type="search"
+        id="searchEmployee"
+        placeholder="Cari nama atau ID karyawan..."
+      >
+
+      <select id="filterDivision">
+        <option value="">Semua Divisi</option>
+      </select>
+    </div>
+
+    <div class="employee-grid" id="employeeList"></div>
+
+    <p id="errorMessage" class="error-message"></p>
+
+  </main>
+
+  <script>
+    let employees = [];
+
+    const employeeList = document.getElementById("employeeList");
+    const employeeCount = document.getElementById("employeeCount");
+    const searchInput = document.getElementById("searchEmployee");
+    const divisionFilter = document.getElementById("filterDivision");
+    const errorMessage = document.getElementById("errorMessage");
+
+    async function loadEmployees() {
+      try {
+        const response = await fetch("../database/employees.json");
+
+        if (!response.ok) {
+          throw new Error("Database karyawan tidak ditemukan.");
+        }
+
+        employees = await response.json();
+
+        const divisions = [
+          ...new Set(employees.map(employee => employee.division))
+        ];
+
+        divisions.forEach(division => {
+          const option = document.createElement("option");
+          option.value = division;
+          option.textContent = division;
+          divisionFilter.appendChild(option);
+        });
+
+        displayEmployees(employees);
+
+      } catch (error) {
+        employeeCount.textContent = "Database belum dapat dimuat.";
+        errorMessage.textContent =
+          error.message + " Periksa lokasi database/employees.json.";
+      }
+    }
+
+    function displayEmployees(data) {
+      employeeList.innerHTML = "";
+
+      employeeCount.textContent =
+        "Jumlah karyawan: " + data.length + " orang";
+
+      if (data.length === 0) {
+        employeeList.textContent = "Karyawan tidak ditemukan.";
+        return;
+      }
+
+      data.forEach(employee => {
+        const card = document.createElement("article");
+        card.className = "employee-card";
+
+        const id = document.createElement("div");
+        id.className = "employee-id";
+        id.textContent = employee.id;
+
+        const name = document.createElement("h3");
+        name.textContent = employee.name;
+
+        const position = document.createElement("p");
+        position.textContent = "Jabatan: " + employee.position;
+
+        const division = document.createElement("p");
+        division.textContent = "Divisi: " + employee.division;
+
+        const type = document.createElement("p");
+        type.textContent = "Tipe: " + employee.type;
+
+        card.append(id, name, position, division, type);
+        employeeList.appendChild(card);
+      });
+    }
+
+    function filterEmployees() {
+      const keyword = searchInput.value.toLowerCase();
+      const division = divisionFilter.value;
+
+      const filtered = employees.filter(employee => {
+        const matchesKeyword =
+          employee.name.toLowerCase().includes(keyword) ||
+          employee.id.toLowerCase().includes(keyword) ||
+          employee.position.toLowerCase().includes(keyword);
+
+        const matchesDivision =
+          !division || employee.division === division;
+
+        return matchesKeyword && matchesDivision;
+      });
+
+      displayEmployees(filtered);
+    }
+
+    searchInput.addEventListener("input", filterEmployees);
+    divisionFilter.addEventListener("change", filterEmployees);
+
+    loadEmployees();
+  </script>
+</body>
+</html>
