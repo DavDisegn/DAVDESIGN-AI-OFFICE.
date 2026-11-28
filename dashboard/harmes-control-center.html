@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Control Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.subtitle,.muted{color:#aebdd0;font-size:13px}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:17px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.module{display:block;text-decoration:none;color:white;background:#071426;border:1px solid #29415d;border-radius:10px;padding:17px;transition:.2s}
+.module:hover{border-color:#e5bd70;transform:translateY(-2px)}
+.module h3{color:#e5bd70;margin:0 0 9px}
+.module p{font-size:13px;color:#aebdd0;margin:0;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#071426;border:1px solid #29415d;padding:15px;border-radius:10px}
+.number{font-size:27px;color:#e5bd70;font-weight:bold}
+button{background:#d6ad60;color:#101827;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+a.back{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES CONTROL CENTER</h1>
+<p class="subtitle">Pusat kendali operasional DAVDESIGN AI OFFICE</p>
+
+<div class="panel">
+<h2>Ringkasan Sistem</h2>
+<div class="stats">
+<div class="stat"><div class="muted">Proyek HARMES</div><div class="number" id="projects">0</div></div>
+<div class="stat"><div class="muted">Hasil Pekerjaan</div><div class="number" id="outputs">0</div></div>
+<div class="stat"><div class="muted">Penyerahan</div><div class="number" id="handoffs">0</div></div>
+<div class="stat"><div class="muted">Keputusan</div><div class="number" id="decisions">0</div></div>
+<div class="stat"><div class="muted">Masalah Aktif</div><div class="number" id="risks">0</div></div>
+</div>
+<p class="muted" id="updated">Ringkasan dibaca dari penyimpanan browser.</p>
+<button onclick="refresh()">Perbarui Ringkasan</button>
+</div>
+
+<div class="panel">
+<h2>A. HARMES Production Management</h2>
+<div class="grid">
+<a class="module" href="harmes-command.html"><h3>HARMES Command</h3><p>Masukkan ide dan perintah produksi animasi.</p></a>
+<a class="module" href="harmes-workflow.html"><h3>HARMES Workflow</h3><p>Susunan tahapan pekerjaan produksi.</p></a>
+<a class="module" href="harmes-agent-center.html"><h3>HARMES Agent Center</h3><p>Catat hasil pekerjaan setiap tahap.</p></a>
+<a class="module" href="harmes-automation.html"><h3>HARMES Automation</h3><p>Pantau status tahapan produksi.</p></a>
+<a class="module" href="h armes-production-hub.html"><h3>Production Hub</h3><p>Pusat melihat dan mengekspor hasil pekerjaan.</p></a>
+<a class="module" href="h armes-task-orchestrator.html"><h3>Task Orchestrator</h3><p>Pantau kesiapan dan urutan tahapan pekerjaan.</p></a>
+<a class="module" href="harmes-handoff-center.html"><h3>Handoff Center</h3><p>Siapkan paket penyerahan hasil antar divisi.</p></a>
+</div>
+</div>
+
+<div class="panel">
+<h2>B. HARMES Management & Intelligence</h2>
+<div class="grid">
+<a class="module" href="harmes-project-memory.html"><h3>Project Memory</h3><p>Arsip catatan, arahan, dan keputusan proyek.</p></a>
+<a class="module" href="harmes-decision-center.html"><h3>Decision Center</h3><p>Pencatatan keputusan jajaran direksi.</p></a>
+<a class="module" href="harmes-performance-center.html"><h3>Performance Center</h3><p>Pemantauan pekerjaan dan evaluasi karyawan.</p></a>
+<a class="module" href="harmes-activity-center.html"><h3>Activity Center</h3><p>Riwayat aktivitas operasional kantor.</p></a>
+<a class="module" href="harmes-risk-center.html"><h3>Risk & Problem Center</h3><p>Pencatatan risiko dan hambatan produksi.</p></a>
+</div>
+</div>
+
+<div class="panel">
+<h2>C. AI Animation Production</h2>
+<div class="grid">
+<a class="module" href="ai-animation-engine.html"><h3>AI Animation Engine</h3><p>Siapkan paket pekerjaan animasi untuk backend.</p></a>
+<a class="module" href="scriptwriter.html"><h3>Scriptwriter Studio</h3><p>Pembuatan naskah cerita animasi.</p></a>
+<a class="module" href="storyboard-studio.html"><h3>Storyboard Studio</h3><p>Pembuatan urutan adegan dan storyboard.</p></a>
+<a class="module" href="visual-design-studio.html"><h3>Visual Design Studio</h3><p>Desain karakter dan dunia animasi.</p></a>
+<a class="module" href="animation-studio.html"><h3>Animation Studio</h3><p>Persiapan prompt dan produksi animasi.</p></a>
+<a class="module" href="voice-sound-studio.html"><h3>Voice & Sound Studio</h3><p>Pengelolaan suara karakter dan audio.</p></a>
+<a class="module" href="video-editing-studio.html"><h3>Video Editing Studio</h3><p>Persiapan editing, gerakan karakter, dan subtitle.</p></a>
+<a class="module" href="ai-final-review.html"><h3>AI Final Review</h3><p>Pemeriksaan akhir sebelum pengarsipan.</p></a>
+</div>
+</div>
+
+<div class="panel">
+<h2>D. Kantor DAVDESIGN</h2>
+<div class="grid">
+<a class="module" href="dashboard.html"><h3>Dashboard Utama</h3><p>Kembali ke halaman utama kantor.</p></a>
+<a class="module" href="employees.html"><h3>Daftar Karyawan</h3><p>Data 30 karyawan DAVDESIGN.</p></a>
+<a class="module" href="departments.html"><h3>Daftar Divisi</h3><p>Struktur delapan divisi kantor.</p></a>
+<a class="module" href="characters.html"><h3>Database Karakter</h3><p>Data karakter animasi.</p></a>
+<a class="module" href="character-management.html"><h3>Character Management</h3><p>Kelola identitas dan suara karakter.</p></a>
+<a class="module" href="locations.html"><h3>Location Database</h3><p>Database lokasi cerita.</p></a>
+<a class="module" href="assets-library.html"><h3>Assets Library</h3><p>Arsip aset produksi.</p></a>
+<a class="module" href="quality-control.html"><h3>Quality Control</h3><p>Pemeriksaan kualitas produksi.</p></a>
+<a class="module" href="final-archive.html"><h3>Final Archive</h3><p>Arsip hasil video final.</p></a>
+<a class="module" href="publication.html"><h3>Publication</h3><p>Persiapan publikasi video.</p></a>
+<a class="module" href="settings.html"><h3>Settings</h3><p>Pengaturan kantor.</p></a>
+</div>
+</div>
+
+<p><a class="back" href="dashboard.html">← Kembali ke Dashboard DAVDESIGN</a></p>
+</div>
+
+<script>
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]");}
+ catch(e){return [];}
+}
+function refresh(){
+ const projects=read("davdesign_harmes_projects");
+ const workflows=read("davdesign_harmes_workflows");
+ const outputs=read("davdesign_harmes_agent_outputs");
+ const handoffs=read("davdesign_harmes_handoffs");
+ const decisions=read("davdesign_harmes_decisions");
+ const risks=read("davdesign_harmes_risks");
+
+ document.getElementById("projects").textContent=
+ Math.max(projects.length,workflows.length);
+ document.getElementById("outputs").textContent=outputs.length;
+ document.getElementById("handoffs").textContent=handoffs.length;
+ document.getElementById("decisions").textContent=decisions.length;
+ document.getElementById("risks").textContent=
+ risks.filter(r=>r.status!=="Selesai").length;
+
+ document.getElementById("updated").textContent=
+ "Terakhir diperbarui: "+new Date().toLocaleString("id-ID");
+}
+refresh();
+</script>
+</body>
+</html>
