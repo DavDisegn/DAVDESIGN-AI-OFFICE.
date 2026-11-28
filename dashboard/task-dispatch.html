@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Dispatch - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel{background:#10233b;border:1px solid rgba(201,162,39,.3);border-radius:14px;padding:20px;margin-bottom:18px}
+h1,h2,h3{color:#d8b443}
+p{line-height:1.6}
+.muted{color:#aebaca;font-size:13px}
+select,button{padding:12px;border-radius:8px;font-size:14px}
+select{width:100%;background:#f5f7fa;color:#111;margin:10px 0}
+button{border:0;background:#c9a227;color:#111;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.task{background:#0a1a2e;border:1px solid rgba(201,162,39,.25);border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.task h3{margin-top:0}
+.status{color:#63d69a;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+a{color:#e1bd4e}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN TASK DISPATCH</h1>
+<p class="muted">
+Pusat pembagian pekerjaan dari AI Director kepada delapan divisi produksi.
+</p>
+<p class="status">● Sistem pembagian tugas siap</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<label for="projectSelect">Ide produksi dari AI Director</label>
+<select id="projectSelect">
+<option value="">Memuat proyek...</option>
+</select>
+<div id="projectInfo" class="muted">Pilih proyek untuk melihat detailnya.</div>
+<div class="actions">
+<button id="dispatchButton" disabled>Buat 8 Tugas Divisi</button>
+</div>
+<p class="muted">
+Setiap proyek akan menerima satu tugas awal untuk masing-masing divisi.
+</p>
+</section>
+
+<section class="panel">
+<h2>2. Daftar Tugas Produksi</h2>
+<div id="taskList" class="muted">Memuat daftar tugas...</div>
+</section>
+
+<section class="panel">
+<h2>3. Akses Tim Produksi</h2>
+<p><a href="production-team.html">Buka halaman Tim Produksi</a></p>
+<p><a href="production-monitor.html">Buka Monitor Produksi</a></p>
+<p><a href="ai-director.html">Kembali ke AI Director</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const TASK_KEY="davdesign_production_assignments";
+
+const divisions=[
+{
+ id:"DIV-001",
+ name:"Direksi dan Operasional",
+ employee:"EMP-001",
+ job:"Mengawasi proyek, menetapkan arahan produksi, dan memastikan koordinasi seluruh divisi."
+},
+{
+ id:"DIV-002",
+ name:"Riset dan Pengembangan",
+ employee:"EMP-005",
+ job:"Meneliti tema cerita, target penonton, referensi, dan fakta pendukung animasi."
+},
+{
+ id:"DIV-003",
+ name:"Cerita dan Penulisan",
+ employee:"EMP-009",
+ job:"Menyusun sinopsis, alur cerita, naskah, dialog, dan struktur adegan."
+},
+{
+ id:"DIV-004",
+ name:"Desain dan Visual",
+ employee:"EMP-013",
+ job:"Menyiapkan konsep visual, desain karakter, lokasi, properti, dan panduan konsistensi."
+},
+{
+ id:"DIV-005",
+ name:"Animasi",
+ employee:"EMP-017",
+ job:"Menyusun storyboard, arahan adegan, gerakan karakter, kamera, dan kebutuhan animasi."
+},
+{
+ id:"DIV-006",
+ name:"Suara dan Musik",
+ employee:"EMP-022",
+ job:"Menyiapkan konsep suara karakter, pengisi suara, musik, efek suara, dan audio."
+},
+{
+ id:"DIV-007",
+ name:"Quality Control",
+ employee:"EMP-025",
+ job:"Memeriksa konsistensi cerita, visual, audio, kualitas teknis, dan kelayakan hasil."
+},
+{
+ id:"DIV-008",
+ name:"Bisnis dan Publikasi",
+ employee:"EMP-027",
+ job:"Menyiapkan strategi publikasi, judul, deskripsi, thumbnail, dan distribusi video."
+}
+];
+
+function readData(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function saveData(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+let projects=readData(PROJECT_KEY);
+let tasks=readData(TASK_KEY);
+
+const projectSelect=document.getElementById("projectSelect");
+const projectInfo=document.getElementById("projectInfo");
+const dispatchButton=document.getElementById("dispatchButton");
+const taskList=document.getElementById("taskList");
+
+function loadProjects(){
+ projects=readData(PROJECT_KEY);
+ projectSelect.innerHTML='<option value="">Pilih proyek produksi</option>';
+
+ projects.forEach(project=>{
+  const option=document.createElement("option");
+  option.value=project.id;
+  option.textContent=project.id+" — "+project.title;
+  projectSelect.appendChild(option);
+ });
+
+ if(projects.length===0){
+  projectInfo.textContent="Belum ada ide. Masukkan ide terlebih dahulu melalui AI Director.";
+ }
+}
+
+function showProject(){
+ const project=projects.find(item=>item.id===projectSelect.value);
+
+ if(!project){
+  projectInfo.textContent="Pilih proyek untuk melihat detailnya.";
+  dispatchButton.disabled=true;
+  return;
+ }
+
+ const alreadyDispatched=tasks.some(task=>task.production_id===project.id);
+
+ projectInfo.textContent=
+  "Judul: "+project.title+
+  " | Gaya: "+project.style+
+  " | Durasi: "+project.duration+
+  " | Bahasa: "+project.language+
+  " | Target: "+project.audience;
+
+ dispatchButton.disabled=alreadyDispatched;
+
+ if(alreadyDispatched){
+  projectInfo.textContent+=" — Tugas proyek ini sudah pernah dibuat.";
+ }
+}
+
+function nextTaskNumber(){
+ return tasks.reduce((max,task)=>{
+  const number=parseInt(String(task.id||"").replace("PTASK-",""),10);
+  return Number.isFinite(number)?Math.max(max,number):max;
+ },0)+1;
+}
+
+function dispatchTasks(){
+ const project=projects.find(item=>item.id===projectSelect.value);
+
+ if(!project){
+  alert("Pilih proyek terlebih dahulu.");
+  return;
+ }
+
+ tasks=readData(TASK_KEY);
+
+ if(tasks.some(task=>task.production_id===project.id)){
+  alert("Tugas untuk proyek ini sudah pernah dibuat.");
+  showProject();
+  renderTasks();
+  return;
+ }
+
+ let number=nextTaskNumber();
+ const createdAt=new Date().toISOString();
+
+ const newTasks=divisions.map(division=>{
+  const task={
+   id:"PTASK-"+String(number++).padStart(3,"0"),
+   production_id:project.id,
+   department_id:division.id,
+   department_name:division.name,
+   employee_id:division.employee,
+   job:"Proyek: "+project.title+". "+division.job+
+       " Ide utama: "+project.idea,
+   deadline:"",
+   assigned_by:"EMP-004",
+   status:"Menunggu Pelaksanaan",
+   created_at:createdAt
+  };
+  return task;
+ });
+
+ tasks=tasks.concat(newTasks);
+ saveData(TASK_KEY,tasks);
+
+ alert("Berhasil membuat 8 tugas untuk proyek "+project.id);
+ showProject();
+ renderTasks();
+}
+
+function renderTasks(){
+ tasks=readData(TASK_KEY);
+ taskList.innerHTML="";
+
+ if(tasks.length===0){
+  taskList.textContent="Belum ada tugas yang dibuat.";
+  return;
+ }
+
+ tasks.slice().reverse().forEach(task=>{
+  const card=document.createElement("div");
+  card.className="task";
+
+  const title=document.createElement("h3");
+  title.textContent=task.id+" — "+task.department_name;
+
+  const project=document.createElement("p");
+  project.textContent="ID Proyek: "+task.production_id;
+
+  const employee=document.createElement("p");
+  employee.textContent="Penanggung Jawab: "+task.employee_id;
+
+  const job=document.createElement("p");
+  job.textContent="Pekerjaan: "+task.job;
+
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent="Status: "+task.status;
+
+  card.append(title,project,employee,job,status);
+  taskList.appendChild(card);
+ });
+}
+
+projectSelect.addEventListener("change",showProject);
+dispatchButton.addEventListener("click",dispatchTasks);
+
+loadProjects();
+renderTasks();
+</script>
+</body>
+</html>
