@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Risk Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#071426;padding:15px;border-radius:10px;border:1px solid #29415d}
+.number{font-size:27px;color:#e5bd70;font-weight:bold}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:95px;resize:vertical}
+button{background:#d6ad60;color:#101827;border:0;padding:11px 15px;border-radius:8px;font-weight:bold;margin:7px 5px 0 0;cursor:pointer}
+.secondary{background:#29415d;color:white}
+.entry{padding:14px;background:#071426;border:1px solid #29415d;border-radius:9px;margin:12px 0}
+.muted{color:#aebdd0;font-size:13px}
+.tag{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES RISK & PROBLEM CENTER</h1>
+<p class="muted">Pusat pengawasan risiko, hambatan, dan penyelesaian masalah produksi DAVDESIGN.</p>
+
+<div class="panel">
+<h2>Ringkasan Masalah</h2>
+<div class="stats">
+ <div class="stat"><div class="muted">Total Masalah</div><div class="number" id="total">0</div></div>
+ <div class="stat"><div class="muted">Risiko Tinggi</div><div class="number" id="high">0</div></div>
+ <div class="stat"><div class="muted">Belum Selesai</div><div class="number" id="open">0</div></div>
+ <div class="stat"><div class="muted">Sudah Selesai</div><div class="number" id="done">0</div></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Laporkan Masalah Baru</h2>
+
+<label>Proyek</label>
+<select id="project"><option value="">Pilih proyek</option></select>
+
+<label>Judul Masalah</label>
+<input id="title" placeholder="Contoh: Desain karakter utama belum konsisten">
+
+<label>Kategori</label>
+<select id="category">
+<option>Riset dan Pengembangan</option>
+<option>Cerita dan Penulisan</option>
+<option>Desain dan Visual</option>
+<option>Animasi</option>
+<option>Suara dan Musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan Publikasi</option>
+<option>Teknis Sistem</option>
+<option>Lainnya</option>
+</select>
+
+<label>Tingkat Risiko</label>
+<select id="risk">
+<option>Rendah</option>
+<option>Sedang</option>
+<option>Tinggi</option>
+<option>Kritis</option>
+</select>
+
+<label>Penanggung Jawab</label>
+<input id="owner" placeholder="Nama karyawan atau divisi">
+
+<label>Deskripsi Masalah</label>
+<textarea id="description" placeholder="Jelaskan masalah yang terjadi..."></textarea>
+
+<label>Rencana Penyelesaian</label>
+<textarea id="solution" placeholder="Tuliskan tindakan untuk mengatasi masalah..."></textarea>
+
+<button onclick="saveRisk()">Simpan Laporan</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>Daftar Risiko dan Masalah</h2>
+<input id="search" placeholder="Cari masalah atau proyek..." oninput="render()">
+
+<label>Filter Status</label>
+<select id="filter" onchange="render()">
+<option value="">Semua Status</option>
+<option>Baru</option>
+<option>Sedang Ditangani</option>
+<option>Menunggu</option>
+<option>Selesai</option>
+</select>
+
+<div id="list"></div>
+</div>
+
+<div class="panel">
+<h2>Arsip Risiko</h2>
+<button onclick="exportData()">Download Laporan JSON</button>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const KEY="davdesign_harmes_risks";
+const PROJECT_KEY="davdesign_harmes_workflows";
+
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]");}
+ catch(e){return [];}
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function loadProjects(){
+ const projects=read(PROJECT_KEY);
+ const select=document.getElementById("project");
+ projects.forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.project_title||p.title||p.id;
+  select.appendChild(option);
+ });
+}
+
+function saveRisk(){
+ const project=document.getElementById("project").value;
+ const title=document.getElementById("title").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const solution=document.getElementById("solution").value.trim();
+
+ if(!project||!title||!description){
+  alert("Pilih proyek, isi judul, dan jelaskan masalah.");
+  return;
+ }
+
+ const projects=read(PROJECT_KEY);
+ const selected=projects.find(p=>p.id===project);
+ const data=read(KEY);
+
+ data.unshift({
+  id:"RISK-"+Date.now(),
+  project_id:project,
+  project_title:selected?(selected.project_title||selected.title||selected.id):project,
+  title:title,
+  category:document.getElementById("category").value,
+  risk:document.getElementById("risk").value,
+  owner:document.getElementById("owner").value.trim(),
+  description:description,
+  solution:solution,
+  status:"Baru",
+  created_at:new Date().toISOString(),
+  updated_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(KEY,JSON.stringify(data));
+
+ document.getElementById("title").value="";
+ document.getElementById("description").value="";
+ document.getElementById("solution").value="";
+ document.getElementById("owner").value="";
+ document.getElementById("message").textContent="Laporan masalah berhasil disimpan.";
+ render();
+}
+
+function updateStatus(id,status){
+ const data=read(KEY);
+ const item=data.find(r=>r.id===id);
+ if(!item)return;
+ item.status=status;
+ item.updated_at=new Date().toISOString();
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function deleteRisk(id){
+ if(!confirm("Hapus laporan masalah ini?"))return;
+ localStorage.setItem(KEY,JSON.stringify(read(KEY).filter(r=>r.id!==id)));
+ render();
+}
+
+function render(){
+ const data=read(KEY);
+ const query=document.getElementById("search").value.toLowerCase();
+ const filter=document.getElementById("filter").value;
+
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("high").textContent=data.filter(r=>["Tinggi","Kritis"].includes(r.risk)).length;
+ document.getElementById("open").textContent=data.filter(r=>r.status!=="Selesai").length;
+ document.getElementById("done").textContent=data.filter(r=>r.status==="Selesai").length;
+
+ const filtered=data.filter(r=>{
+  const text=[r.title,r.project_title,r.category,r.owner,r.description].join(" ").toLowerCase();
+  return text.includes(query)&&(!filter||r.status===filter);
+ });
+
+ const box=document.getElementById("list");
+
+ if(!filtered.length){
+  box.innerHTML="<p class='muted'>Belum ada laporan yang cocok.</p>";
+  return;
+ }
+
+ box.innerHTML=filtered.map(r=>`
+  <div class="entry">
+   <div class="tag">RISIKO ${escapeHTML(r.risk)} · ${escapeHTML(r.status)}</div>
+   <h3>${escapeHTML(r.title)}</h3>
+   <p class="muted">Proyek: ${escapeHTML(r.project_title)}</p>
+   <p class="muted">Kategori: ${escapeHTML(r.category)}</p>
+   <p class="muted">Penanggung jawab: ${escapeHTML(r.owner||"-")}</p>
+   <p><b>Masalah:</b><br>${escapeHTML(r.description).replace(/\n/g,"<br>")}</p>
+   <p><b>Rencana penyelesaian:</b><br>${escapeHTML(r.solution||"-").replace(/\n/g,"<br>")}</p>
+   <p class="muted">ID: ${escapeHTML(r.id)}</p>
+   <label>Perbarui Status</label>
+   <select onchange="updateStatus('${r.id}',this.value)">
+    ${["Baru","Sedang Ditangani","Menunggu","Selesai"].map(s=>
+     `<option value="${s}" ${r.status===s?"selected":""}>${s}</option>`
+    ).join("")}
+   </select>
+   <button class="secondary" onclick="deleteRisk('${r.id}')">Hapus Laporan</button>
+  </div>
+ `).join("");
+}
+
+function exportData(){
+ const report={
+  generated_at:new Date().toISOString(),
+  risks:read(KEY)
+ };
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="DAVDESIGN-HARMES-RISK-REPORT.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+loadProjects();
+render();
+</script>
+</body>
+</html>
