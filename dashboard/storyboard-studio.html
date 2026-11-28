@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard Studio - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.scene{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #bbb;background:white;color:#111}
+textarea{min-height:85px;resize:vertical}
+button{padding:11px 15px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
+button.danger{background:#a83232;color:white}
+.muted{font-size:13px;color:#aebaca;line-height:1.6}
+a{color:#e1bd4e}
+.scene{border-left:5px solid #d8b443}
+.preview{width:100%;max-height:280px;object-fit:contain;background:#091a2e;border-radius:8px;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN STORYBOARD STUDIO</h1>
+<p class="muted">Pusat perencanaan adegan visual untuk produksi animasi.</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek dan Naskah</h2>
+<label>Proyek</label>
+<select id="project"><option value="">Pilih proyek</option></select>
+
+<label>Naskah</label>
+<select id="script"><option value="">Pilih naskah</option></select>
+<div id="scriptInfo" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>2. Tambahkan Adegan</h2>
+
+<label>Nomor Adegan</label>
+<input id="number" type="number" min="1" value="1">
+
+<label>Judul Adegan</label>
+<input id="title" placeholder="Contoh: Pertemuan di Hutan">
+
+<label>Lokasi</label>
+<input id="location" placeholder="Contoh: Hutan ajaib">
+
+<label>Karakter</label>
+<textarea id="characters" placeholder="Karakter yang tampil dalam adegan"></textarea>
+
+<label>Deskripsi Visual</label>
+<textarea id="visual" placeholder="Jelaskan tampilan gambar, suasana, pencahayaan, dan latar..."></textarea>
+
+<label>Aksi dan Gerakan</label>
+<textarea id="action" placeholder="Jelaskan gerakan setiap karakter..."></textarea>
+
+<label>Ekspresi dan Emosi</label>
+<textarea id="emotion" placeholder="Contoh: Terkejut, senang, takut..."></textarea>
+
+<label>Sudut Kamera</label>
+<select id="camera">
+<option>Wide Shot</option>
+<option>Medium Shot</option>
+<option>Close Up</option>
+<option>Extreme Close Up</option>
+<option>Low Angle</option>
+<option>High Angle</option>
+<option>Over The Shoulder</option>
+<option>Tracking Shot</option>
+</select>
+
+<label>Durasi Adegan (detik)</label>
+<input id="duration" type="number" min="1" value="5">
+
+<label>Dialog atau Narasi</label>
+<textarea id="dialogue" placeholder="Tuliskan dialog dalam adegan ini..."></textarea>
+
+<label>Link Referensi Gambar</label>
+<input id="image" type="url" placeholder="https://...">
+
+<button id="save">Simpan Adegan</button>
+</section>
+
+<section class="panel">
+<h2>3. Daftar Storyboard</h2>
+<p class="muted">Adegan tersimpan berdasarkan proyek dan naskah.</p>
+<div id="scenes"></div>
+<button id="download">Unduh Storyboard TXT</button>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="scriptwriter.html">Scriptwriter</a></p>
+<p><a href="production-pipeline.html">Production Pipeline</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const SCRIPT_KEY="davdesign_scripts";
+const PROJECT_KEY="davdesign_production_requests";
+const STORY_KEY="davdesign_storyboards";
+
+const $=id=>document.getElementById(id);
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function loadProjects(){
+ read(PROJECT_KEY).forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.title;
+  $("project").appendChild(o);
+ });
+}
+
+function loadScripts(){
+ const projectId=$("project").value;
+ $("script").innerHTML='<option value="">Pilih naskah</option>';
+
+ read(SCRIPT_KEY).filter(s=>s.production_id===projectId).forEach(s=>{
+  const o=document.createElement("option");
+  o.value=s.id;
+  o.textContent=s.title;
+  $("script").appendChild(o);
+ });
+ $("scriptInfo").textContent="";
+ renderScenes();
+}
+
+$("project").addEventListener("change",loadScripts);
+
+$("script").addEventListener("change",()=>{
+ const s=read(SCRIPT_KEY).find(x=>x.id===$("script").value);
+ $("scriptInfo").textContent=s?
+ "Genre: "+s.genre+" | Target: "+s.audience+" | Status: "+s.status:"";
+ renderScenes();
+});
+
+function resetForm(){
+ ["title","location","characters","visual","action","emotion","dialogue","image"].forEach(id=>$(id).value="");
+ $("number").value="1";
+ $("duration").value="5";
+ $("camera").selectedIndex=0;
+}
+
+$("save").addEventListener("click",()=>{
+ const projectId=$("project").value;
+ const scriptId=$("script").value;
+ const title=$("title").value.trim();
+ const visual=$("visual").value.trim();
+
+ if(!projectId||!scriptId||!title||!visual){
+  alert("Pilih proyek, naskah, judul adegan, dan isi deskripsi visual.");
+  return;
+ }
+
+ const data=read(STORY_KEY);
+ data.push({
+  id:"STB-"+Date.now(),
+  production_id:projectId,
+  script_id:scriptId,
+  number:Number($("number").value)||1,
+  title,
+  location:$("location").value,
+  characters:$("characters").value,
+  visual,
+  action:$("action").value,
+  emotion:$("emotion").value,
+  camera:$("camera").value,
+  duration:Number($("duration").value)||5,
+  dialogue:$("dialogue").value,
+  image:$("image").value.trim(),
+  created_at:new Date().toISOString()
+ });
+
+ save(STORY_KEY,data);
+ resetForm();
+ renderScenes();
+ alert("Adegan storyboard berhasil disimpan.");
+});
+
+function renderScenes(){
+ const area=$("scenes");
+ area.innerHTML="";
+ const scriptId=$("script").value;
+ const projectId=$("project").value;
+
+ const data=read(STORY_KEY)
+ .filter(s=>s.production_id===projectId&&s.script_id===scriptId)
+ .sort((a,b)=>a.number-b.number);
+
+ if(!scriptId){
+  area.textContent="Pilih naskah untuk melihat storyboard.";
+  return;
+ }
+
+ if(!data.length){
+  area.textContent="Belum ada adegan.";
+  return;
+ }
+
+ data.forEach(s=>{
+  const card=document.createElement("div");
+  card.className="scene";
+
+  const heading=document.createElement("h3");
+  heading.textContent="Adegan "+s.number+": "+s.title;
+
+  const details=document.createElement("p");
+  details.className="muted";
+  details.textContent=
+  "Lokasi: "+s.location+
+  " | Kamera: "+s.camera+
+  " | Durasi: "+s.duration+" detik";
+
+  const content=document.createElement("p");
+  content.textContent=
+  "Karakter: "+s.characters+
+  "\nVisual: "+s.visual+
+  "\nAksi: "+s.action+
+  "\nEmosi: "+s.emotion+
+  "\nDialog: "+s.dialogue;
+
+  card.append(heading,details,content);
+
+  if(s.image){
+   const link=document.createElement("a");
+   link.href=s.image;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka referensi gambar";
+
+   card.appendChild(link);
+  }
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit Adegan";
+  edit.addEventListener("click",()=>editScene(s.id));
+
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus";
+  remove.addEventListener("click",()=>{
+   if(confirm("Hapus adegan ini?")){
+    save(STORY_KEY,read(STORY_KEY).filter(x=>x.id!==s.id));
+    renderScenes();
+   }
+  });
+
+  card.append(edit,remove);
+  area.appendChild(card);
+ });
+}
+
+function editScene(id){
+ const data=read(STORY_KEY);
+ const s=data.find(x=>x.id===id);
+ if(!s)return;
+
+ $("number").value=s.number;
+ $("title").value=s.title;
+ $("location").value=s.location;
+ $("characters").value=s.characters;
+ $("visual").value=s.visual;
+ $("action").value=s.action;
+ $("emotion").value=s.emotion;
+ $("camera").value=s.camera;
+ $("duration").value=s.duration;
+ $("dialogue").value=s.dialogue;
+ $("image").value=s.image;
+
+ save(STORY_KEY,data.filter(x=>x.id!==id));
+ renderScenes();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("download").addEventListener("click",()=>{
+ const scriptId=$("script").value;
+ const projectId=$("project").value;
+
+ if(!scriptId){
+  alert("Pilih naskah terlebih dahulu.");
+  return;
+ }
+
+ const data=read(STORY_KEY)
+ .filter(s=>s.production_id===projectId&&s.script_id===scriptId)
+ .sort((a,b)=>a.number-b.number);
+
+ if(!data.length){
+  alert("Belum ada storyboard untuk diunduh.");
+  return;
+ }
+
+ const text=data.map(s=>
+ "ADEGAN "+s.number+": "+s.title+
+ "\nLokasi: "+s.location+
+ "\nKarakter: "+s.characters+
+ "\nVisual: "+s.visual+
+ "\nAksi: "+s.action+
+ "\nEmosi: "+s.emotion+
+ "\nKamera: "+s.camera+
+ "\nDurasi: "+s.duration+" detik"+
+ "\nDialog: "+s.dialogue+
+ "\nReferensi: "+s.image
+ ).join("\n\n--------------------\n\n");
+
+ const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="storyboard-"+scriptId+".txt";
+ a.click();
+ URL.revokeObjectURL(url);
+});
+
+loadProjects();
+</script>
+</body>
+</html>
