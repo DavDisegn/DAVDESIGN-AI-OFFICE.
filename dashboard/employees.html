@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 Karyawan AI - DAVDESIGN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:18px;background:#091a30;border-bottom:1px solid #c9a227}
+header a{color:#e5c45a;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:20px}
+h1{color:#e5c45a}
+.muted{color:#9aabc0;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select{padding:12px;background:#10243c;color:white;border:1px solid #35506e;border-radius:8px;flex:1;min-width:180px}
+.summary{background:#10243c;padding:16px;border:1px solid #35506e;border-radius:10px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#10243c;border:1px solid #29415e;border-radius:12px;padding:17px}
+.card h3{color:#e5c45a;margin:0 0 9px}
+.card p{font-size:13px;color:#c0cada;line-height:1.6;margin:5px 0}
+.id{font-size:11px;color:#d8b443}
+.status{color:#82d9a2;font-size:11px}
+.error{padding:15px;background:#451e2a;border-radius:8px;color:#ffd6dc}
+footer{text-align:center;color:#8394aa;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<a href="../index.html">← Kembali ke DAVDESIGN AI OFFICE</a>
+</header>
+<main>
+<h1>30 Karyawan AI</h1>
+<p class="muted">Daftar seluruh posisi dan pembagian kerja kantor DAVDESIGN.</p>
+
+<div class="summary">
+<strong id="total">Memuat data...</strong>
+<p class="muted">Data dibaca dari database/employees.json</p>
+</div>
+
+<div class="toolbar">
+<input id="search" type="search" placeholder="Cari nama atau jabatan...">
+<select id="division">
+<option value="">Semua Divisi</option>
+</select>
+</div>
+
+<div id="employeeList" class="grid"></div>
+<footer>DAVDESIGN AI OFFICE · EMPLOYEE DIRECTORY</footer>
+</main>
+
+<script>
+const list=document.getElementById("employeeList");
+const total=document.getElementById("total");
+const search=document.getElementById("search");
+const division=document.getElementById("division");
+let employees=[];
+
+async function loadEmployees(){
+ try{
+  const response=await fetch("../database/employees.json");
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data))throw new Error("Format database tidak valid");
+  employees=data;
+
+  const divisions=[...new Set(employees.map(e=>e.division).filter(Boolean))];
+  divisions.forEach(name=>{
+   const option=document.createElement("option");
+   option.value=name;
+   option.textContent=name;
+   division.appendChild(option);
+  });
+
+  render();
+ }catch(error){
+  total.textContent="Data karyawan gagal dimuat";
+  list.innerHTML='<div class="error">Tidak dapat membaca database/employees.json. Periksa nama dan lokasi file.</div>';
+ }
+}
+
+function render(){
+ const keyword=search.value.toLowerCase().trim();
+ const selected=division.value;
+
+ const filtered=employees.filter(e=>{
+  const text=[e.name,e.position,e.id,e.division].join(" ").toLowerCase();
+  return text.includes(keyword)&&(!selected||e.division===selected);
+ });
+
+ total.textContent=filtered.length+" dari "+employees.length+" posisi karyawan";
+
+ list.innerHTML="";
+
+ if(!filtered.length){
+  list.textContent="Tidak ada karyawan yang cocok.";
+  return;
+ }
+
+ filtered.forEach(e=>{
+  const card=document.createElement("article");
+  card.className="card";
+
+  const name=document.createElement("h3");
+  name.textContent=e.name||"Tanpa nama";
+
+  const id=document.createElement("div");
+  id.className="id";
+  id.textContent=e.id||"Tanpa ID";
+
+  const position=document.createElement("p");
+  position.textContent="Jabatan: "+(e.position||"-");
+
+  const dept=document.createElement("p");
+  dept.textContent="Divisi: "+(e.division||"-");
+
+  const type=document.createElement("div");
+  type.className="status";
+  type.textContent=e.type||"Peran kerja";
+
+  card.append(name,id,position,dept,type);
+  list.appendChild(card);
+ });
+}
+
+search.addEventListener("input",render);
+division.addEventListener("change",render);
+loadEmployees();
+</script>
+</body>
+</html>
