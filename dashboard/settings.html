@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .settings-page {
+      max-width: 1000px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .settings-card {
+      background: rgba(10, 25, 48, .95);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 12px;
+      padding: 22px;
+      margin: 20px 0;
+    }
+
+    .settings-card input,
+    .settings-card textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 12px 0;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+    }
+
+    .settings-card button {
+      background: #b99a55;
+      color: #101d30;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .setting-note {
+      color: #d5b66d;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="settings-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <h1>Pengaturan Kantor</h1>
+    <p>DAVDESIGN AI OFFICE — System Settings</p>
+
+    <section class="settings-card">
+      <h2>Identitas Kantor</h2>
+
+      <form id="settingsForm">
+        <label>Nama Kantor</label>
+        <input id="officeName" type="text" required>
+
+        <label>Nama Pemilik</label>
+        <input id="ownerName" type="text">
+
+        <label>Deskripsi Kantor</label>
+        <textarea id="officeDescription" rows="4"></textarea>
+
+        <button type="submit">Simpan Pengaturan</button>
+      </form>
+
+      <p class="setting-note">
+        Pengaturan ini tersimpan di browser yang digunakan.
+      </p>
+    </section>
+
+    <section class="settings-card">
+      <h2>Informasi Sistem</h2>
+      <p>Nama sistem: DAVDESIGN AI OFFICE</p>
+      <p>Versi: 1.0.0</p>
+      <p>Platform: GitHub Pages</p>
+      <p>Status halaman: Aktif</p>
+    </section>
+
+    <section class="settings-card">
+      <h2>Informasi Penyimpanan</h2>
+      <p>Database karyawan: database/employees.json</p>
+      <p>Database departemen: database/departments.json</p>
+      <p>Data karakter: Penyimpanan browser</p>
+      <p>Data lokasi: Penyimpanan browser</p>
+      <p>Data proyek: Penyimpanan browser</p>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = "davdesign_office_settings";
+
+    const defaults = {
+      officeName: "DAVDESIGN AI OFFICE",
+      ownerName: "",
+      officeDescription:
+        "Kantor digital untuk mengelola kreativitas, desain, animasi, dan produksi konten."
+    };
+
+    let settings = {
+      ...defaults,
+      ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    };
+
+    document.getElementById("officeName").value =
+      settings.officeName;
+
+    document.getElementById("ownerName").value =
+      settings.ownerName;
+
+    document.getElementById("officeDescription").value =
+      settings.officeDescription;
+
+    document.getElementById("settingsForm")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        settings = {
+          officeName:
+            document.getElementById("officeName").value.trim(),
+          ownerName:
+            document.getElementById("ownerName").value.trim(),
+          officeDescription:
+            document.getElementById("officeDescription").value.trim()
+        };
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(settings)
+        );
+
+        alert("Pengaturan berhasil disimpan di browser ini.");
+      });
+  </script>
+</body>
+</html>
