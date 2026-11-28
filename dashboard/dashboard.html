@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
+<title>DAVDESIGN AI OFFICE | Dashboard</title>
+
+<style>
+:root {
+  --bg:#090b12;
+  --panel:#111522;
+  --panel2:#171d2d;
+  --line:rgba(255,255,255,.09);
+  --text:#f4f6fb;
+  --muted:#9ba5b8;
+  --red:#f04452;
+  --gold:#e8bd68;
+  --sidebar:260px;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  margin:0;
+  background:radial-gradient(circle at 75% 0%,#202033 0,#0b0e17 35%,var(--bg) 75%);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button,input {
+  font:inherit;
+}
+
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  width:var(--sidebar);
+  padding:22px 16px;
+  background:rgba(9,11,18,.97);
+  border-right:1px solid var(--line);
+  overflow-y:auto;
+  z-index:30;
+  transition:transform .25s ease;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:4px 8px 22px;
+  border-bottom:1px solid var(--line);
+}
+
+.brand-mark {
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(140deg,#ff5965,#8f1427);
+  font-weight:900;
+  font-size:17px;
+  box-shadow:0 8px 24px #e52d4538;
+}
+
+.brand-name {
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:1.2px;
+}
+
+.brand-sub {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.nav-search {
+  width:100%;
+  margin:18px 0 15px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#121725;
+  color:var(--text);
+  outline:none;
+}
+
+.nav-search:focus {
+  border-color:var(--red);
+}
+
+.nav-heading {
+  padding:13px 10px 7px;
+  color:#788398;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.nav-link {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 11px;
+  margin:3px 0;
+  border-radius:9px;
+  color:#c5ccda;
+  font-size:13px;
+  transition:.18s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background:linear-gradient(90deg,#f0445225,transparent);
+  color:#fff;
+}
+
+.nav-link.active {
+  border-left:3px solid var(--red);
+  padding-left:8px;
+}
+
+.nav-icon {
+  width:20px;
+  text-align:center;
+  font-size:15px;
+}
+
+.sidebar-foot {
+  margin:22px 8px 8px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.main {
+  margin-left:var(--sidebar);
+  padding:25px 30px 45px;
+  max-width:1600px;
+}
+
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:22px;
+}
+
+.top-left {
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.menu-btn {
+  display:none;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:#fff;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+
+h1 {
+  font-size:clamp(21px,3vw,29px);
+  margin:5px 0 0;
+  letter-spacing:-.6px;
+}
+
+.top-date {
+  color:var(--muted);
+  font-size:12px;
+  text-align:right;
+}
+
+.hero {
+  position:relative;
+  min-height:250px;
+  border:1px solid #ffffff18;
+  border-radius:19px;
+  overflow:hidden;
+  display:flex;
+  align-items:flex-end;
+  padding:28px;
+  background:
+    linear-gradient(90deg,rgba(5,7,13,.96) 0%,rgba(5,7,13,.78) 48%,rgba(5,7,13,.18) 100%),
+    url('../assets/images/realistic-office.png') center/cover no-repeat;
+  box-shadow:0 18px 50px #0005;
+}
+
+.hero:after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:4px;
+  background:linear-gradient(90deg,var(--red),var(--gold),transparent);
+}
+
+.hero-content {
+  position:relative;
+  z-index:1;
+  max-width:580px;
+}
+
+.hero-tag {
+  display:inline-flex;
+  padding:6px 10px;
+  border-radius:30px;
+  background:#f0445225;
+  border:1px solid #f0445260;
+  color:#ff9aa2;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.3px;
+}
+
+.hero h2 {
+  font-size:clamp(25px,4vw,39px);
+  line-height:1.08;
+  margin:13px 0 9px;
+}
+
+.hero p {
+  max-width:520px;
+  color:#d1d5df;
+  font-size:13px;
+  line-height:1.65;
+  margin:0;
+}
+
+.section-head {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  margin:27px 0 13px;
+}
+
+.section-head h2 {
+  font-size:16px;
+  margin:0;
+}
+
+.section-head span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+}
+
+.stat {
+  background:linear-gradient(145deg,#171d2c,#101522);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:17px;
+  min-height:105px;
+}
+
+.stat-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat-icon {
+  font-size:18px;
+}
+
+.stat-value {
+  font-size:27px;
+  font-weight:850;
+  margin-top:9px;
+}
+
+.stat-note {
+  font-size:10px;
+  color:#8994a8;
+  margin-top:3px;
+}
+
+.quick-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+
+.quick-card {
+  display:flex;
+  gap:13px;
+  align-items:center;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:15px;
+  min-height:82px;
+  transition:.18s;
+}
+
+.quick-card:hover {
+  transform:translateY(-2px);
+  border-color:#f0445270;
+  background:#171b2a;
+}
+
+.quick-icon {
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:12px;
+  background:#f044521c;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+}
+
+.quick-card strong {
+  display:block;
+  font-size:13px;
+}
+
+.quick-card small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
+  line-height:1.4;
+}
+
+.bottom-grid {
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:14px;
+  margin-top:14px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+}
+
+.panel h3 {
+  font-size:14px;
+  margin:0 0 13px;
+}
+
+.workflow {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+}
+
+.step {
+  background:#171d2b;
+  border-radius:10px;
+  padding:12px 9px;
+  text-align:center;
+}
+
+.step b {
+  display:block;
+  font-size:11px;
+  margin-top:6px;
+}
+
+.step span {
+  font-size:19px;
+}
+
+.step small {
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  margin-top:4px;
+}
+
+.notice {
+  display:flex;
+  gap:10px;
+  padding:11px 0;
+  border-bottom:1px solid var(--line);
+  font-size:11px;
+  line-height:1.5;
+  color:#c8cfdb;
+}
+
+.notice:last-child {
+  border:0;
+  padding-bottom:0;
+}
+
+.notice span {
+  font-size:17px;
+}
+
+.footer {
+  text-align:center;
+  color:#6f7a8e;
+  font-size:10px;
+  margin-top:28px;
+}
+
+.scrim {
+  display:none;
+}
+
+/* TABLET */
+@media(max-width:1050px) {
+  .stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .quick-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .bottom-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+/* HP */
+@media(max-width:700px) {
+  .sidebar {
+    transform:translateX(-105%);
+    width:min(285px,86vw);
+    box-shadow:15px 0 45px #0008;
+  }
+
+  body.menu-open .sidebar {
+    transform:translateX(0);
+  }
+
+  .scrim {
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#0009;
+    z-index:20;
+    opacity:0;
+    visibility:hidden;
+    transition:.2s;
+  }
+
+  body.menu-open .scrim {
+    opacity:1;
+    visibility:visible;
+  }
+
+  .main {
+    margin-left:0;
+    padding:15px 14px 32px;
+  }
+
+  .menu-btn {
+    display:inline-block;
+  }
+
+  .topbar {
+    align-items:flex-start;
+    margin-bottom:16px;
+  }
+
+  .top-date {
+    font-size:10px;
+    padding-top:5px;
+  }
+
+  .hero {
+    min-height:220px;
+    padding:20px;
+    background-position:center;
+  }
+
+  .hero p {
+    font-size:12px;
+  }
+
+  .stats {
+    gap:9px;
+  }
+
+  .stat {
+    padding:13px;
+    min-height:94px;
+  }
+
+  .stat-value {
+    font-size:23px;
+  }
+
+  .quick-grid {
+    gap:9px;
+  }
+
+  .quick-card {
+    padding:12px;
+    gap:9px;
+    min-height:76px;
+  }
+
+  .quick-icon {
+    width:35px;
+    height:35px;
+    flex-basis:35px;
+    font-size:17px;
+  }
+
+  .quick-card strong {
+    font-size:11px;
+  }
+
+  .quick-card small {
+    font-size:9px;
+  }
+
+  .workflow {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .section-head {
+    margin-top:22px;
+  }
+}
+
+@media(max-width:370px) {
+  .quick-grid {
+    grid-template-columns:1fr;
+  }
+
+  .top-date {
+    display:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <div class="brand-mark">DD</div>
+    <div>
+      <div class="brand-name">DAVDESIGN</div>
+      <div class="brand-sub">AI OFFICE</div>
+    </div>
+  </div>
+
+  <input
+    class="nav-search"
+    id="navSearch"
+    type="search"
+    placeholder="Cari menu..."
+    aria-label="Cari menu"
+  >
+
+  <div class="nav-heading">Menu utama</div>
+
+  <a class="nav-link active" href="dashboard.html">
+    <span class="nav-icon">▦</span>Dashboard
+  </a>
+
+  <a class="nav-link" href="ai-director.html">
+    <span class="nav-icon">🎯</span>Ruang Direktur AI
+  </a>
+
+  <a class="nav-link" href="production-workflow.html">
+    <span class="nav-icon">🔄</span>Alur Produksi
+  </a>
+
+  <a class="nav-link" href="production-monitor.html">
+    <span class="nav-icon">📊</span>Monitor Produksi
+  </a>
+
+  <a class="nav-link" href="production-pipeline.html">
+    <span class="nav-icon">🧩</span>Pipeline Produksi
+  </a>
+
+  <div class="nav-heading">Karyawan & karakter</div>
+
+  <a class="nav-link" href="characters.html">
+    <span class="nav-icon">👥</span>Karakter
+  </a>
+
+  <a class="nav-link" href="character-management.html">
+    <span class="nav-icon">🪪</span>Identitas Karakter
+  </a>
+
+  <div class="nav-heading">Studio produksi</div>
+
+  <a class="nav-link" href="storyboard-studio.html">
+    <span class="nav-icon">🎞️</span>Storyboard Studio
+  </a>
+
+  <a class="nav-link" href="ai-animation-engine.htm">
+    <span class="nav-icon">🎬</span>AI Animation Engine
+  </a>
+
+  <a class="nav-link" href="voice-sound-studio.html">
+    <span class="nav-icon">🎙️</span>Suara & Musik
+  </a>
+
+  <a class="nav-link" href="video-editing-studio.html">
+    <span class="nav-icon">✂️</span>Video Editing
+  </a>
+
+  <div class="nav-heading">Pemeriksaan & publikasi</div>
+
+  <a class="nav-link" href="quality-control.html">
+    <span class="nav-icon">🔍</span>Quality Control
+  </a>
+
+  <a class="nav-link" href="ai-final-review.html">
+    <span class="nav-icon">✅</span>Review Akhir AI
+  </a>
+
+  <a class="nav-link" href="final-archive.html">
+    <span class="nav-icon">🗄️</span>Arsip Final
+  </a>
+
+  <a class="nav-link" href="publication.html">
+    <span class="nav-icon">🚀</span>Publikasi
+  </a>
+
+  <div class="sidebar-foot">
+    DAVDESIGN AI OFFICE<br>
+    Studio produksi animasi berbantuan AI.
+  </div>
+
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+
+    <div class="top-left">
+
+      <button
+        class="menu-btn"
+        id="menuBtn"
+        aria-label="Buka menu"
+        aria-expanded="false"
+      >☰</button>
+
+      <div>
+        <div class="eyebrow">Animation production headquarters</div>
+        <h1>Dashboard Kantor AI</h1>
+      </div>
+
+    </div>
+
+    <div class="top-date" id="today">
+      Memuat tanggal…
+    </div>
+
+  </header>
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <span class="hero-tag">WELCOME TO THE STUDIO</span>
+
+      <h2>
+        Ide Besar.<br>
+        Produksi Tanpa Batas.
+      </h2>
+
+      <p>
+        Selamat datang di DAVDESIGN AI OFFICE.
+        Mulai dari ide cerita, pengembangan karakter,
+        storyboard, produksi animasi, pemeriksaan kualitas,
+        hingga publikasi.
+      </p>
+
+    </div>
+
+  </section>
+
+  <div class="section-head">
+    <h2>Ringkasan Studio</h2>
+    <span>Status tampilan dashboard</span>
+  </div>
+
+  <section class="stats">
+
+    <div class="stat">
+      <div class="stat-top">
+        Proyek cerita
+        <span class="stat-icon">📚</span>
+      </div>
+      <div class="stat-value" id="projectCount">—</div>
+      <div class="stat-note">
+        Data proyek tersimpan di perangkat ini
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">
+        Karakter tersimpan
+        <span class="stat-icon">🧑‍🎨</span>
+      </div>
+      <div class="stat-value" id="characterCount">—</div>
+      <div class="stat-note">
+        Identitas karakter lokal
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">
+        Tahap produksi
+        <span class="stat-icon">⚙️</span>
+      </div>
+      <div class="stat-value" id="pipelineCount">—</div>
+      <div class="stat-note">
+        Item pipeline lokal
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">
+        Backend
+        <span class="stat-icon">🌐</span>
+      </div>
+      <div
+        class="stat-value"
+        id="backendStatus"
+        style="font-size:19px"
+      >Memeriksa</div>
+      <div class="stat-note">
+        Koneksi Worker DAVDESIGN
+      </div>
+    </div>
+
+  </section>
+
+  <div class="section-head">
+    <h2>Akses Cepat</h2>
+    <span>Pilih ruang kerja</span>
+  </div>
+
+  <section class="quick-grid">
+
+    <a class="quick-card" href="ai-director.html">
+      <span class="quick-icon">🎯</span>
+      <span>
+        <strong>Ruang Direktur AI</strong>
+        <small>Mulai instruksi dan arahkan pekerjaan</small>
+      </span>
+    </a>
+
+    <a class="quick-card" href="storyboard-studio.html">
+      <span class="quick-icon">📝</span>
+      <span>
+        <strong>Storyboard Studio</strong>
+        <small>Susun adegan dan urutan visual</small>
+      </span>
+    </a>
+
+    <a class="quick-card" href="character-management.html">
+      <span class="quick-icon">🧬</span>
+      <span>
+        <strong>Identitas Karakter</strong>
+        <small>Kelola profil dan konsistensi karakter</small>
+      </span>
+    </a>
+
+    <a class="quick-card" href="ai-animation-engine.htm">
+      <span class="quick-icon">🎬</span>
+      <span>
+        <strong>AI Animation Engine</strong>
+        <small>Ruang proses animasi</small>
+      </span>
+    </a>
+
+    <a class="quick-card" href="voice-sound-studio.html">
+      <span class="quick-icon">🎙️</span>
+      <span>
+        <strong>Suara & Musik</strong>
+        <small>Kelola kebutuhan audio</small>
+      </span>
+    </a>
+
+    <a class="quick-card" href="quality-control.html">
+      <span class="quick-icon">🔍</span>
+      <span>
+        <strong>Quality Control</strong>
+        <small>Periksa hasil sebelum diterbitkan</small>
+      </span>
+    </a>
+
+  </section>
+
+  <section class="bottom-grid">
+
+    <div class="panel">
+
+      <h3>Alur Kerja Produksi Animasi</h3>
+
+      <div class="workflow">
+
+        <div class="step">
+          <span>💡</span>
+          <b>Ide & Naskah</b>
+          <small>Konsep cerita</small>
+        </div>
+
+        <div class="step">
+          <span>🎨</span>
+          <b>Desain</b>
+          <small>Karakter & lokasi</small>
+        </div>
+
+        <div class="step">
+          <span>🎥</span>
+          <b>Produksi</b>
+          <small>Adegan & animasi</small>
+        </div>
+
+        <div class="step">
+          <span>🚀</span>
+          <b>Publikasi</b>
+          <small>QC & distribusi</small>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>Catatan Sistem</h3>
+
+      <div class="notice">
+        <span>📱</span>
+        <div>
+          Tampilan menyesuaikan layar HP, tablet, dan laptop.
+        </div>
+      </div>
+
+      <div class="notice">
+        <span>💾</span>
+        <div>
+          Beberapa angka membaca penyimpanan lokal browser
+          pada perangkat ini.
+        </div>
+      </div>
+
+      <div class="notice">
+        <span>⚠️</span>
+        <div>
+          Backend online belum berarti layanan pembuat video
+          AI sudah terhubung.
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <div class="footer">
+    DAVDESIGN AI OFFICE · ANIMATION PRODUCTION STUDIO
+  </div>
+
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const menuBtn = $('menuBtn');
+const scrim = $('scrim');
+
+function closeMenu() {
+  document.body.classList.remove('menu-open');
+  menuBtn.setAttribute('aria-expanded','false');
+}
+
+menuBtn.addEventListener('click', () => {
+
+  const opened = document.body.classList.toggle('menu-open');
+
+  menuBtn.setAttribute('aria-expanded',String(opened));
+
+});
+
+scrim.addEventListener('click',closeMenu);
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click',closeMenu);
+});
+
+$('today').textContent =
+  new Intl.DateTimeFormat('id-ID',{
+    weekday:'long',
+    day:'numeric',
+    month:'long',
+    year:'numeric'
+  }).format(new Date());
+
+function readCount(key) {
+
+  try {
+
+    const value = JSON.parse(
+      localStorage.getItem(key) || '[]'
+    );
+
+    if (Array.isArray(value)) {
+      return value.length;
+    }
+
+    if (value && typeof value === 'object') {
+      return Object.keys(value).length;
+    }
+
+    return 0;
+
+  } catch(e) {
+
+    return 0;
+
+  }
+
+}
+
+$('characterCount').textContent =
+  readCount('davdesign_character_identity');
+
+$('projectCount').textContent =
+  readCount('davdesign_production_requests');
+
+$('pipelineCount').textContent =
+  readCount('davdesign_production_pipeline');
+
+fetch('https://davdesign-ai-backend.akunquetsz.workers.dev/',{
+  method:'GET'
+})
+
+.then(response => {
+
+  if (!response.ok) {
+    throw new Error('offline');
+  }
+
+  return response.json();
+
+})
+
+.then(data => {
+
+  $('backendStatus').textContent =
+    data.status === 'online' ? 'ONLINE' : 'TERHUBUNG';
+
+})
+
+.catch(() => {
+
+  $('backendStatus').textContent = 'OFFLINE';
+
+});
+
+$('navSearch').addEventListener('input',event => {
+
+  const query = event.target.value
+    .trim()
+    .toLocaleLowerCase('id');
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+
+    link.style.display =
+      link.textContent.toLocaleLowerCase('id').includes(query)
+        ? 'flex'
+        : 'none';
+
+  });
+
+  document.querySelectorAll('.nav-heading').forEach(heading => {
+
+    let next = heading.nextElementSibling;
+    let hasVisible = false;
+
+    while (next && !next.classList.contains('nav-heading')) {
+
+      if (
+        next.classList.contains('nav-link') &&
+        next.style.display !== 'none'
+      ) {
+        hasVisible = true;
+      }
+
+      next = next.nextElementSibling;
+
+    }
+
+    heading.style.display = hasVisible ? 'block' : 'none';
+
+  });
+
+});
+</script>
+
+</body>
+</html>
