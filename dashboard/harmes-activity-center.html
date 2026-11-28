@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Activity Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1150px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.stat{background:#071426;padding:15px;border-radius:10px;border:1px solid #29415d}
+.number{font-size:26px;color:#e5bd70;font-weight:bold}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:100px}
+button{background:#d6ad60;color:#101827;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;margin:7px 5px 0 0;cursor:pointer}
+.secondary{background:#29415d;color:white}
+.entry{padding:14px;background:#071426;border:1px solid #29415d;border-radius:9px;margin:12px 0}
+.muted{color:#aebdd0;font-size:13px}
+.tag{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES ACTIVITY CENTER</h1>
+<p class="muted">Pusat pemantauan aktivitas dan riwayat operasional DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<h2>Ringkasan Aktivitas</h2>
+<div class="stats">
+<div class="stat"><div class="muted">Hasil Pekerjaan</div><div class="number" id="outputs">0</div></div>
+<div class="stat"><div class="muted">Penyerahan</div><div class="number" id="handoffs">0</div></div>
+<div class="stat"><div class="muted">Keputusan</div><div class="number" id="decisions">0</div></div>
+<div class="stat"><div class="muted">Catatan Memori</div><div class="number" id="memories">0</div></div>
+<div class="stat"><div class="muted">Evaluasi</div><div class="number" id="evaluations">0</div></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Catat Aktivitas Manual</h2>
+<label>Nama Aktivitas</label>
+<input id="title" placeholder="Contoh: Rapat evaluasi produksi episode 1">
+
+<label>Kategori</label>
+<select id="category">
+<option>Aktivitas Direksi</option>
+<option>Rapat Produksi</option>
+<option>Aktivitas Divisi</option>
+<option>Masalah Operasional</option>
+<option>Perbaikan Sistem</option>
+<option>Lainnya</option>
+</select>
+
+<label>Penanggung Jawab</label>
+<input id="owner" placeholder="Nama karyawan atau divisi">
+
+<label>Deskripsi Aktivitas</label>
+<textarea id="description" placeholder="Jelaskan kegiatan, hasil, atau tindak lanjut..."></textarea>
+
+<button onclick="saveActivity()">Simpan Aktivitas</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>Riwayat Aktivitas Kantor</h2>
+<input id="search" placeholder="Cari aktivitas, proyek, kategori..." oninput="render()">
+<label>Jenis Aktivitas</label>
+<select id="filter" onchange="render()">
+<option value="">Semua Aktivitas</option>
+<option value="Hasil Pekerjaan">Hasil Pekerjaan</option>
+<option value="Penyerahan">Penyerahan</option>
+<option value="Keputusan">Keputusan</option>
+<option value="Memori Proyek">Memori Proyek</option>
+<option value="Evaluasi Karyawan">Evaluasi Karyawan</option>
+<option value="Aktivitas Manual">Aktivitas Manual</option>
+</select>
+<div id="activityList"></div>
+</div>
+
+<div class="panel">
+<h2>Ekspor Aktivitas</h2>
+<button onclick="exportData()">Download Laporan JSON</button>
+<button class="secondary" onclick="render()">Perbarui Tampilan</button>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const MANUAL_KEY="davdesign_harmes_activity";
+
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]");}
+ catch(e){return [];}
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function collectActivities(){
+ const activities=[];
+
+ read("davdesign_harmes_agent_outputs").forEach(o=>{
+  activities.push({
+   type:"Hasil Pekerjaan",
+   title:o.title||"Hasil pekerjaan",
+   project:o.project_title||o.project_id||"-",
+   owner:o.employee||"-",
+   description:o.content||"",
+   date:o.created_at,
+   id:o.id
+  });
+ });
+
+ read("davdesign_harmes_handoffs").forEach(h=>{
+  activities.push({
+   type:"Penyerahan",
+   title:"Paket penyerahan tahap "+h.target_stage,
+   project:h.project_title||h.workflow_id||"-",
+   owner:"HARMES Handoff Center",
+   description:h.package||"",
+   date:h.created_at,
+   id:h.id
+  });
+ });
+
+ read("davdesign_harmes_decisions").forEach(d=>{
+  activities.push({
+   type:"Keputusan",
+   title:d.title,
+   project:d.project_title||"-",
+   owner:d.director_name||"-",
+   description:(d.result||"")+" — "+(d.reason||""),
+   date:d.created_at,
+   id:d.id
+  });
+ });
+
+ read("davdesign_harmes_project_memory").forEach(m=>{
+  activities.push({
+   type:"Memori Proyek",
+   title:m.title,
+   project:m.project_title||"-",
+   owner:m.owner||"-",
+   description:m.content||"",
+   date:m.created_at,
+   id:m.id
+  });
+ });
+
+ read("davdesign_harmes_evaluations").forEach(e=>{
+  activities.push({
+   type:"Evaluasi Karyawan",
+   title:"Evaluasi "+(e.employee_name||e.employee_id),
+   project:e.division||"-",
+   owner:e.evaluator_name||"-",
+   description:"Nilai "+e.score+"/100 — "+(e.rating||"")+" — "+(e.notes||""),
+   date:e.created_at,
+   id:e.id
+  });
+ });
+
+ read(MANUAL_KEY).forEach(a=>{
+  activities.push({
+   type:"Aktivitas Manual",
+   title:a.title,
+   project:a.category,
+   owner:a.owner,
+   description:a.description,
+   date:a.created_at,
+   id:a.id
+  });
+ });
+
+ return activities.sort((a,b)=>
+  new Date(b.date||0)-new Date(a.date||0)
+ );
+}
+
+function saveActivity(){
+ const title=document.getElementById("title").value.trim();
+ const description=document.getElementById("description").value.trim();
+
+ if(!title||!description){
+  alert("Isi nama dan deskripsi aktivitas terlebih dahulu.");
+  return;
+ }
+
+ const data=read(MANUAL_KEY);
+ data.unshift({
+  id:"ACT-"+Date.now(),
+  title:title,
+  category:document.getElementById("category").value,
+  owner:document.getElementById("owner").value.trim(),
+  description:description,
+  created_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(MANUAL_KEY,JSON.stringify(data));
+
+ document.getElementById("title").value="";
+ document.getElementById("description").value="";
+ document.getElementById("owner").value="";
+ document.getElementById("message").textContent="Aktivitas berhasil disimpan.";
+
+ render();
+}
+
+function render(){
+ const activities=collectActivities();
+ const query=document.getElementById("search").value.toLowerCase();
+ const filter=document.getElementById("filter").value;
+
+ document.getElementById("outputs").textContent=read("davdesign_harmes_agent_outputs").length;
+ document.getElementById("handoffs").textContent=read("davdesign_harmes_handoffs").length;
+ document.getElementById("decisions").textContent=read("davdesign_harmes_decisions").length;
+ document.getElementById("memories").textContent=read("davdesign_harmes_project_memory").length;
+ document.getElementById("evaluations").textContent=read("davdesign_harmes_evaluations").length;
+
+ const filtered=activities.filter(a=>{
+  const text=[a.type,a.title,a.project,a.owner,a.description].join(" ").toLowerCase();
+  return text.includes(query)&&(!filter||a.type===filter);
+ });
+
+ const box=document.getElementById("activityList");
+
+ if(!filtered.length){
+  box.innerHTML="<p class='muted'>Belum ada aktivitas yang cocok.</p>";
+  return;
+ }
+
+ box.innerHTML=filtered.map(a=>`
+  <div class="entry">
+   <div class="tag">${escapeHTML(a.type)}</div>
+   <h3>${escapeHTML(a.title)}</h3>
+   <p class="muted">Proyek/Kategori: ${escapeHTML(a.project)}</p>
+   <p class="muted">Penanggung jawab: ${escapeHTML(a.owner)}</p>
+   <p>${escapeHTML(a.description).replace(/\n/g,"<br>")}</p>
+   <p class="muted">${a.date?new Date(a.date).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
+   <p class="muted">ID: ${escapeHTML(a.id)}</p>
+  </div>
+ `).join("");
+}
+
+function exportData(){
+ const report={
+  generated_at:new Date().toISOString(),
+  activities:collectActivities()
+ };
+
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="DAVDESIGN-HARMES-ACTIVITY.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
