@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Division Workspace - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel{background:#10233b;border:1px solid rgba(201,162,39,.3);border-radius:14px;padding:20px;margin-bottom:18px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:14px 0 7px}
+select,textarea,input{width:100%;padding:12px;border-radius:8px;border:1px solid #52647a;background:#f5f7fa;color:#111}
+textarea{min-height:150px;resize:vertical}
+button{background:#c9a227;color:#111;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.task{background:#0a1a2e;border:1px solid rgba(201,162,39,.25);border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+.status{color:#63d69a;font-size:13px}
+.warning{color:#ffcf70}
+a{color:#e1bd4e}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN DIVISION WORKSPACE</h1>
+<p class="muted">Pusat kerja dan pengumpulan hasil dari delapan divisi produksi animasi.</p>
+<p class="status">● Ruang kerja siap digunakan</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Divisi</h2>
+<select id="divisionSelect">
+<option value="">Pilih divisi</option>
+<option value="DIV-001">Direksi dan Operasional</option>
+<option value="DIV-002">Riset dan Pengembangan</option>
+<option value="DIV-003">Cerita dan Penulisan</option>
+<option value="DIV-004">Desain dan Visual</option>
+<option value="DIV-005">Animasi</option>
+<option value="DIV-006">Suara dan Musik</option>
+<option value="DIV-007">Quality Control</option>
+<option value="DIV-008">Bisnis dan Publikasi</option>
+</select>
+</section>
+
+<section class="panel">
+<h2>2. Daftar Tugas Divisi</h2>
+<div id="taskList" class="muted">Pilih divisi untuk melihat tugas.</div>
+</section>
+
+<section class="panel">
+<h2>3. Kumpulkan Hasil Pekerjaan</h2>
+
+<form id="workForm">
+<label for="taskSelect">Pilih tugas</label>
+<select id="taskSelect" required>
+<option value="">Pilih tugas terlebih dahulu</option>
+</select>
+
+<div id="taskInfo" class="muted">Pilih tugas untuk mulai bekerja.</div>
+
+<label for="workTitle">Judul hasil pekerjaan</label>
+<input id="workTitle" required placeholder="Contoh: Hasil Riset Cerita">
+
+<label for="workContent">Isi hasil pekerjaan</label>
+<textarea id="workContent" required placeholder="Tuliskan hasil kerja divisi di sini..."></textarea>
+
+<label for="workLink">Link file hasil (opsional)</label>
+<input id="workLink" type="url" placeholder="https://...">
+
+<label for="workStatus">Status pekerjaan</label>
+<select id="workStatus">
+<option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
+<option value="Menunggu Pemeriksaan">Menunggu Pemeriksaan</option>
+<option value="Selesai">Selesai</option>
+</select>
+
+<button id="saveButton" type="submit">Simpan Hasil Pekerjaan</button>
+</form>
+<div id="formMessage" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>4. Riwayat Hasil Pekerjaan</h2>
+<div id="workList" class="muted">Belum ada hasil pekerjaan.</div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="task-dispatch.html">Pembagian Tugas</a></p>
+<p><a href="production-monitor.html">Monitor Produksi</a></p>
+<p><a href="quality-control.html">Quality Control</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const TASK_KEY="davdesign_production_assignments";
+const WORK_KEY="davdesign_department_work";
+
+const $=id=>document.getElementById(id);
+
+const divisionSelect=$("divisionSelect");
+const taskSelect=$("taskSelect");
+const taskList=$("taskList");
+const workList=$("workList");
+const workForm=$("workForm");
+
+function readData(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function saveData(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function getDivisionName(id){
+ const option=[...divisionSelect.options].find(item=>item.value===id);
+ return option?option.textContent:id;
+}
+
+function latestWork(taskId,works){
+ return works
+  .filter(work=>String(work.task_id)===String(taskId))
+  .sort((a,b)=>
+   new Date(b.created_at||0).getTime()-
+   new Date(a.created_at||0).getTime()
+  )[0]||null;
+}
+
+function showTaskInfo(){
+ const taskId=taskSelect.value;
+ const task=readData(TASK_KEY).find(item=>
+  String(item.id)===String(taskId)
+ );
+
+ if(!task){
+  $("taskInfo").textContent="Pilih tugas untuk mulai bekerja.";
+  $("workTitle").value="";
+  $("workContent").value="";
+  $("workLink").value="";
+  $("saveButton").disabled=true;
+  return;
+ }
+
+ if(task.status==="Selesai"){
+  $("taskInfo").textContent="Tugas ini sudah selesai dan dikunci. Tidak dapat dikirim ulang.";
+  $("taskInfo").className="muted warning";
+  $("saveButton").disabled=true;
+  return;
+ }
+
+ const existing=latestWork(task.id,readData(WORK_KEY));
+
+ if(existing){
+  $("workTitle").value=existing.title||"";
+  $("workContent").value=existing.content||"";
+  $("workLink").value=existing.file_link||"";
+  $("workStatus").value=existing.status||"Sedang Dikerjakan";
+
+  $("taskInfo").textContent=
+   "Tugas sudah memiliki hasil. Form ini akan memperbarui hasil yang ada, bukan membuat duplikat.";
+ }else{
+  $("workTitle").value="";
+  $("workContent").value="";
+  $("workLink").value="";
+  $("workStatus").value="Sedang Dikerjakan";
+
+  $("taskInfo").textContent=
+   "Tugas belum memiliki hasil pekerjaan. Silakan mulai mengerjakan.";
+ }
+
+ $("taskInfo").className="muted";
+ $("saveButton").disabled=false;
+}
+
+function loadDivisionTasks(){
+ const divisionId=divisionSelect.value;
+ const tasks=readData(TASK_KEY).filter(task=>
+  String(task.department_id)===String(divisionId)
+ );
+
+ taskSelect.replaceChildren();
+
+ const placeholder=document.createElement("option");
+ placeholder.value="";
+ placeholder.textContent="Pilih tugas";
+ taskSelect.appendChild(placeholder);
+
+ taskList.replaceChildren();
+
+ if(!divisionId){
+  taskList.textContent="Pilih divisi untuk melihat tugas.";
+  renderWorks();
+  showTaskInfo();
+  return;
+ }
+
+ if(tasks.length===0){
+  taskList.textContent="Belum ada tugas untuk divisi ini.";
+ }else{
+  tasks.forEach(task=>{
+   const option=document.createElement("option");
+   option.value=task.id;
+
+   const locked=task.status==="Selesai";
+   option.textContent=
+    task.id+" — "+task.production_id+
+    (locked?" (Selesai - Terkunci)":"");
+
+   option.disabled=locked;
+   taskSelect.appendChild(option);
+
+   const card=document.createElement("div");
+   card.className="task";
+
+   const title=document.createElement("h3");
+   title.textContent=task.id+" — "+task.production_id;
+
+   const job=document.createElement("p");
+   job.textContent=task.job||"Tidak ada uraian tugas.";
+
+   const status=document.createElement("p");
+   status.className=locked?"warning":"status";
+   status.textContent="Status: "+(task.status||"Belum ditentukan");
+
+   card.append(title,job,status);
+   taskList.appendChild(card);
+  });
+ }
+
+ renderWorks();
+ showTaskInfo();
+}
+
+function renderWorks(){
+ const divisionId=divisionSelect.value;
+
+ const works=readData(WORK_KEY).filter(work=>
+  !divisionId||
+  String(work.department_id)===String(divisionId)
+ );
+
+ workList.replaceChildren();
+
+ if(works.length===0){
+  workList.textContent="Belum ada hasil pekerjaan.";
+  return;
+ }
+
+ works.slice().reverse().forEach(work=>{
+  const card=document.createElement("div");
+  card.className="task";
+
+  const title=document.createElement("h3");
+  title.textContent=work.title||"Hasil tanpa judul";
+
+  const info=document.createElement("p");
+  info.textContent=
+   "Tugas: "+(work.task_id||"-")+
+   " | Proyek: "+(work.production_id||"-");
+
+  const content=document.createElement("p");
+  content.textContent=work.content||"-";
+
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent="Status: "+(work.status||"-");
+
+  const date=document.createElement("p");
+  date.className="muted";
+  date.textContent="Diperbarui: "+
+   (work.created_at?
+    new Date(work.created_at).toLocaleString("id-ID"):"-");
+
+  card.append(title,info,content,status,date);
+
+  if(work.file_link){
+   const link=document.createElement("a");
+   link.href=work.file_link;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka file hasil";
+   card.appendChild(link);
+  }
+
+  workList.appendChild(card);
+ });
+}
+
+workForm.addEventListener("submit",function(event){
+ event.preventDefault();
+
+ const tasks=readData(TASK_KEY);
+ const task=tasks.find(item=>
+  String(item.id)===String(taskSelect.value)
+ );
+
+ if(!task){
+  alert("Pilih tugas yang benar.");
+  return;
+ }
+
+ if(task.status==="Selesai"){
+  alert("Tugas ini sudah selesai dan tidak dapat dikirim ulang.");
+  loadDivisionTasks();
+  return;
+ }
+
+ const title=$("workTitle").value.trim();
+ const content=$("workContent").value.trim();
+ const fileLink=$("workLink").value.trim();
+ const status=$("workStatus").value;
+
+ if(!title||!content){
+  alert("Judul dan isi hasil pekerjaan wajib diisi.");
+  return;
+ }
+
+ if(fileLink){
+  try{
+   const url=new URL(fileLink);
+   if(url.protocol!=="https:"&&url.protocol!=="http:"){
+    throw new Error("URL tidak valid");
+   }
+  }catch(error){
+   alert("Link file harus menggunakan alamat HTTP atau HTTPS yang valid.");
+   return;
+  }
+ }
+
+ const works=readData(WORK_KEY);
+ const existingIndex=works
+  .map((work,index)=>({work,index}))
+  .filter(item=>
+   String(item.work.task_id)===String(task.id)
+  )
+  .sort((a,b)=>
+   new Date(b.work.created_at||0).getTime()-
+   new Date(a.work.created_at||0).getTime()
+  )[0]?.index;
+
+ const now=new Date().toISOString();
+
+ const work={
+  id:existingIndex!==undefined?
+   works[existingIndex].id:"WORK-"+Date.now(),
+  task_id:task.id,
+  production_id:task.production_id,
+  department_id:task.department_id,
+  department_name:getDivisionName(task.department_id),
+  employee_id:task.employee_id,
+  title:title,
+  content:content,
+  file_link:fileLink,
+  status:status,
+  created_at:now
+ };
+
+ try{
+  if(existingIndex!==undefined){
+   works[existingIndex]=work;
+  }else{
+   works.push(work);
+  }
+
+  saveData(WORK_KEY,works);
+
+  task.status=status;
+  saveData(TASK_KEY,tasks);
+
+  $("formMessage").textContent=
+   existingIndex!==undefined?
+   "Hasil pekerjaan berhasil diperbarui.":
+   "Hasil pekerjaan berhasil disimpan.";
+
+  $("formMessage").className="muted status";
+
+  workForm.reset();
+  loadDivisionTasks();
+
+ }catch(error){
+  $("formMessage").textContent=
+   "Gagal menyimpan. Periksa kapasitas penyimpanan browser.";
+
+  $("formMessage").className="muted warning";
+ }
+});
+
+taskSelect.addEventListener("change",showTaskInfo);
+divisionSelect.addEventListener("change",loadDivisionTasks);
+
+loadDivisionTasks();
+</script>
+</body>
+</html>
