@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Agent Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:22px}
+h1{color:#d6b568}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:12px;padding:18px;margin:16px 0}
+label{display:block;margin-top:12px;color:#d6b568}
+select,textarea,input{width:100%;padding:12px;margin:8px 0;background:#071426;color:white;border:1px solid #405570;border-radius:8px}
+textarea{min-height:130px}
+button{padding:11px 16px;border:0;border-radius:7px;background:#d6b568;color:#071426;font-weight:bold;margin:5px 4px 5px 0;cursor:pointer}
+.secondary{background:#29415c;color:white}
+.small{font-size:13px;color:#a9bacd}
+.item{padding:13px;background:#071426;border-left:4px solid #d6b568;border-radius:8px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES AGENT CENTER</h1>
+<p class="small">Pusat instruksi dan hasil kerja karyawan DAVDESIGN AI OFFICE</p>
+
+<div class="panel">
+<h2>1. Pilih Proyek dan Divisi</h2>
+
+<label>Proyek</label>
+<select id="project" onchange="loadStages()"></select>
+
+<label>Tahapan Produksi</label>
+<select id="stage"></select>
+
+<button onclick="createPrompt()">BUAT INSTRUKSI AI</button>
+</div>
+
+<div class="panel">
+<h2>2. Instruksi Kerja</h2>
+<p class="small">Salin instruksi ini ke layanan AI gratis yang kamu gunakan.</p>
+<textarea id="prompt" placeholder="Instruksi kerja akan muncul di sini..."></textarea>
+<button onclick="copyPrompt()">SALIN INSTRUKSI</button>
+</div>
+
+<div class="panel">
+<h2>3. Masukkan Hasil Kerja</h2>
+<label>Judul hasil</label>
+<input id="resultTitle" placeholder="Contoh: Naskah episode pertama">
+
+<label>Hasil pekerjaan</label>
+<textarea id="result" placeholder="Tempel hasil dari layanan AI di sini..."></textarea>
+
+<label>Link file hasil (opsional)</label>
+<input id="fileLink" placeholder="https://...">
+
+<button onclick="saveResult()">SIMPAN HASIL KERJA</button>
+</div>
+
+<div class="panel">
+<h2>4. Riwayat Hasil Kerja</h2>
+<div id="history">Belum ada hasil pekerjaan.</div>
+</div>
+
+</div>
+
+<script>
+const WORKFLOW_KEY="davdesign_harmes_workflows";
+const OUTPUT_KEY="davdesign_harmes_agent_outputs";
+
+let currentWorkflow=null;
+
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function init(){
+const workflows=read(WORKFLOW_KEY);
+const select=document.getElementById("project");
+
+if(!workflows.length){
+select.innerHTML='<option value="">Belum ada alur produksi</option>';
+return;
+}
+
+select.innerHTML=workflows.map(w=>
+`<option value="${safe(w.id)}">${safe(w.project_title)}</option>`
+).join("");
+
+loadStages();
+renderHistory();
+}
+
+function loadStages(){
+const workflows=read(WORKFLOW_KEY);
+const id=document.getElementById("project").value;
+currentWorkflow=workflows.find(w=>w.id===id);
+
+const select=document.getElementById("stage");
+if(!currentWorkflow){
+select.innerHTML='<option value="">Belum ada tahapan</option>';
+return;
+}
+
+select.innerHTML=currentWorkflow.stages.map((s,i)=>
+`<option value="${i}">${i+1}. ${safe(s.name)} — ${safe(s.employee)}</option>`
+).join("");
+}
+
+function createPrompt(){
+if(!currentWorkflow)return alert("Pilih proyek terlebih dahulu.");
+
+const index=Number(document.getElementById("stage").value);
+const stage=currentWorkflow.stages[index];
+const workflows=read(WORKFLOW_KEY);
+const projectRequests=read("davdesign_harmes_projects");
+const project=projectRequests.find(p=>p.id===currentWorkflow.project_id);
+
+if(!stage)return;
+
+const idea=project?project.idea:"Tidak tersedia";
+const style=project?project.style:"Animasi";
+const duration=project?project.duration:"Belum ditentukan";
+const language=project?project.language:"Bahasa Indonesia";
+
+const prompt=`
+Kamu adalah asisten profesional DAVDESIGN AI OFFICE.
+
+NAMA PROYEK:
+${currentWorkflow.project_title}
+
+IDE CERITA:
+${idea}
+
+GAYA ANIMASI:
+${style}
+
+DURASI:
+${duration}
+
+BAHASA:
+${language}
+
+DIVISI YANG BERTUGAS:
+${stage.name}
+
+PENANGGUNG JAWAB:
+${stage.employee}
+
+TUGAS:
+Kerjakan pekerjaan khusus divisi ${stage.name} untuk proyek ini.
+
+ATURAN:
+1. Gunakan informasi proyek yang diberikan.
+2. Buat hasil kerja yang lengkap dan terstruktur.
+3. Jaga konsistensi karakter dan cerita.
+4. Jangan mengarang data yang belum tersedia.
+5. Jika membutuhkan informasi tambahan, tuliskan dengan jelas.
+6. Gunakan Bahasa Indonesia.
+7. Berikan hasil yang bisa diteruskan ke divisi berikutnya.
+
+HASIL YANG DIMINTA:
+Buat hasil pekerjaan profesional sesuai tanggung jawab divisi ${stage.name}.
+`;
+
+document.getElementById("prompt").value=prompt.trim();
+}
+
+async function copyPrompt(){
+const prompt=document.getElementById("prompt").value;
+if(!prompt)return alert("Buat instruksi terlebih dahulu.");
+
+try{
+await navigator.clipboard.writeText(prompt);
+alert("Instruksi berhasil disalin.");
+}catch(e){
+const area=document.getElementById("prompt");
+area.select();
+document.execCommand("copy");
+alert("Silakan gunakan instruksi yang sudah dipilih untuk disalin.");
+}
+}
+
+function saveResult(){
+if(!currentWorkflow)return alert("Pilih proyek terlebih dahulu.");
+
+const title=document.getElementById("resultTitle").value.trim();
+const content=document.getElementById("result").value.trim();
+
+if(!title||!content)return alert("Isi judul dan hasil pekerjaan.");
+
+const index=Number(document.getElementById("stage").value);
+const stage=currentWorkflow.stages[index];
+if(!stage)return;
+
+const outputs=read(OUTPUT_KEY);
+
+outputs.unshift({
+id:"HRES-"+Date.now(),
+workflow_id:currentWorkflow.id,
+project_id:currentWorkflow.project_id,
+project_title:currentWorkflow.project_title,
+stage_name:stage.name,
+employee:stage.employee,
+title:title,
+content:content,
+file_link:document.getElementById("fileLink").value.trim(),
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(OUTPUT_KEY,JSON.stringify(outputs));
+
+document.getElementById("resultTitle").value="";
+document.getElementById("result").value="";
+document.getElementById("fileLink").value="";
+
+renderHistory();
+alert("Hasil pekerjaan berhasil disimpan.");
+}
+
+function renderHistory(){
+const outputs=read(OUTPUT_KEY);
+const area=document.getElementById("history");
+
+if(!outputs.length){
+area.innerHTML="Belum ada hasil pekerjaan.";
+return;
+}
+
+area.innerHTML=outputs.map(o=>`
+<div class="item">
+<strong>${safe(o.title)}</strong>
+<p class="small">${safe(o.project_title)} · ${safe(o.stage_name)}</p>
+<p>${safe(o.employee)}</p>
+<p>${safe(o.content).slice(0,250)}${o.content.length>250?"...":""}</p>
+${o.file_link?`<a href="${safe(o.file_link)}" target="_blank" rel="noopener" style="color:#d6b568">Buka file hasil</a>`:""}
+</div>
+`).join("");
+}
+
+init();
+</script>
+</body>
+</html>
