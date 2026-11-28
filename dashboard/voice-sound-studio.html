@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>Voice & Sound Studio - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.panel,.item{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #53677e;background:#071426;color:white;font:inherit}
+textarea{min-height:80px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:8px 5px 5px 0}
+.muted{font-size:13px;color:#aebaca;line-height:1.6}
+a{color:#e1bd4e}
+.result{background:#091a2e;border-radius:9px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+audio{width:100%;margin-top:10px}
+.status{color:#63d69a;font-size:13px}
+.empty{padding:15px;border:1px dashed #53677e;border-radius:8px;color:#aebaca}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="panel">
+<h1>DAVDESIGN VOICE & SOUND STUDIO</h1>
+<p class="muted">Pusat identitas suara karakter, dialog, musik, dan efek suara untuk produksi animasi.</p>
+<p class="status">● Sistem pengelolaan aset audio</p>
+<p class="muted">Pendaftaran suara tidak otomatis menghasilkan audio. File audio harus dibuat melalui layanan audio dan ditambahkan sebagai tautan.</p>
+</section>
+<section class="panel">
+<h2>1. Identitas Suara Karakter</h2>
+<label>Pilih Karakter</label>
+<select id="character"><option value="">Pilih karakter</option></select>
+<label>Voice ID unik</label>
+<input id="voiceId" placeholder="Contoh: VOICE-CHAR-001">
+<label>Karakteristik Suara</label>
+<textarea id="voiceDescription" placeholder="Contoh: suara hangat, tegas, lembut..."></textarea>
+<label>Link File Audio Suara (opsional)</label>
+<input id="voiceFile" type="url" placeholder="https://...">
+<button id="saveVoice">Simpan Identitas Suara</button>
+<div id="voiceList"></div>
+</section>
+<section class="panel">
+<h2>2. Dialog Karakter</h2>
+<label>Pilih Proyek</label>
+<select id="project"><option value="">Pilih proyek</option></select>
+<label>Pilih Karakter</label>
+<select id="dialogCharacter"><option value="">Pilih karakter</option></select>
+<label>Nomor Adegan</label>
+<select id="story"><option value="">Pilih adegan</option></select>
+<label>Dialog</label>
+<textarea id="dialogue" placeholder="Tuliskan dialog karakter..."></textarea>
+<label>Emosi Suara</label>
+<select id="emotion">
+<option>Normal</option><option>Bahagia</option><option>Marah</option>
+<option>Takut</option><option>Sedih</option><option>Terkejut</option>
+<option>Bersemangat</option><option>Berbisik</option>
+</select>
+<label>Link File Audio Dialog (opsional)</label>
+<input id="dialogFile" type="url" placeholder="https://...">
+<button id="saveDialog">Simpan Dialog</button>
+</section>
+<section class="panel">
+<h2>3. Musik dan Efek Suara</h2>
+<label>Pilih Proyek</label>
+<select id="soundProject"><option value="">Pilih proyek</option></select>
+<label>Jenis Audio</label>
+<select id="soundType">
+<option>Musik Latar</option><option>Efek Suara</option>
+<option>Narasi</option><option>Suara Lingkungan</option>
+</select>
+<label>Nama Audio</label>
+<input id="soundName" placeholder="Contoh: Musik Pembuka">
+<label>Deskripsi Audio</label>
+<textarea id="soundDescription" placeholder="Jelaskan suasana dan penggunaan audio..."></textarea>
+<label>Link File Audio (opsional)</label>
+<input id="soundFile" type="url" placeholder="https://...">
+<button id="saveSound">Simpan Audio</button>
+</section>
+<section class="panel">
+<h2>4. Perpustakaan Audio</h2>
+<div id="audioLibrary"></div>
+<button id="downloadData">Unduh Data Audio JSON</button>
+</section>
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="characters.html">Database Karakter</a></p>
+<p><a href="character-identity.html">Character Identity</a></p>
+<p><a href="animation-studio.html">Animation Studio</a></p>
+<p><a href="assets-library.html">Assets Library</a></p>
+<p><a href="dashboard.html">Dashboard</a></p>
+</section>
+</main>
+<script>
+const CHARACTER_KEY="davdesign_character_identity";
+const VOICE_KEY="davdesign_character_voices";
+const PROJECT_KEY="davdesign_production_requests";
+const STORY_KEY="davdesign_storyboards";
+const DIALOG_KEY="davdesign_character_dialogues";
+const SOUND_KEY="davdesign_sound_assets";
+const $=id=>document.getElementById(id);
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+function validUrl(value){
+ if(!value)return true;
+ try{
+  const u=new URL(value);
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch(e){return false}
+}
+function addOption(select,value,label){
+ const option=document.createElement("option");
+ option.value=value;
+ option.textContent=label;
+ select.appendChild(option);
+}
+function fillCharacters(){
+ const characters=read(CHARACTER_KEY);
+ ["character","dialogCharacter"].forEach(id=>{
+  const select=$(id);
+  select.replaceChildren();
+  addOption(select,"","Pilih karakter");
+  characters.forEach(c=>{
+   addOption(select,c.id,(c.name||"Tanpa nama")+" ("+c.id+")");
+  });
+ });
+}
+function fillProjects(){
+ ["project","soundProject"].forEach(id=>{
+  const select=$(id);
+  select.replaceChildren();
+  addOption(select,"","Pilih proyek");
+  read(PROJECT_KEY).forEach(p=>{
+   addOption(select,p.id,p.title||p.name||p.id);
+  });
+ });
+}
+function fillStories(){
+ const projectId=$("project").value;
+ const select=$("story");
+ select.replaceChildren();
+ addOption(select,"","Pilih adegan");
+ read(STORY_KEY)
+ .filter(s=>s.production_id===projectId)
+ .sort((a,b)=>(Number(a.number)||0)-(Number(b.number)||0))
+ .forEach(s=>{
+  addOption(select,s.id,"Adegan "+(s.number||"-")+" — "+(s.title||"Tanpa judul"));
+ });
+}
+$("project").addEventListener("change",fillStories);
+function renderVoiceList(){
+ const area=$("voiceList");
+ area.replaceChildren();
+ const voices=read(VOICE_KEY);
+ const characters=read(CHARACTER_KEY);
+ if(!voices.length){
+  const empty=document.createElement("p");
+  empty.className="empty";
+  empty.textContent="Belum ada identitas suara yang tersimpan.";
+  area.appendChild(empty);
+  return;
+ }
+ voices.forEach(v=>{
+  const character=characters.find(c=>c.id===v.character_id);
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("h3");
+  title.textContent=(character?.name||v.character_name||"Karakter")+
+   " — "+(v.voice_id||"Tanpa Voice ID");
+  const desc=document.createElement("p");
+  desc.textContent=v.description||"Deskripsi belum tersedia";
+  card.append(title,desc);
+  if(v.audio_file){
+   const audio=document.createElement("audio");
+   audio.controls=true;
+   audio.src=v.audio_file;
+   card.appendChild(audio);
+  }else{
+   const note=document.createElement("p");
+   note.className="muted";
+   note.textContent="Belum ada file audio suara.";
+   card.appendChild(note);
+  }
+  area.appendChild(card);
+ });
+}
+$("character").addEventListener("change",()=>{
+ const id=$("character").value;
+ const character=read(CHARACTER_KEY).find(c=>c.id===id);
+ const voice=read(VOICE_KEY).find(v=>v.character_id===id);
+ $("voiceId").value=voice?.voice_id||character?.voice_id||"";
+ $("voiceDescription").value=voice?.description||character?.voice_description||"";
+ $("voiceFile").value=voice?.audio_file||character?.voice_file||"";
+});
+$("saveVoice").addEventListener("click",()=>{
+ const characterId=$("character").value;
+ const voiceId=$("voiceId").value.trim();
+ const description=$("voiceDescription").value.trim();
+ const file=$("voiceFile").value.trim();
+ if(!characterId||!voiceId||!description){
+  alert("Pilih karakter dan isi Voice ID serta deskripsi suara.");
+  return;
+ }
+ if(!validUrl(file)){
+  alert("Link audio harus berupa URL HTTP atau HTTPS yang valid.");
+  return;
+ }
+ const characters=read(CHARACTER_KEY);
+ const character=characters.find(c=>c.id===characterId);
+ if(!character){
+  alert("Karakter tidak ditemukan. Muat ulang halaman.");
+  return;
+ }
+ const duplicate=characters.some(c=>
+  c.id!==characterId&&
+  (c.voice_id||"").toLowerCase()===voiceId.toLowerCase()
+ );
+ if(duplicate){
+  alert("Voice ID sudah digunakan karakter lain. Gunakan ID berbeda.");
+  return;
+ }
+ const voices=read(VOICE_KEY);
+ const duplicateVoice=voices.some(v=>
+  v.character_id!==characterId&&
+  (v.voice_id||"").toLowerCase()===voiceId.toLowerCase()
+ );
+ if(duplicateVoice){
+  alert("Voice ID tersebut sudah dipakai karakter lain.");
+  return;
+ }
+ let voice=voices.find(v=>v.character_id===characterId);
+ if(voice){
+  voice.voice_id=voiceId;
+  voice.description=description;
+  voice.audio_file=file;
+  voice.character_name=character.name;
+  voice.updated_at=new Date().toISOString();
+ }else{
+  voice={
+   id:"VCE-"+Date.now(),
+   character_id:characterId,
+   character_name:character.name,
+   voice_id:voiceId,
+   description,
+   audio_file:file,
+   created_at:new Date().toISOString()
+  };
+  voices.push(voice);
+ }
+ character.voice_id=voiceId;
+ character.voice_description=description;
+ character.voice_file=file;
+ save(CHARACTER_KEY,characters);
+ save(VOICE_KEY,voices);
+ renderVoiceList();
+ alert("Identitas suara tersimpan dan database karakter diperbarui.");
+});
+$("saveDialog").addEventListener("click",()=>{
+ const projectId=$("project").value;
+ const characterId=$("dialogCharacter").value;
+ const storyId=$("story").value;
+ const dialogue=$("dialogue").value.trim();
+ const file=$("dialogFile").value.trim();
+ if(!projectId||!characterId||!storyId||!dialogue){
+  alert("Lengkapi proyek, karakter, adegan, dan dialog.");
+  return;
+ }
+ if(!validUrl(file)){
+  alert("Link audio tidak valid.");
+  return;
+ }
+ const character=read(CHARACTER_KEY).find(c=>c.id===characterId);
+ const voice=read(VOICE_KEY).find(v=>v.character_id===characterId);
+ if(!character||!voice){
+  alert("Karakter harus memiliki Voice ID yang tersimpan terlebih dahulu.");
+  return;
+ }
+ const data=read(DIALOG_KEY);
+ data.push({
+  id:"DIA-"+Date.now(),
+  production_id:projectId,
+  character_id:characterId,
+  character_name:character.name,
+  voice_id:voice.voice_id,
+  storyboard_id:storyId,
+  dialogue,
+  emotion:$("emotion").value,
+  audio_file:file,
+  created_at:new Date().toISOString()
+ });
+ save(DIALOG_KEY,data);
+ $("dialogue").value="";
+ $("dialogFile").value="";
+ renderLibrary();
+ alert("Dialog berhasil disimpan.");
+});
+$("saveSound").addEventListener("click",()=>{
+ const projectId=$("soundProject").value;
+ const name=$("soundName").value.trim();
+ const description=$("soundDescription").value.trim();
+ const file=$("soundFile").value.trim();
+ if(!projectId||!name){
+  alert("Pilih proyek dan isi nama audio.");
+  return;
+ }
+ if(!validUrl(file)){
+  alert("Link audio tidak valid.");
+  return;
+ }
+ const data=read(SOUND_KEY);
+ data.push({
+  id:"SND-"+Date.now(),
+  production_id:projectId,
+  type:$("soundType").value,
+  name,
+  description,
+  audio_file:file,
+  created_at:new Date().toISOString()
+ });
+ save(SOUND_KEY,data);
+ ["soundName","soundDescription","soundFile"].forEach(id=>$(id).value="");
+ renderLibrary();
+ alert("Aset audio berhasil disimpan.");
+});
+function renderLibrary(){
+ const area=$("audioLibrary");
+ area.replaceChildren();
+ const groups=[
+  {name:"Dialog Karakter",data:read(DIALOG_KEY)},
+  {name:"Musik dan Efek",data:read(SOUND_KEY)}
+ ];
+ let count=0;
+ groups.forEach(group=>{
+  group.data.slice().reverse().forEach(item=>{
+   count++;
+   const card=document.createElement("div");
+   card.className="result";
+   const title=document.createElement("h3");
+   title.textContent=group.name+": "+(item.character_name||item.name||"Audio");
+   const info=document.createElement("p");
+   info.className="muted";
+   info.textContent=item.voice_id||item.type||"";
+   const description=document.createElement("p");
+   description.textContent=item.dialogue||item.description||"";
+   card.append(title,info,description);
+   if(item.audio_file){
+    const audio=document.createElement("audio");
+    audio.controls=true;
+    audio.src=item.audio_file;
+    card.appendChild(audio);
+   }
+   area.appendChild(card);
+  });
+ });
+ if(!count){
+  const empty=document.createElement("p");
+  empty.className="empty";
+  empty.textContent="Belum ada aset audio.";
+  area.appendChild(empty);
+ }
+}
+$("downloadData").addEventListener("click",()=>{
+ const data={
+  character_voices:read(VOICE_KEY),
+  character_dialogues:read(DIALOG_KEY),
+  sound_assets:read(SOUND_KEY)
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="davdesign-audio-library.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+fillCharacters();
+fillProjects();
+fillStories();
+renderVoiceList();
+renderLibrary();
+</script>
+</body>
+</html>
