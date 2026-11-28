@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Strategy - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:100px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR STRATEGY</h1>
+<p class="small">Pusat perencanaan dan strategi perusahaan DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-inbox.html">Director Inbox</a>
+<a class="btn secondary" href="harmes-director-approval.html">Director Approval</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Strategi</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total strategi</span></div>
+<div class="stat"><strong id="active">0</strong><span class="small">Sedang berjalan</span></div>
+<div class="stat"><strong id="done">0</strong><span class="small">Selesai</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Strategi Baru</h2>
+<label>Pimpinan penanggung jawab</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Nama strategi</label>
+<input id="title" placeholder="Contoh: Membangun studio animasi digital">
+
+<label>Bidang strategi</label>
+<select id="category">
+<option>Produksi Animasi</option>
+<option>Pengembangan Karakter</option>
+<option>Teknologi AI</option>
+<option>Pengembangan Tim</option>
+<option>Bisnis dan Publikasi</option>
+<option>Keuangan dan Operasional</option>
+</select>
+
+<label>Target yang ingin dicapai</label>
+<textarea id="target" placeholder="Tuliskan target yang ingin dicapai..."></textarea>
+
+<label>Rencana pelaksanaan</label>
+<textarea id="plan" placeholder="Tuliskan langkah-langkah pelaksanaan..."></textarea>
+
+<label>Tenggat waktu</label>
+<input id="deadline" type="date">
+
+<label>Status strategi</label>
+<select id="status">
+<option>Direncanakan</option>
+<option>Sedang berjalan</option>
+<option>Selesai</option>
+<option>Ditunda</option>
+</select>
+
+<button onclick="saveStrategy()">SIMPAN STRATEGI</button>
+</div>
+
+<div class="panel">
+<h2>Daftar Strategi</h2>
+<div id="history" class="small">Belum ada strategi.</div>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_strategies";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function saveStrategy(){
+const title=document.getElementById("title").value.trim();
+const target=document.getElementById("target").value.trim();
+if(!title||!target){
+alert("Nama strategi dan target wajib diisi.");
+return;
+}
+
+const data=read();
+data.push({
+id:"HSTR-"+Date.now(),
+director:document.getElementById("director").value,
+title,
+category:document.getElementById("category").value,
+target,
+plan:document.getElementById("plan").value.trim(),
+deadline:document.getElementById("deadline").value,
+status:document.getElementById("status").value,
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("title").value="";
+document.getElementById("target").value="";
+document.getElementById("plan").value="";
+document.getElementById("deadline").value="";
+render();
+alert("Strategi berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+document.getElementById("total").textContent=data.length;
+document.getElementById("active").textContent=data.filter(x=>x.status==="Sedang berjalan").length;
+document.getElementById("done").textContent=data.filter(x=>x.status==="Selesai").length;
+
+const area=document.getElementById("history");
+if(!data.length){area.textContent="Belum ada strategi.";return;}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.title)}</h3>
+<p class="small">ID: ${safe(x.id)} | ${safe(x.category)}</p>
+<p class="small">Pimpinan: ${safe(x.director)}</p>
+<p><b>Target:</b> ${safe(x.target)}</p>
+<p><b>Rencana:</b> ${safe(x.plan||"-")}</p>
+<p class="small">Tenggat: ${safe(x.deadline||"-")} | Status: ${safe(x.status)}</p>
+</div>`).join("");
+}
+render();
+</script>
+</body>
+</html>
