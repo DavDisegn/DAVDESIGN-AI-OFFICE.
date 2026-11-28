@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Announcements - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:110px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item,.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:10px 0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{margin:0}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR ANNOUNCEMENTS</h1>
+<p class="small">Pusat pengumuman dan instruksi resmi pimpinan DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-meetings.html">Director Meetings</a>
+<a class="btn secondary" href="harmes-director-reports.html">Director Reports</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+</div>
+
+<div class="panel">
+<h2>Statistik Pengumuman</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total pengumuman</span></div>
+<div class="stat"><strong id="active">0</strong><span class="small">Aktif</span></div>
+<div class="stat"><strong id="urgent">0</strong><span class="small">Prioritas tinggi</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Pengumuman Resmi</h2>
+
+<label>Nama direktur</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Judul pengumuman</label>
+<input id="title" placeholder="Contoh: Standar baru produksi animasi">
+
+<label>Tujuan pengumuman</label>
+<select id="target">
+<option>Seluruh Karyawan</option>
+<option>Direksi dan Operasional</option>
+<option>Riset dan Pengembangan</option>
+<option>Cerita dan Penulisan</option>
+<option>Desain dan Visual</option>
+<option>Animasi</option>
+<option>Suara dan Musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan Publikasi</option>
+</select>
+
+<label>Prioritas</label>
+<select id="priority">
+<option>Normal</option>
+<option>Penting</option>
+<option>Sangat Penting</option>
+</select>
+
+<label>Isi pengumuman</label>
+<textarea id="message" placeholder="Tuliskan pengumuman resmi..."></textarea>
+
+<label>Status</label>
+<select id="status">
+<option>Aktif</option>
+<option>Arsip</option>
+</select>
+
+<button onclick="saveAnnouncement()">TERBITKAN PENGUMUMAN</button>
+</div>
+
+<div class="panel">
+<h2>Daftar Pengumuman</h2>
+<div id="list" class="small">Belum ada pengumuman.</div>
+<button class="secondary" onclick="downloadData()">UNDUH DATA TXT</button>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_announcements";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function saveAnnouncement(){
+const title=document.getElementById("title").value.trim();
+const message=document.getElementById("message").value.trim();
+
+if(!title||!message){
+alert("Judul dan isi pengumuman wajib diisi.");
+return;
+}
+
+const data=read();
+data.push({
+id:"HMAN-"+Date.now(),
+director:document.getElementById("director").value,
+title,
+target:document.getElementById("target").value,
+priority:document.getElementById("priority").value,
+message,
+status:document.getElementById("status").value,
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("title").value="";
+document.getElementById("message").value="";
+render();
+alert("Pengumuman tersimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+document.getElementById("total").textContent=data.length;
+document.getElementById("active").textContent=data.filter(x=>x.status==="Aktif").length;
+document.getElementById("urgent").textContent=data.filter(x=>x.priority==="Sangat Penting").length;
+
+const area=document.getElementById("list");
+if(!data.length){area.textContent="Belum ada pengumuman.";return;}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.title)}</h3>
+<p class="small">ID: ${safe(x.id)} | ${safe(x.created_at)}</p>
+<p><b>Direktur:</b> ${safe(x.director)}</p>
+<p><b>Tujuan:</b> ${safe(x.target)}</p>
+<p><b>Prioritas:</b> ${safe(x.priority)}</p>
+<p>${safe(x.message)}</p>
+<p class="small">Status: ${safe(x.status)}</p>
+</div>`).join("");
+}
+
+function downloadData(){
+const data=read();
+if(!data.length){alert("Belum ada pengumuman.");return;}
+
+const content=data.map(x=>[
+"ID: "+x.id,
+"Direktur: "+x.director,
+"Judul: "+x.title,
+"Tujuan: "+x.target,
+"Prioritas: "+x.priority,
+"Isi: "+x.message,
+"Status: "+x.status,
+"-------------------------"
+].join("\n")).join("\n\n");
+
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-DIRECTOR-ANNOUNCEMENTS.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+render();
+</script>
+</body>
+</html>
