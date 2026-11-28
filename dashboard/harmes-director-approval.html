@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Approval - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:90px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR APPROVAL</h1>
+<p class="small">Pusat persetujuan dan pengawasan keputusan produksi DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-inbox.html">Director Inbox</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-executive-dashboard.html">Executive Dashboard</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Persetujuan</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total keputusan</span></div>
+<div class="stat"><strong id="pending">0</strong><span class="small">Menunggu</span></div>
+<div class="stat"><strong id="approved">0</strong><span class="small">Disetujui</span></div>
+<div class="stat"><strong id="rejected">0</strong><span class="small">Ditolak</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Catat Keputusan Direksi</h2>
+<label>Pimpinan</label>
+<select id="director">
+<option value="David|Direktur Utama">David - Direktur Utama</option>
+<option value="Dika|Direktur">Dika - Direktur</option>
+<option value="Musa|Direktur">Musa - Direktur</option>
+</select>
+
+<label>Judul keputusan</label>
+<input id="title" placeholder="Contoh: Persetujuan naskah episode 1">
+
+<label>Proyek terkait</label>
+<input id="project" placeholder="Nama atau ID proyek">
+
+<label>Keputusan</label>
+<select id="status">
+<option value="Menunggu">Menunggu persetujuan</option>
+<option value="Disetujui">Disetujui</option>
+<option value="Ditolak">Ditolak</option>
+</select>
+
+<label>Catatan direksi</label>
+<textarea id="notes" placeholder="Alasan atau arahan tambahan..."></textarea>
+
+<button onclick="saveDecision()">SIMPAN KEPUTUSAN</button>
+</div>
+
+<div class="panel">
+<h2>Riwayat Keputusan</h2>
+<div id="history" class="small">Belum ada keputusan.</div>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_approvals";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function saveDecision(){
+const title=document.getElementById("title").value.trim();
+if(!title){alert("Isi judul keputusan terlebih dahulu.");return;}
+
+const director=document.getElementById("director").value.split("|");
+const data=read();
+
+data.push({
+id:"HAPP-"+Date.now(),
+director_name:director[0],
+director_position:director[1],
+title,
+project:document.getElementById("project").value.trim(),
+status:document.getElementById("status").value,
+notes:document.getElementById("notes").value.trim(),
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("title").value="";
+document.getElementById("project").value="";
+document.getElementById("notes").value="";
+render();
+alert("Keputusan berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+document.getElementById("total").textContent=data.length;
+document.getElementById("pending").textContent=data.filter(x=>x.status==="Menunggu").length;
+document.getElementById("approved").textContent=data.filter(x=>x.status==="Disetujui").length;
+document.getElementById("rejected").textContent=data.filter(x=>x.status==="Ditolak").length;
+
+const area=document.getElementById("history");
+if(!data.length){area.textContent="Belum ada keputusan.";return;}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.title)}</h3>
+<p class="small">ID: ${safe(x.id)}</p>
+<p class="small">Pimpinan: ${safe(x.director_name)} - ${safe(x.director_position)}</p>
+<p class="small">Proyek: ${safe(x.project||"Umum")}</p>
+<p class="small">Status: <b>${safe(x.status)}</b></p>
+<p>Catatan: ${safe(x.notes||"-")}</p>
+<p class="small">${safe(x.created_at)}</p>
+</div>`).join("");
+}
+render();
+</script>
+</body>
+</html>
