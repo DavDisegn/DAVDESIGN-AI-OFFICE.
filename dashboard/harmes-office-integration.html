@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Office Integration - DAVDESIGN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f4f7fb;font-family:Arial,sans-serif}
+.layout{min-height:100vh}
+.sidebar{
+width:255px;background:#0d2036;border-right:1px solid #29435e;
+padding:18px 13px;position:fixed;top:0;bottom:0;left:0;
+overflow-y:auto;z-index:20;transition:transform .25s
+}
+.brand{font-size:19px;font-weight:bold;color:#f4ce78;padding:10px}
+.brand small{display:block;font-size:10px;color:#9eb2c8;margin-top:7px;letter-spacing:2px}
+.group{font-size:10px;color:#7892ad;letter-spacing:1.5px;margin:23px 10px 8px}
+.nav a{display:block;padding:11px;color:#c4d2e0;text-decoration:none;border-radius:8px;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:#1d3c5c;color:#f4ce78}
+.main{margin-left:255px;padding:24px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.menuBtn{background:#d9ad55;color:#10243b;border:0;border-radius:8px;padding:10px 15px;font-size:19px;cursor:pointer}
+h1{font-size:24px;margin:0}
+.header{background:linear-gradient(130deg,#102c4c,#17446a);border:1px solid #315879;border-radius:15px;padding:24px;margin-bottom:20px}
+.header h2{font-size:23px;margin:0 0 10px}
+.header p{color:#c6d8e9;line-height:1.6;font-size:14px}
+.tag{display:inline-block;background:#174d3d;color:#9ff0c5;border-radius:20px;padding:7px 12px;font-size:11px}
+h2.section{font-size:17px;margin:25px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.card{background:#10243b;border:1px solid #29435e;border-radius:12px;padding:16px}
+.card h3{font-size:15px;margin:0 0 8px}
+.card p{font-size:12px;color:#aebfd0;line-height:1.5;min-height:35px}
+.card a{color:#f4ce78;text-decoration:none;font-size:12px;font-weight:bold}
+.card a:hover{text-decoration:underline}
+.stat{font-size:27px;color:#f4ce78;font-weight:bold}
+.small{font-size:11px;color:#9eb2c8}
+.status{background:#142f49;border:1px solid #31506e;border-radius:10px;padding:14px;color:#c9d8e8;font-size:13px;line-height:1.7}
+.action{background:#d9ad55;color:#10243b;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;margin:8px 5px 8px 0;cursor:pointer}
+.secondary{background:#29445f;color:white}
+footer{text-align:center;color:#758ba2;font-size:11px;padding:25px}
+.overlay{display:none}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%);width:275px}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:15px}
+.overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:15}
+h1{font-size:19px}
+.header{padding:18px}
+.header h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+<div class="brand">DAVDESIGN AI
+<small>HARMES CONTROL PANEL</small>
+</div>
+
+<nav class="nav">
+<div class="group">MENU UTAMA</div>
+<a class="active" href="harmes-office-integration.html">▦ Dashboard HARMES</a>
+<a href="harmes-control-center.html">◈ Control Center</a>
+<a href="harmes-executive-dashboard.html">▣ Executive Dashboard</a>
+
+<div class="group">DIREKSI</div>
+<a href="harmes-director-command.html">Perintah Direksi</a>
+<a href="harmes-director-inbox.html">Kotak Masuk</a>
+<a href="harmes-director-approval.html">Persetujuan Direksi</a>
+<a href="harmes-director-planning.html">Perencanaan</a>
+<a href="harmes-director-strategy.html">Strategi Direksi</a>
+<a href="harmes-director-targets.html">Target Divisi</a>
+<a href="harmes-director-meetings.html">Rapat Direksi</a>
+<a href="harmes-director-reports.html">Laporan Direksi</a>
+
+<div class="group">OPERASIONAL HARMES</div>
+<a href="h%20armes-production-hub.html">Production Hub</a>
+<a href="harmes-task-orchestrator.html">Task Orchestrator</a>
+<a href="harmes-agent-center.html">Agent Center</a>
+<a href="harmes-handoff-center.html">Handoff Center</a>
+<a href="harmes-project-memory.html">Project Memory</a>
+<a href="harmes-decision-center.html">Decision Center</a>
+<a href="harmes-performance-center.html">Performance Center</a>
+<a href="harmes-activity-center.html">Activity Center</a>
+<a href="harmes-risk-center.html">Risk Center</a>
+
+<div class="group">PRODUKSI ANIMASI</div>
+<a href="ai-director.html">AI Director</a>
+<a href="scriptwriter.html">Scriptwriter</a>
+<a href="storyboard-studio.html">Storyboard Studio</a>
+<a href="visual-design-studio.html">Visual Design</a>
+<a href="animation-studio.html">Animation Studio</a>
+<a href="voice-sound-studio.html">Voice & Sound</a>
+<a href="video-editing-studio.html">Video Editing</a>
+<a href="ai-final-review.html">Quality Control</a>
+<a href="final-archive.html">Final Archive</a>
+
+<div class="group">PENGATURAN</div>
+<a href="dashboard.html">Dashboard Utama</a>
+<a href="employees.html">Daftar Karyawan</a>
+<a href="settings.html">Pengaturan Kantor</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<button class="menuBtn" onclick="toggleMenu()" aria-label="Buka atau tutup menu">☰</button>
+<h1>HARMES Office</h1>
+</div>
+
+<section class="header">
+<h2>Pusat Kendali Produksi AI</h2>
+<p>Selamat datang di pusat operasi DAVDESIGN. Kelola proyek, instruksi direksi, karyawan AI, dan seluruh tahapan produksi animasi dari satu tempat.</p>
+<span class="tag">MODE GRATIS • RESPONSIF • SIDEBAR</span>
+</section>
+
+<h2 class="section">Ringkasan Sistem</h2>
+<div class="grid">
+<div class="card">
+<div class="small">Proyek HARMES</div>
+<div class="stat" id="projects">0</div>
+<div class="small">Data browser</div>
+</div>
+<div class="card">
+<div class="small">Workflow</div>
+<div class="stat" id="workflows">0</div>
+<div class="small">Alur produksi</div>
+</div>
+<div class="card">
+<div class="small">Hasil Karyawan AI</div>
+<div class="stat" id="outputs">0</div>
+<div class="small">Hasil tercatat</div>
+</div>
+<div class="card">
+<div class="small">Perintah Direksi</div>
+<div class="stat" id="commands">0</div>
+<div class="small">Instruksi tersimpan</div>
+</div>
+</div>
+
+<h2 class="section">Akses Cepat</h2>
+<div class="grid">
+<div class="card"><h3>Director Command</h3><p>David, Dika, dan Musa memberikan instruksi kerja.</p><a href="harmes-director-command.html">Buka halaman →</a></div>
+<div class="card"><h3>Task Orchestrator</h3><p>Mengatur urutan dan status pekerjaan produksi.</p><a href="harmes-task-orchestrator.html">Buka halaman →</a></div>
+<div class="card"><h3>Agent Center</h3><p>Menyiapkan prompt untuk karyawan AI.</p><a href="harmes-agent-center.html">Buka halaman →</a></div>
+<div class="card"><h3>Studio Animasi</h3><p>Menyiapkan prompt dan bahan produksi animasi.</p><a href="animation-studio.html">Buka halaman →</a></div>
+<div class="card"><h3>Voice & Sound</h3><p>Mengelola dialog dan aset suara karakter.</p><a href="voice-sound-studio.html">Buka halaman →</a></div>
+<div class="card"><h3>Quality Control</h3><p>Memeriksa hasil produksi sebelum diarsipkan.</p><a href="ai-final-review.html">Buka halaman →</a></div>
+</div>
+
+<h2 class="section">Status Penyimpanan</h2>
+<div class="status" id="storageStatus">Memeriksa data browser...</div>
+<button class="action" onclick="refreshData()">Perbarui Data</button>
+<button class="action secondary" onclick="exportData()">Ekspor JSON</button>
+
+<div class="status">
+<strong>Informasi:</strong><br>
+Data localStorage tersimpan pada browser dan perangkat ini. Data tidak otomatis tersinkron ke GitHub. Layanan AI gratis memiliki batas kuota masing-masing.
+</div>
+
+<footer>DAVDESIGN AI OFFICE • HARMES INTEGRATION CENTER</footer>
+</main>
+
+<script>
+function toggleMenu(){
+document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("overlay").classList.toggle("show");
+}
+
+const keys={
+projects:"davdesign_harmes_projects",
+workflows:"davdesign_harmes_workflows",
+outputs:"davdesign_harmes_agent_outputs",
+commands:"davdesign_harmes_director_commands"
+};
+
+function read(key){
+try{
+const value=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(value)?value:[];
+}catch(error){
+return [];
+}
+}
+
+function refreshData(){
+Object.keys(keys).forEach(name=>{
+document.getElementById(name).textContent=read(keys[name]).length;
+});
+
+let count=0;
+try{
+for(let i=0;i<localStorage.length;i++){
+const key=localStorage.key(i)||"";
+if(key.startsWith("davdesign_"))count++;
+}
+document.getElementById("storageStatus").innerHTML=
+"<strong>Penyimpanan browser aktif.</strong><br>"+
+count+" kelompok data DAVDESIGN terdeteksi pada browser ini.";
+}catch(error){
+document.getElementById("storageStatus").textContent=
+"Penyimpanan browser tidak dapat dibaca.";
+}
+}
+
+function exportData(){
+const data={
+exported_at:new Date().toISOString(),
+system:"DAVDESIGN HARMES",
+data:{}
+};
+Object.keys(keys).forEach(name=>{
+data.data[name]=read(keys[name]);
+});
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="davdesign-harmes-export.json";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+refreshData();
+</script>
+</body>
+</html>
