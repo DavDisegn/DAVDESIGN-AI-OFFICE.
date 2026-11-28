@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>Database Karakter - DAVDESIGN AI OFFICE</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:20px}
+a{color:#e5c45a}
+header{background:#091a30;border-bottom:1px solid #c9a227;padding:15px 20px}
+.panel,.character{background:#10243c;border:1px solid #29415e;border-radius:12px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#e5c45a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;color:#c5d0df;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;background:#071426;color:#fff;border:1px solid #405570;border-radius:8px;font:inherit}
+textarea{resize:vertical}
+button{padding:12px 18px;border:0;border-radius:8px;background:#c9a227;color:#101827;font-weight:bold;cursor:pointer;margin-top:14px}
+.muted{color:#9aabc0;font-size:13px;line-height:1.6}
+.small{font-size:12px;color:#9aabc0}
+.character{margin:0;overflow-wrap:anywhere}
+.character h3{margin-top:0}
+.badge{display:inline-block;background:#183b58;color:#f1cf67;padding:5px 8px;border-radius:6px;font-size:11px}
+.empty{padding:20px;border:1px dashed #53677e;border-radius:10px;color:#aebdd0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.toolbar input{flex:1;min-width:180px}
+@media(max-width:600px){.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← Kembali ke DAVDESIGN AI OFFICE</a></header>
+<main class="wrap">
+<h1>Database Karakter Resmi</h1>
+<p class="muted">Database karakter bersama untuk Character Identity, Voice & Sound, dan studio produksi. Database dimulai kosong. David, Dika, dan Musa tidak dibuat sebagai karakter bawaan.</p>
+<section class="panel">
+<h2>Daftarkan Karakter</h2>
+<form id="characterForm">
+<div class="grid">
+<div><label for="name">Nama karakter *</label><input id="name" required maxlength="80" placeholder="Nama karakter"></div>
+<div><label for="role">Peran karakter</label><input id="role" maxlength="100" placeholder="Tokoh utama, pendukung, dll."></div>
+<div><label for="gender">Jenis kelamin</label><select id="gender"><option value="Tidak ditentukan">Tidak ditentukan</option><option>Laki-laki</option><option>Perempuan</option></select></div>
+<div><label for="model">Model visual</label><select id="model"><option value="3D">Animasi 3D</option><option value="2D">Animasi 2D</option></select></div>
+</div>
+<label for="appearance">Penampilan / ciri visual</label>
+<textarea id="appearance" rows="3" placeholder="Wajah, rambut, bentuk tubuh, warna, ciri khas..."></textarea>
+<label for="personality">Kepribadian dan cara bicara</label>
+<textarea id="personality" rows="2" placeholder="Sifat dan gaya berbicara..."></textarea>
+<label for="referenceImage">Link gambar referensi (opsional)</label>
+<input id="referenceImage" type="url" placeholder="https://...">
+<h3>Identitas Suara Unik</h3>
+<p class="muted">Setiap karakter harus memiliki Voice ID berbeda. File audio belum otomatis dibuat; masukkan tautan file audio setelah tersedia.</p>
+<div class="grid">
+<div><label for="voiceId">Voice ID unik *</label><input id="voiceId" required maxlength="100" placeholder="Contoh: VOICE-CHAR-001"></div>
+<div><label for="voiceDescription">Karakteristik suara</label><input id="voiceDescription" placeholder="Contoh: lembut, hangat, tegas"></div>
+</div>
+<label for="voiceFile">Link file audio suara (opsional)</label>
+<input id="voiceFile" type="url" placeholder="https://...">
+<button type="submit">Simpan Karakter</button>
+</form>
+</section>
+<section>
+<h2>Karakter Tersimpan</h2>
+<p class="muted" id="count">Memuat database...</p>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Cari nama atau peran karakter...">
+</div>
+<div id="characterList" class="grid"></div>
+</section>
+</main>
+<script>
+const KEY="davdesign_character_identity";
+const LEGACY_KEY="davdesign_characters";
+const $=id=>document.getElementById(id);
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return []}
+}
+function normalizeLegacy(item,index){
+ return {
+  id:item.id||"CHAR-"+String(index+1).padStart(3,"0"),
+  name:item.name||"",
+  gender:"Tidak ditentukan",
+  model:"3D",
+  appearance:item.description||"",
+  clothes:"",
+  accessories:"",
+  personality:"",
+  role:item.role||"",
+  reference_image:"",
+  voice_id:item.voiceId||("VOICE-"+String(index+1).padStart(3,"0")),
+  voice_file:"",
+  voice_description:item.voiceName||"",
+  status:"Karakter Resmi",
+  created_at:item.createdAt||new Date().toISOString()
+ };
+}
+let characters=read(KEY);
+const legacy=read(LEGACY_KEY);
+if(!characters.length&&legacy.length){
+ characters=legacy.map(normalizeLegacy);
+ localStorage.setItem(KEY,JSON.stringify(characters));
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(characters));
+}
+function render(){
+ const term=$("search").value.trim().toLowerCase();
+ const filtered=characters.filter(c=>
+  (c.name+" "+(c.role||"")).toLowerCase().includes(term)
+ );
+ $("count").textContent=characters.length+" karakter tersimpan";
+ const area=$("characterList");
+ area.replaceChildren();
+ if(!filtered.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=characters.length
+   ?"Tidak ada karakter yang cocok."
+   :"Belum ada karakter. Tambahkan karakter pertama melalui formulir.";
+  area.appendChild(empty);
+  return;
+ }
+ filtered.forEach(c=>{
+  const card=document.createElement("article");
+  card.className="character";
+  const title=document.createElement("h3");
+  title.textContent=c.name;
+  const id=document.createElement("p");
+  id.className="small";
+  id.textContent=(c.id||"Tanpa ID")+" · "+(c.model||"Model belum ditentukan");
+  const role=document.createElement("p");
+  role.textContent="Peran: "+(c.role||"-");
+  const look=document.createElement("p");
+  look.textContent="Penampilan: "+(c.appearance||"-");
+  const voice=document.createElement("p");
+  voice.textContent="Voice ID: "+(c.voice_id||"Belum diisi");
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=c.voice_file?"File suara ditautkan":"File suara belum ditautkan";
+  card.append(title,id,role,look,voice,badge);
+  area.appendChild(card);
+ });
+}
+$("characterForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const name=$("name").value.trim();
+ const voiceId=$("voiceId").value.trim();
+ if(characters.some(c=>
+  (c.voice_id||"").toLowerCase()===voiceId.toLowerCase()
+ )){
+  alert("Voice ID sudah dipakai karakter lain. Gunakan ID yang berbeda.");
+  return;
+ }
+ const next=Math.max(
+  0,
+  ...characters.map(c=>Number((c.id||"").replace("CHAR-",""))||0)
+ )+1;
+ const character={
+  id:"CHAR-"+String(next).padStart(3,"0"),
+  name,
+  gender:$("gender").value,
+  model:$("model").value,
+  appearance:$("appearance").value.trim(),
+  clothes:"",
+  accessories:"",
+  personality:$("personality").value.trim(),
+  role:$("role").value.trim(),
+  reference_image:$("referenceImage").value.trim(),
+  voice_id:voiceId,
+  voice_file:$("voiceFile").value.trim(),
+  voice_description:$("voiceDescription").value.trim(),
+  status:"Karakter Resmi",
+  created_at:new Date().toISOString()
+ };
+ characters.push(character);
+ save();
+ event.target.reset();
+ render();
+ alert("Karakter berhasil disimpan di browser ini.");
+});
+$("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
