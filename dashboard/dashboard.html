@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVDESIGN AI OFFICE</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.container{max-width:1200px;margin:auto;padding:22px}
+.header,.panel{
+ background:linear-gradient(135deg,#102744,#081426);
+ border:1px solid rgba(201,162,39,.35);
+ border-radius:15px;padding:24px;margin-bottom:20px
+}
+h1,h2,h3{color:#d8b443}
+.header p,.menu p,.stat p{color:#c4cbd5}
+.status{color:#63d69a;font-size:13px}
+.stats,.menu{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:14px
+}
+.stat,.menu a{
+ display:block;background:#10233b;
+ border:1px solid rgba(201,162,39,.25);
+ border-radius:12px;padding:18px
+}
+.stat h2{font-size:28px;margin:0 0 8px}
+.stat p{font-size:13px;margin:0}
+.menu a{text-decoration:none;color:#fff;transition:.2s}
+.menu a:hover{border-color:#d8b443;transform:translateY(-3px)}
+.menu h3{font-size:17px;margin:0 0 9px}
+.menu p{font-size:13px;line-height:1.5;margin:0}
+.ai-director{
+ background:linear-gradient(135deg,#263e5c,#142640);
+ border:1px solid #c9a227;border-radius:14px;
+ padding:22px;margin-bottom:25px
+}
+.ai-director a{
+ display:inline-block;background:#c9a227;color:#111;
+ padding:12px 18px;border-radius:8px;
+ text-decoration:none;font-weight:bold;margin-top:8px
+}
+.section-title{margin:30px 0 14px}
+.footer{text-align:center;color:#8391a5;font-size:12px;padding:25px}
+@media(max-width:600px){
+ .container{padding:14px}
+ .header{padding:19px}
+ .stats,.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat,.menu a{padding:13px}
+ .menu h3{font-size:14px}
+ .menu p{font-size:11px}
+}
+@media(max-width:360px){
+ .stats,.menu{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="container">
+
+<header class="header">
+<h1>DAVDESIGN AI OFFICE</h1>
+<p>Animation Production Studio — Central Dashboard</p>
+<p class="status">● Dashboard Aktif</p>
+</header>
+
+<section class="ai-director">
+<h2>AI DIRECTOR</h2>
+<p>Masukkan ide animasi dan siapkan proyek untuk seluruh divisi produksi.</p>
+<a href="ai-director.html">Buka AI Director →</a>
+</section>
+
+<h2 class="section-title">Ringkasan Kantor</h2>
+<section class="stats">
+<div class="stat"><h2 id="employeeCount">30</h2><p>Karyawan AI</p></div>
+<div class="stat"><h2 id="departmentCount">8</h2><p>Departemen</p></div>
+<div class="stat"><h2 id="characterCount">0</h2><p>Karakter</p></div>
+<div class="stat"><h2 id="projectCount">0</h2><p>Ide Produksi</p></div>
+<div class="stat"><h2 id="workflowCount">0</h2><p>Tahap Disetujui</p></div>
+</section>
+
+<h2 class="section-title">Manajemen Kantor</h2>
+<section class="menu">
+<a href="employees.html"><h3>Karyawan AI</h3><p>Daftar 30 karyawan dan jabatan.</p></a>
+<a href="departments.html"><h3>Departemen</h3><p>Delapan divisi DAVDESIGN.</p></a>
+<a href="david-room.html"><h3>Ruang David</h3><p>Direktur Utama.</p></a>
+<a href="dika-musa-room.html"><h3>Ruang Dika dan Musa</h3><p>Ruang Direksi.</p></a>
+<a href="nara-room.html"><h3>Ruang Nara</h3><p>Manajer Operasional.</p></a>
+</section>
+
+<h2 class="section-title">Studio Karakter dan Lokasi</h2>
+<section class="menu">
+<a href="characters.html"><h3>Database Karakter</h3><p>Database karakter animasi.</p></a>
+<a href="character-identity.html"><h3>Identitas Karakter</h3><p>Identitas dan suara unik karakter.</p></a>
+<a href="character-management.html"><h3>Kelola Karakter</h3><p>Edit dan kelola karakter resmi.</p></a>
+<a href="locations.html"><h3>Database Lokasi</h3><p>Tempat dan latar animasi.</p></a>
+<a href="visual-design-studio.html"><h3>Visual Design Studio</h3><p>Pengembangan desain karakter, lokasi, dan aset visual.</p></a>
+<a href="assets-library.html"><h3>Asset Library</h3><p>Gambar, audio, musik, dan aset.</p></a>
+</section>
+
+<h2 class="section-title">Pusat Produksi Animasi</h2>
+<section class="menu">
+<a href="production.html"><h3>Ide Produksi</h3><p>Masukkan ide animasi.</p></a>
+<a href="scriptwriter.html"><h3>Penulisan Naskah</h3><p>Konsep cerita, dialog, dan naskah animasi.</p></a>
+<a href="production-team.html"><h3>Tim Produksi</h3><p>Pembagian tugas tim.</p></a>
+<a href="production-workflow.html"><h3>Alur Produksi</h3><p>Tahapan kerja animasi.</p></a>
+<a href="production-monitor.html"><h3>Monitor Produksi</h3><p>Pantau status pekerjaan.</p></a>
+<a href="storyboard-studio.html"><h3>Storyboard Studio</h3><p>Susun adegan dan urutan visual.</p></a>
+<a href="animation-studio.html"><h3>Animation Studio</h3><p>Pengelolaan produksi animasi.</p></a>
+<a href="ai-animation-engine.htm"><h3>AI Animation Engine</h3><p>Pengiriman instruksi animasi ke backend AI.</p></a>
+<a href="voice-sound-studio.html"><h3>Voice &amp; Sound Studio</h3><p>Suara karakter, dialog, dan audio.</p></a>
+<a href="video-editing-studio.html"><h3>Video Editing Studio</h3><p>Klip, audio, subtitle, dan editing.</p></a>
+<a href="production-pipeline.html"><h3>Production Pipeline</h3><p>Alur kerja dan data produksi terpusat.</p></a>
+<a href="production-results.html"><h3>Hasil Produksi</h3><p>Lihat hasil pekerjaan divisi.</p></a>
+</section>
+
+<h2 class="section-title">Quality Control dan Publikasi</h2>
+<section class="menu">
+<a href="quality-control.html"><h3>Quality Control</h3><p>Pemeriksaan kualitas produksi.</p></a>
+<a href="ai-final-review.html"><h3>AI Final Review</h3><p>Pemeriksaan akhir otomatis dan manual.</p></a>
+<a href="final-archive.html"><h3>Final Archive</h3><p>Simpan hasil video yang lulus QC.</p></a>
+<a href="publication.html"><h3>Publication Studio</h3><p>Kelola jadwal dan catatan publikasi.</p></a>
+</section>
+
+<h2 class="section-title">Administrasi</h2>
+<section class="menu">
+<a href="archive.html"><h3>Arsip Kantor</h3><p>Catatan dan arsip aktivitas.</p></a>
+<a href="settings.html"><h3>Pengaturan</h3><p>Pengaturan sistem kantor.</p></a>
+</section>
+
+<footer class="footer">
+DAVDESIGN AI OFFICE © 2026<br>
+Animation Production Studio
+</footer>
+
+</main>
+
+<script>
+async function loadCount(url,id){
+ try{
+  const response=await fetch(url);
+  if(!response.ok)return;
+  const data=await response.json();
+  document.getElementById(id).textContent=data.length;
+ }catch(error){}
+}
+
+function localCount(key,id){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  document.getElementById(id).textContent=
+   Array.isArray(data)?data.length:0;
+ }catch(error){}
+}
+
+loadCount("../database/employees.json","employeeCount");
+loadCount("../database/departments.json","departmentCount");
+localCount("davdesign_character_identity","characterCount");
+localCount("davdesign_production_requests","projectCount");
+localCount("davdesign_production_pipeline","workflowCount");
+</script>
+</body>
+</html>
