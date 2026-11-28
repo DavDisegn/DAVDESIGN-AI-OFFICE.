@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsip Proyek | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .archive-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .archive-form, .project-card {
+      background: rgba(10, 25, 48, .95);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .archive-form input,
+    .archive-form textarea,
+    .archive-form select {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+    }
+
+    .archive-form button {
+      background: #b99a55;
+      color: #101d30;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-weight: bold;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .project-card h3 {
+      color: #e5c477;
+    }
+
+    .project-id {
+      color: #d5b66d;
+      font-size: 12px;
+    }
+
+    .archive-search {
+      width: 100%;
+      max-width: 450px;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 20px 0;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="archive-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <h1>Arsip Proyek</h1>
+    <p>DAVDESIGN AI OFFICE — Project Archive</p>
+
+    <section class="archive-form">
+      <h2>Tambah Proyek</h2>
+
+      <form id="projectForm">
+        <input
+          id="projectName"
+          type="text"
+          placeholder="Nama proyek"
+          required
+        >
+
+        <textarea
+          id="projectDescription"
+          placeholder="Deskripsi proyek"
+          rows="3"
+        ></textarea>
+
+        <select id="projectStatus">
+          <option value="Ide">Ide</option>
+          <option value="Perencanaan">Perencanaan</option>
+          <option value="Dalam Produksi">Dalam Produksi</option>
+          <option value="Quality Control">Quality Control</option>
+          <option value="Selesai">Selesai</option>
+          <option value="Ditunda">Ditunda</option>
+        </select>
+
+        <button type="submit">Simpan Proyek</button>
+      </form>
+    </section>
+
+    <h2>Daftar Arsip</h2>
+    <p id="projectCount">Memuat proyek...</p>
+
+    <input
+      class="archive-search"
+      id="searchProject"
+      type="search"
+      placeholder="Cari nama proyek..."
+    >
+
+    <div class="project-grid" id="projectList"></div>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = "davdesign_projects";
+
+    let projects = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    const form = document.getElementById("projectForm");
+    const list = document.getElementById("projectList");
+    const count = document.getElementById("projectCount");
+    const search = document.getElementById("searchProject");
+
+    function saveProjects() {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(projects)
+      );
+    }
+
+    function nextProjectNumber() {
+      return projects.reduce((max, project) => {
+        const number = Number(
+          (project.id || "").replace("PRJ-", "")
+        );
+        return Math.max(max, number || 0);
+      }, 0) + 1;
+    }
+
+    function renderProjects(data = projects) {
+      list.innerHTML = "";
+      count.textContent = "Jumlah proyek: " + data.length;
+
+      if (data.length === 0) {
+        list.textContent = "Belum ada proyek yang diarsipkan.";
+        return;
+      }
+
+      data.forEach(project => {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const id = document.createElement("div");
+        id.className = "project-id";
+        id.textContent = project.id;
+
+        const name = document.createElement("h3");
+        name.textContent = project.name;
+
+        const description = document.createElement("p");
+        description.textContent =
+          project.description || "Tidak ada deskripsi.";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + project.status;
+
+        const date = document.createElement("p");
+        date.textContent = "Dibuat: " +
+          new Date(project.createdAt).toLocaleDateString("id-ID");
+
+        card.append(id, name, description, status, date);
+        list.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const number = nextProjectNumber();
+
+      projects.push({
+        id: "PRJ-" + String(number).padStart(3, "0"),
+        name: document.getElementById("projectName").value.trim(),
+        description: document.getElementById("projectDescription").value.trim(),
+        status: document.getElementById("projectStatus").value,
+        createdAt: new Date().toISOString()
+      });
+
+      saveProjects();
+      renderProjects();
+      form.reset();
+
+      alert("Proyek berhasil disimpan di browser ini.");
+    });
+
+    search.addEventListener("input", () => {
+      const keyword = search.value.toLowerCase();
+
+      const filtered = projects.filter(project =>
+        project.name.toLowerCase().includes(keyword) ||
+        project.id.toLowerCase().includes(keyword)
+      );
+
+      renderProjects(filtered);
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
