@@ -1,0 +1,167 @@
+
+[
+  {
+    "id": "DIV-001",
+    "name": "Direksi dan Operasional",
+    "leader": "David",
+    "leader_id": "EMP-001",
+    "description": "Memimpin perusahaan, menentukan strategi, dan mengawasi seluruh kegiatan operasional kantor.",
+    "members": [
+      "David",
+      "Dika",
+      "Musa",
+      "Nara"
+    ],
+    "employee_ids": [
+      "EMP-001",
+      "EMP-002",
+      "EMP-003",
+      "EMP-004"
+    ],
+    "member_count": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-002",
+    "name": "Riset dan Pengembangan",
+    "leader": "Bima",
+    "leader_id": "EMP-005",
+    "description": "Melakukan riset, analisis audiens, pemeriksaan fakta, dan pengembangan konsep kreatif.",
+    "members": [
+      "Bima",
+      "Laras",
+      "Tio",
+      "Mika"
+    ],
+    "employee_ids": [
+      "EMP-005",
+      "EMP-006",
+      "EMP-007",
+      "EMP-008"
+    ],
+    "member_count": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-003",
+    "name": "Cerita dan Penulisan",
+    "leader": "Alya",
+    "leader_id": "EMP-009",
+    "description": "Mengembangkan cerita, menulis naskah, mengedit dialog, dan mengawasi kesinambungan cerita.",
+    "members": [
+      "Alya",
+      "Fajar",
+      "Nisa",
+      "Reno"
+    ],
+    "employee_ids": [
+      "EMP-009",
+      "EMP-010",
+      "EMP-011",
+      "EMP-012"
+    ],
+    "member_count": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-004",
+    "name": "Desain dan Visual",
+    "leader": "Keira",
+    "leader_id": "EMP-013",
+    "description": "Mengelola desain karakter, lokasi, properti, dan seluruh kebutuhan visual.",
+    "members": [
+      "Keira",
+      "Damar",
+      "Vina",
+      "Gio"
+    ],
+    "employee_ids": [
+      "EMP-013",
+      "EMP-014",
+      "EMP-015",
+      "EMP-016"
+    ],
+    "member_count": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-005",
+    "name": "Animasi",
+    "leader": "Arka",
+    "leader_id": "EMP-017",
+    "description": "Mengelola produksi animasi, penyutradaraan adegan, sinematografi, dan prompt video.",
+    "members": [
+      "Arka",
+      "Juno",
+      "Cakra",
+      "Maya",
+      "Edo"
+    ],
+    "employee_ids": [
+      "EMP-017",
+      "EMP-018",
+      "EMP-019",
+      "EMP-020",
+      "EMP-021"
+    ],
+    "member_count": 5,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-006",
+    "name": "Suara dan Musik",
+    "leader": "Rumi",
+    "leader_id": "EMP-022",
+    "description": "Mengelola identitas suara karakter, pengisi suara, desain audio, dan musik.",
+    "members": [
+      "Rumi",
+      "Dion",
+      "Tara"
+    ],
+    "employee_ids": [
+      "EMP-022",
+      "EMP-023",
+      "EMP-024"
+    ],
+    "member_count": 3,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-007",
+    "name": "Quality Control",
+    "leader": "Vero",
+    "leader_id": "EMP-025",
+    "description": "Memeriksa kualitas hasil produksi, etika, konsistensi, dan hak penggunaan aset.",
+    "members": [
+      "Vero",
+      "Intan"
+    ],
+    "employee_ids": [
+      "EMP-025",
+      "EMP-026"
+    ],
+    "member_count": 2,
+    "status": "Aktif"
+  },
+  {
+    "id": "DIV-008",
+    "name": "Bisnis dan Publikasi",
+    "leader": "Bagas",
+    "leader_id": "EMP-027",
+    "description": "Mengelola strategi bisnis, media sosial, analisis performa, dan pengarsipan proyek.",
+    "members": [
+      "Bagas",
+      "Cleo",
+      "Yusuf",
+      "Prita"
+    ],
+    "employee_ids": [
+      "EMP-027",
+      "EMP-028",
+      "EMP-029",
+      "EMP-030"
+    ],
+    "member_count": 4,
+    "status": "Aktif"
+  }
+]
