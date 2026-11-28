@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Project Review</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:95px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item,.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:10px 0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{margin:0}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR PROJECT REVIEW</h1>
+<p class="small">Pusat pemeriksaan, evaluasi, dan persetujuan proyek oleh direksi DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-executive-dashboard.html">Executive Dashboard</a>
+<a class="btn secondary" href="harmes-director-reports.html">Director Reports</a>
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+</div>
+
+<div class="panel">
+<h2>Statistik Pemeriksaan</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total pemeriksaan</span></div>
+<div class="stat"><strong id="approved">0</strong><span class="small">Disetujui</span></div>
+<div class="stat"><strong id="revision">0</strong><span class="small">Perlu perbaikan</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Pemeriksaan Proyek</h2>
+
+<label>Direktur pemeriksa</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Proyek HARMES</label>
+<select id="project">
+<option value="">Memuat daftar proyek...</option>
+</select>
+
+<label>Nama proyek manual jika tidak muncul</label>
+<input id="manualProject" placeholder="Opsional: masukkan nama proyek">
+
+<label>Aspek pemeriksaan</label>
+<select id="aspect">
+<option>Perkembangan produksi</option>
+<option>Kualitas cerita</option>
+<option>Kualitas visual</option>
+<option>Animasi</option>
+<option>Suara dan musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan publikasi</option>
+<option>Kinerja keseluruhan</option>
+</select>
+
+<label>Hasil pemeriksaan</label>
+<textarea id="findings" placeholder="Tuliskan hasil pemeriksaan direksi..."></textarea>
+
+<label>Masalah yang ditemukan</label>
+<textarea id="issues" placeholder="Tuliskan masalah atau hambatan..."></textarea>
+
+<label>Instruksi perbaikan</label>
+<textarea id="instructions" placeholder="Tuliskan arahan perbaikan untuk tim..."></textarea>
+
+<label>Keputusan direksi</label>
+<select id="status">
+<option>Menunggu Pemeriksaan</option>
+<option>Disetujui</option>
+<option>Perlu Perbaikan</option>
+<option>Ditunda</option>
+</select>
+
+<label>Tanggal pemeriksaan</label>
+<input id="date" type="date">
+
+<button onclick="saveReview()">SIMPAN PEMERIKSAAN</button>
+</div>
+
+<div class="panel">
+<h2>Riwayat Pemeriksaan</h2>
+<div id="history" class="small">Belum ada pemeriksaan.</div>
+<button class="secondary" onclick="downloadData()">UNDUH LAPORAN TXT</button>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_project_reviews";
+const PROJECT_KEY="davdesign_harmes_projects";
+
+function read(key){
+try{
+const d=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function loadProjects(){
+const projects=read(PROJECT_KEY);
+const select=document.getElementById("project");
+select.innerHTML='<option value="">Pilih proyek</option>';
+
+projects.forEach((p,i)=>{
+const id=p.id||p.project_id||"";
+const name=p.title||p.name||p.project_name||("Proyek "+(i+1));
+const option=document.createElement("option");
+option.value=id;
+option.textContent=name;
+option.dataset.name=name;
+select.appendChild(option);
+});
+
+if(!projects.length){
+select.innerHTML='<option value="">Belum ada proyek tersimpan</option>';
+}
+}
+
+function saveReview(){
+const select=document.getElementById("project");
+const selected=select.options[select.selectedIndex];
+const manual=document.getElementById("manualProject").value.trim();
+const projectName=(selected&&selected.value)?selected.dataset.name||selected.textContent:manual;
+
+const findings=document.getElementById("findings").value.trim();
+
+if(!projectName){
+alert("Pilih proyek atau masukkan nama proyek.");
+return;
+}
+if(!findings){
+alert("Hasil pemeriksaan wajib diisi.");
+return;
+}
+
+const data=read(KEY);
+data.push({
+id:"HMPR-"+Date.now(),
+director:document.getElementById("director").value,
+project_id:select.value||"",
+project_name:projectName,
+aspect:document.getElementById("aspect").value,
+findings,
+issues:document.getElementById("issues").value.trim(),
+instructions:document.getElementById("instructions").value.trim(),
+status:document.getElementById("status").value,
+date:document.getElementById("date").value,
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("findings").value="";
+document.getElementById("issues").value="";
+document.getElementById("instructions").value="";
+document.getElementById("manualProject").value="";
+render();
+alert("Pemeriksaan proyek berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read(KEY).slice().reverse();
+
+document.getElementById("total").textContent=data.length;
+document.getElementById("approved").textContent=data.filter(x=>x.status==="Disetujui").length;
+document.getElementById("revision").textContent=data.filter(x=>x.status==="Perlu Perbaikan").length;
+
+const area=document.getElementById("history");
+if(!data.length){
+area.textContent="Belum ada pemeriksaan.";
+return;
+}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.project_name)}</h3>
+<p class="small">ID: ${safe(x.id)} | Tanggal: ${safe(x.date||"-")}</p>
+<p><b>Direktur:</b> ${safe(x.director)}</p>
+<p><b>Aspek:</b> ${safe(x.aspect)}</p>
+<p><b>Hasil:</b> ${safe(x.findings)}</p>
+<p><b>Masalah:</b> ${safe(x.issues||"-")}</p>
+<p><b>Instruksi:</b> ${safe(x.instructions||"-")}</p>
+<p class="small">Keputusan: ${safe(x.status)}</p>
+</div>`).join("");
+}
+
+function downloadData(){
+const data=read(KEY);
+if(!data.length){
+alert("Belum ada laporan pemeriksaan.");
+return;
+}
+
+const content=data.map(x=>[
+"ID: "+x.id,
+"Proyek: "+x.project_name,
+"Direktur: "+x.director,
+"Tanggal: "+x.date,
+"Aspek: "+x.aspect,
+"Hasil: "+x.findings,
+"Masalah: "+x.issues,
+"Instruksi: "+x.instructions,
+"Keputusan: "+x.status,
+"-------------------------"
+].join("\n")).join("\n\n");
+
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-DIRECTOR-PROJECT-REVIEW.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+loadProjects();
+render();
+</script>
+</body>
+</html>
