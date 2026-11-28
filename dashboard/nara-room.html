@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Operasional Nara | DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+
+  <style>
+    .room-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .room-header, .room-panel {
+      background: rgba(10, 25, 48, .96);
+      color: white;
+      border: 1px solid #b99a55;
+      border-radius: 14px;
+      padding: 22px;
+      margin: 20px 0;
+    }
+
+    .room-header h1,
+    .room-panel h2 {
+      color: #e5c477;
+    }
+
+    .room-panel input,
+    .room-panel textarea,
+    .room-panel select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #b99a55;
+      border-radius: 8px;
+    }
+
+    .room-panel button {
+      background: #b99a55;
+      color: #101d30;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .record {
+      border-bottom: 1px solid #b99a55;
+      padding: 14px 0;
+    }
+
+    .record small {
+      color: #d5b66d;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="room-page">
+
+    <a href="dashboard.html">← Kembali ke Dashboard</a>
+
+    <section class="room-header">
+      <p>OPERATIONS OFFICE</p>
+      <h1>Ruang Manajer Operasional</h1>
+      <h2>Nara</h2>
+      <p>ID Karyawan: EMP-004</p>
+      <p>Jabatan: Manajer Operasional</p>
+      <p>Divisi: Direksi dan Operasional</p>
+    </section>
+
+    <section class="room-panel">
+      <h2>Tambah Tugas Operasional</h2>
+
+      <form id="taskForm">
+        <input
+          id="taskName"
+          type="text"
+          placeholder="Nama tugas"
+          required
+        >
+
+        <select id="taskDivision" required>
+          <option value="">Pilih departemen</option>
+          <option>Direksi dan Operasional</option>
+          <option>Riset dan Pengembangan</option>
+          <option>Cerita dan Penulisan</option>
+          <option>Desain dan Visual</option>
+          <option>Animasi</option>
+          <option>Suara dan Musik</option>
+          <option>Quality Control</option>
+          <option>Bisnis dan Publikasi</option>
+        </select>
+
+        <textarea
+          id="taskDescription"
+          rows="3"
+          placeholder="Deskripsi pekerjaan..."
+        ></textarea>
+
+        <button type="submit">Simpan Tugas</button>
+      </form>
+    </section>
+
+    <section class="room-panel">
+      <h2>Daftar Tugas Operasional</h2>
+      <p id="taskCount">Memuat tugas...</p>
+      <div id="taskList"></div>
+    </section>
+
+    <section class="room-panel">
+      <h2>Laporan Harian Nara</h2>
+
+      <form id="reportForm">
+        <textarea
+          id="reportText"
+          rows="5"
+          placeholder="Tuliskan laporan operasional hari ini..."
+          required
+        ></textarea>
+
+        <button type="submit">Simpan Laporan</button>
+      </form>
+
+      <div id="reportList"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const TASK_KEY = "davdesign_nara_tasks";
+    const REPORT_KEY = "davdesign_nara_reports";
+
+    let tasks = JSON.parse(
+      localStorage.getItem(TASK_KEY) || "[]"
+    );
+
+    let reports = JSON.parse(
+      localStorage.getItem(REPORT_KEY) || "[]"
+    );
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      const count = document.getElementById("taskCount");
+
+      list.innerHTML = "";
+      count.textContent = "Jumlah tugas: " + tasks.length;
+
+      if (tasks.length === 0) {
+        list.textContent = "Belum ada tugas operasional.";
+        return;
+      }
+
+      tasks.forEach((task, index) => {
+        const item = document.createElement("div");
+        item.className = "record";
+
+        const title = document.createElement("h3");
+        title.textContent = task.name;
+
+        const division = document.createElement("p");
+        division.textContent = "Departemen: " + task.division;
+
+        const description = document.createElement("p");
+        description.textContent = task.description || "-";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + task.status;
+
+        const button = document.createElement("button");
+        button.textContent = "Tandai Selesai";
+
+        button.addEventListener("click", () => {
+          tasks[index].status = "Selesai";
+          localStorage.setItem(TASK_KEY, JSON.stringify(tasks));
+          renderTasks();
+        });
+
+        item.append(title, division, description, status, button);
+        list.appendChild(item);
+      });
+    }
+
+    function renderReports() {
+      const list = document.getElementById("reportList");
+      list.innerHTML = "";
+
+      if (reports.length === 0) {
+        list.textContent = "Belum ada laporan.";
+        return;
+      }
+
+      [...reports].reverse().forEach(report => {
+        const item = document.createElement("div");
+        item.className = "record";
+
+        const content = document.createElement("p");
+        content.textContent = report.text;
+
+        const date = document.createElement("small");
+        date.textContent =
+          new Date(report.date).toLocaleString("id-ID");
+
+        item.append(content, date);
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById("taskForm")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        tasks.push({
+          name: document.getElementById("taskName").value.trim(),
+          division: document.getElementById("taskDivision").value,
+          description: document.getElementById("taskDescription").value.trim(),
+          status: "Belum Dikerjakan",
+          createdAt: new Date().toISOString()
+        });
+
+        localStorage.setItem(TASK_KEY, JSON.stringify(tasks));
+
+        event.target.reset();
+        renderTasks();
+      });
+
+    document.getElementById("reportForm")
+      .addEventListener("submit", event => {
+        event.preventDefault();
+
+        reports.push({
+          text: document.getElementById("reportText").value.trim(),
+          date: new Date().toISOString()
+        });
+
+        localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
+
+        event.target.reset();
+        renderReports();
+      });
+
+    renderTasks();
+    renderReports();
+  </script>
+</body>
+</html>
