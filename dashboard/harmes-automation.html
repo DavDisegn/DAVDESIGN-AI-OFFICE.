@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Automation - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#d6b568}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:12px;padding:18px;margin:16px 0}
+.item{background:#071426;border-left:4px solid #d6b568;border-radius:8px;padding:14px;margin:10px 0}
+select{width:100%;padding:11px;background:#071426;color:white;border:1px solid #405570;border-radius:7px;margin:8px 0}
+button{padding:11px 15px;background:#d6b568;color:#071426;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.small{font-size:13px;color:#a9bacd}
+.progress{height:12px;background:#29415c;border-radius:10px;overflow:hidden;margin:12px 0}
+.bar{height:100%;background:#d6b568;width:0%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES AUTOMATION</h1>
+<p class="small">Pengaturan alur dan pemeriksaan pekerjaan produksi animasi.</p>
+
+<div class="panel">
+<h2>Pilih Proyek</h2>
+<select id="project" onchange="loadProject()"></select>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="progressText">Kemajuan: 0%</p>
+</div>
+
+<div class="panel">
+<h2>Pengaturan Tahapan</h2>
+<div id="stages">Belum ada proyek.</div>
+</div>
+
+</div>
+
+<script>
+const KEY="davdesign_harmes_workflows";
+const OUTPUT_KEY="davdesign_harmes_agent_outputs";
+
+let current=null;
+
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function init(){
+const data=read(KEY);
+const select=document.getElementById("project");
+
+if(!data.length){
+select.innerHTML='<option value="">Belum ada workflow</option>';
+return;
+}
+
+select.innerHTML=data.map(w=>
+`<option value="${safe(w.id)}">${safe(w.project_title)}</option>`
+).join("");
+
+loadProject();
+}
+
+function loadProject(){
+const data=read(KEY);
+current=data.find(w=>w.id===document.getElementById("project").value);
+render();
+}
+
+function render(){
+const area=document.getElementById("stages");
+if(!current){
+area.innerHTML="Belum ada proyek.";
+return;
+}
+
+const outputs=read(OUTPUT_KEY);
+const completed=current.stages.filter(s=>s.status==="Selesai").length;
+const percent=Math.round(completed/current.stages.length*100);
+
+document.getElementById("bar").style.width=percent+"%";
+document.getElementById("progressText").textContent=
+"Progres tahapan selesai: "+percent+"% ("+completed+"/"+current.stages.length+")";
+
+area.innerHTML=current.stages.map((s,i)=>{
+const hasOutput=outputs.some(o=>
+o.workflow_id===current.id&&o.stage_name===s.name
+);
+
+return `
+<div class="item">
+<strong>${i+1}. ${safe(s.name)}</strong>
+<p class="small">Penanggung jawab: ${safe(s.employee)}</p>
+<p>Status: ${safe(s.status)}</p>
+<p class="small">Hasil kerja tersimpan: ${hasOutput?"Ya":"Belum"}</p>
+<select onchange="updateStage(${i},this.value)">
+<option value="Menunggu" ${s.status==="Menunggu"?"selected":""}>Menunggu</option>
+<option value="Sedang Dikerjakan" ${s.status==="Sedang Dikerjakan"?"selected":""}>Sedang Dikerjakan</option>
+<option value="Selesai" ${s.status==="Selesai"?"selected":""}>Selesai</option>
+</select>
+</div>`;
+}).join("");
+}
+
+function updateStage(index,value){
+if(!current)return;
+
+const workflows=read(KEY);
+const workflow=workflows.find(w=>w.id===current.id);
+if(!workflow)return;
+
+if(value==="Selesai"){
+const outputs=read(OUTPUT_KEY);
+const stage=workflow.stages[index];
+
+const hasOutput=outputs.some(o=>
+o.workflow_id===workflow.id&&o.stage_name===stage.name
+);
+
+if(!hasOutput){
+alert("Tahapan belum memiliki hasil kerja. Masukkan hasil terlebih dahulu di HARMES Agent Center.");
+render();
+return;
+}
+}
+
+workflow.stages[index].status=value;
+localStorage.setItem(KEY,JSON.stringify(workflows));
+
+current=workflow;
+render();
+}
+
+init();
+</script>
+</body>
+</html>
