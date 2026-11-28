@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVDESIGN AI Final Review</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:22px}
+.panel,.card{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111}
+textarea{min-height:90px}
+button{padding:11px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:6px 5px 6px 0}
+.muted{font-size:13px;color:#b5c2d2;line-height:1.6}
+.result{background:#091a2e;padding:13px;border-radius:9px;margin:10px 0;white-space:pre-line}
+.check{display:flex;align-items:flex-start;gap:10px;margin:13px 0}
+.check input{width:20px;height:20px;margin-top:2px;flex-shrink:0}
+.check label{margin:0}
+a{color:#e4c15a;overflow-wrap:anywhere}
+.good{color:#63d69a}
+.bad{color:#ff8585}
+.warning{color:#e8bd55}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN AI FINAL REVIEW</h1>
+<p class="muted">Pemeriksaan akhir kualitas produksi animasi sebelum video disimpan ke arsip dan dipublikasikan.</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<select id="project">
+<option value="">Pilih proyek produksi</option>
+</select>
+<div id="projectInfo" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>2. Pemeriksaan Otomatis</h2>
+<p class="muted">Sistem memeriksa enam jenis data produksi. Hasil video harus mempunyai tautan yang valid, bukan hanya catatan pekerjaan dari backend.</p>
+<div id="automaticChecks"></div>
+<div id="automaticSummary" class="result muted"></div>
+<button id="refresh" type="button">Periksa Ulang</button>
+</section>
+
+<section class="panel">
+<h2>3. Pemeriksaan Manual</h2>
+<p class="muted">Centang setelah benar-benar memeriksa hasil video. Sistem belum dapat menonton dan menilai isi video secara otomatis.</p>
+
+<div class="check"><input type="checkbox" id="checkVisual"><label for="checkVisual">Desain karakter dan lokasi konsisten sepanjang video.</label></div>
+<div class="check"><input type="checkbox" id="checkMotion"><label for="checkMotion">Gerakan mulut, tangan, kaki, dan tubuh terlihat alami.</label></div>
+<div class="check"><input type="checkbox" id="checkAudio"><label for="checkAudio">Audio dialog, musik, dan efek suara terdengar jelas.</label></div>
+<div class="check"><input type="checkbox" id="checkLip"><label for="checkLip">Gerakan mulut sesuai dengan suara dialog.</label></div>
+<div class="check"><input type="checkbox" id="checkSubtitle"><label for="checkSubtitle">Subtitle sesuai dialog dan waktunya tepat.</label></div>
+<div class="check"><input type="checkbox" id="checkEditing"><label for="checkEditing">Transisi, potongan adegan, dan hasil editing sudah baik.</label></div>
+<div class="check"><input type="checkbox" id="checkRights"><label for="checkRights">Musik, gambar, suara, dan materi lain sudah diperiksa hak penggunaannya.</label></div>
+<div class="check"><input type="checkbox" id="checkFinal"><label for="checkFinal">Video akhir sudah diputar dan diperiksa dari awal sampai selesai.</label></div>
+</section>
+
+<section class="panel">
+<h2>4. Hasil Pemeriksaan</h2>
+
+<label>Keputusan Quality Control</label>
+<select id="decision">
+<option value="Perlu Revisi">Perlu Revisi</option>
+<option value="Lulus QC">Lulus QC</option>
+</select>
+
+<label>Catatan Pemeriksaan</label>
+<textarea id="notes" placeholder="Tuliskan kesalahan, revisi, atau catatan hasil pemeriksaan..."></textarea>
+
+<label>Nama Pemeriksa</label>
+<select id="reviewer">
+<option value="EMP-025">Vero — Kepala Quality Control</option>
+<option value="EMP-026">Intan — Pemeriksa Etika dan Hak</option>
+<option value="EMP-001">David — Direktur Utama</option>
+</select>
+
+<button id="saveReview" type="button">Simpan Hasil Final Review</button>
+<div id="message" class="result muted">Pilih proyek untuk memulai pemeriksaan.</div>
+</section>
+
+<section class="panel">
+<h2>5. Riwayat Final Review</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="ai-animation-engine.htm">AI Animation Engine</a></p>
+<p><a href="video-editing-studio.html">Video Editing Studio</a></p>
+<p><a href="quality-control.html">Quality Control</a></p>
+<p><a href="final-archive.html">Final Archive</a></p>
+<p><a href="publication.html">Publication Studio</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const KEYS={
+ projects:"davdesign_production_requests",
+ motions:"davdesign_character_motions",
+ animations:"davdesign_animation_productions",
+ clips:"davdesign_editing_clips",
+ audio:"davdesign_editing_audio",
+ subtitles:"davdesign_editing_subtitles",
+ editing:"davdesign_editing_projects",
+ reviews:"davdesign_final_reviews"
+};
+
+const $=id=>document.getElementById(id);
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function selectedProject(){
+ return $("project").value;
+}
+
+function projectItems(key){
+ const id=selectedProject();
+ return read(key).filter(x=>
+  String(x.production_id)===String(id)
+ );
+}
+
+function validVideoUrl(value){
+ if(!value)return false;
+
+ try{
+  const url=new URL(value);
+  return url.protocol==="https:"||url.protocol==="http:";
+ }catch(e){
+  return false;
+ }
+}
+
+function getCounts(){
+ const animationItems=projectItems(KEYS.animations);
+ const validAnimations=animationItems.filter(item=>
+  validVideoUrl(item.video_link)
+ );
+
+ return {
+  motions:projectItems(KEYS.motions).length,
+  animations:validAnimations.length,
+  clips:projectItems(KEYS.clips).length,
+  audio:projectItems(KEYS.audio).length,
+  subtitles:projectItems(KEYS.subtitles).length,
+  editing:projectItems(KEYS.editing).length
+ };
+}
+
+function automaticPassed(){
+ const c=getCounts();
+ return Object.values(c).every(n=>n>0);
+}
+
+function manualChecksPassed(){
+ return [
+  "checkVisual",
+  "checkMotion",
+  "checkAudio",
+  "checkLip",
+  "checkSubtitle",
+  "checkEditing",
+  "checkRights",
+  "checkFinal"
+ ].every(id=>$(id).checked);
+}
+
+function loadProjects(){
+ const select=$("project");
+ select.innerHTML='<option value="">Pilih proyek produksi</option>';
+
+ const projects=read(KEYS.projects);
+ const seen=new Set();
+
+ projects.forEach(p=>{
+  if(!p.id||seen.has(String(p.id)))return;
+  seen.add(String(p.id));
+
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=(p.title||"Proyek tanpa judul");
+  select.appendChild(option);
+ });
+}
+
+function addCheck(area,title,ok,detail){
+ const box=document.createElement("div");
+ box.className="result";
+
+ const heading=document.createElement("strong");
+ heading.textContent=(ok?"✓ ":"✗ ")+title;
+ heading.className=ok?"good":"warning";
+
+ const desc=document.createElement("p");
+ desc.className="muted";
+ desc.textContent=detail;
+
+ box.append(heading,desc);
+ area.appendChild(box);
+}
+
+function inspectProject(){
+ const id=selectedProject();
+ const area=$("automaticChecks");
+
+ area.replaceChildren();
+ $("automaticSummary").textContent="";
+
+ if(!id){
+  area.textContent="Pilih proyek terlebih dahulu.";
+  $("projectInfo").textContent="";
+  $("automaticSummary").textContent="Belum ada pemeriksaan.";
+  return;
+ }
+
+ const project=read(KEYS.projects).find(p=>
+  String(p.id)===String(id)
+ );
+
+ $("projectInfo").textContent=
+  project?"Proyek: "+(project.title||"-"):"";
+
+ const c=getCounts();
+
+ addCheck(
+  area,
+  "Instruksi gerakan karakter",
+  c.motions>0,
+  c.motions+" instruksi gerakan tersimpan."
+ );
+
+ addCheck(
+  area,
+  "Hasil video dari AI Animation Engine",
+  c.animations>0,
+  c.animations+" hasil video memiliki tautan HTTP/HTTPS yang valid."
+ );
+
+ addCheck(
+  area,
+  "Klip video editing",
+  c.clips>0,
+  c.clips+" klip video tersimpan."
+ );
+
+ addCheck(
+  area,
+  "Audio dan dialog",
+  c.audio>0,
+  c.audio+" data audio tersimpan."
+ );
+
+ addCheck(
+  area,
+  "Subtitle",
+  c.subtitles>0,
+  c.subtitles+" baris subtitle tersimpan."
+ );
+
+ addCheck(
+  area,
+  "Rancangan editing",
+  c.editing>0,
+  c.editing+" rancangan editing tersimpan."
+ );
+
+ const passed=Object.values(c).filter(n=>n>0).length;
+ const all=passed===6;
+
+ $("automaticSummary").textContent=
+  (all?
+   "✓ ENAM PEMERIKSAAN OTOMATIS LULUS":
+   "⚠ PEMERIKSAAN OTOMATIS BELUM LENGKAP")+
+  "\nStatus: "+passed+" dari 6 pemeriksaan terpenuhi."+
+  "\nProyek hanya dapat Lulus QC jika semua pemeriksaan otomatis dan manual terpenuhi.";
+
+ $("automaticSummary").className=
+  "result "+(all?"good":"warning");
+}
+
+function getManualData(){
+ return {
+  visual:$("checkVisual").checked,
+  motion:$("checkMotion").checked,
+  audio:$("checkAudio").checked,
+  lip_sync:$("checkLip").checked,
+  subtitles:$("checkSubtitle").checked,
+  editing:$("checkEditing").checked,
+  rights:$("checkRights").checked,
+  final_playback:$("checkFinal").checked
+ };
+}
+
+function renderHistory(){
+ const area=$("history");
+ area.replaceChildren();
+
+ const id=selectedProject();
+
+ if(!id){
+  area.textContent="Pilih proyek terlebih dahulu.";
+  return;
+ }
+
+ const records=read(KEYS.reviews)
+  .filter(x=>String(x.production_id)===String(id))
+  .slice()
+  .reverse();
+
+ if(!records.length){
+  area.textContent="Belum ada riwayat pemeriksaan.";
+  return;
+ }
+
+ records.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("h3");
+  title.textContent=item.project_title||"Proyek";
+
+  const decision=document.createElement("strong");
+  decision.textContent=item.decision||"Tanpa keputusan";
+  decision.className=
+   item.decision==="Lulus QC"?"good":"warning";
+
+  const counts=item.automatic_counts||{};
+
+  const details=document.createElement("p");
+  details.className="muted";
+  details.textContent=
+   "ID: "+(item.id||"-")+
+   "\nPemeriksa: "+(item.reviewer_id||"-")+
+   "\nTanggal: "+
+   (item.created_at?
+    new Date(item.created_at).toLocaleString("id-ID"):"-")+
+   "\nHasil video valid: "+(counts.animations||0)+
+   "\nCatatan: "+(item.notes||"-");
+
+  card.append(title,decision,details);
+  area.appendChild(card);
+ });
+}
+
+$("saveReview").addEventListener("click",()=>{
+ const id=selectedProject();
+
+ if(!id){
+  alert("Pilih proyek terlebih dahulu.");
+  return;
+ }
+
+ const decision=$("decision").value;
+ const automatic=automaticPassed();
+ const manual=manualChecksPassed();
+
+ if(decision==="Lulus QC"&&(!automatic||!manual)){
+  const missing=[];
+
+  if(!automatic){
+   missing.push("Enam pemeriksaan otomatis belum lengkap.");
+  }
+
+  if(!manual){
+   missing.push("Delapan pemeriksaan manual belum lengkap.");
+  }
+
+  $("message").textContent=
+   "GAGAL LULUS QC:\n"+missing.join("\n");
+
+  $("message").className="result bad";
+
+  alert(
+   "Belum bisa Lulus QC. Periksa kembali semua pemeriksaan otomatis dan manual."
+  );
+
+  return;
+ }
+
+ const records=read(KEYS.reviews);
+
+ const project=read(KEYS.projects).find(p=>
+  String(p.id)===String(id)
+ );
+
+ const counts=getCounts();
+
+ const review={
+  id:"REV-"+Date.now(),
+  production_id:id,
+  project_title:project?project.title||"Proyek":"Proyek",
+  decision:decision,
+  reviewer_id:$("reviewer").value,
+  notes:$("notes").value.trim(),
+  manual_checks:getManualData(),
+  automatic_counts:counts,
+  created_at:new Date().toISOString()
+ };
+
+ records.push(review);
+
+ try{
+  save(KEYS.reviews,records);
+
+  $("message").textContent=
+   "Hasil pemeriksaan berhasil disimpan: "+decision+
+   "\nID Review: "+review.id+
+   "\nHasil video valid: "+counts.animations;
+
+  $("message").className="result good";
+
+  renderHistory();
+
+ }catch(e){
+  $("message").textContent=
+   "Gagal menyimpan hasil. Periksa kapasitas penyimpanan browser.";
+
+  $("message").className="result bad";
+ }
+});
+
+$("project").addEventListener("change",()=>{
+ inspectProject();
+ renderHistory();
+});
+
+$("refresh").addEventListener("click",()=>{
+ inspectProject();
+
+ $("message").textContent=
+  "Pemeriksaan otomatis telah diperbarui.";
+});
+
+loadProjects();
+inspectProject();
+renderHistory();
+</script>
+
+</body>
+</html>
