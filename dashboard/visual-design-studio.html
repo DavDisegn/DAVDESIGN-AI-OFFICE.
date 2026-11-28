@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Design Studio - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.item{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111}
+textarea{min-height:85px;resize:vertical}
+button{padding:11px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin-top:12px}
+.muted{font-size:13px;color:#aebaca;line-height:1.6}
+a{color:#e1bd4e}
+.preview{width:100%;max-height:240px;object-fit:contain;background:#091a2e;border-radius:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN VISUAL DESIGN STUDIO</h1>
+<p class="muted">Pusat pengelolaan desain karakter, lokasi, dan referensi visual produksi animasi.</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<select id="project"><option value="">Pilih proyek</option></select>
+</section>
+
+<section class="panel">
+<h2>2. Database Karakter Resmi</h2>
+<p class="muted">Karakter diambil dari database identitas karakter DAVDESIGN.</p>
+<div id="characters"></div>
+</section>
+
+<section class="panel">
+<h2>3. Database Lokasi</h2>
+<p class="muted">Daftar lokasi diambil dari database lokasi DAVDESIGN.</p>
+<div id="locations"></div>
+</section>
+
+<section class="panel">
+<h2>4. Tambahkan Referensi Visual Proyek</h2>
+
+<label>Jenis Referensi</label>
+<select id="type">
+<option value="Karakter">Karakter</option>
+<option value="Lokasi">Lokasi</option>
+<option value="Properti">Properti</option>
+<option value="Kostum">Kostum</option>
+<option value="Gaya Visual">Gaya Visual</option>
+</select>
+
+<label>Nama Referensi</label>
+<input id="name" placeholder="Nama karakter, lokasi, atau objek">
+
+<label>Deskripsi Visual Resmi</label>
+<textarea id="description" placeholder="Tuliskan detail warna, bentuk, pakaian, pencahayaan, dan ciri khas..."></textarea>
+
+<label>Link Gambar Referensi</label>
+<input id="image" type="url" placeholder="https://...">
+
+<label>Aturan Konsistensi</label>
+<textarea id="rules" placeholder="Contoh: bentuk wajah, warna pakaian, rambut, dan aksesori tidak boleh berubah."></textarea>
+
+<button id="save">Simpan Referensi Visual</button>
+</section>
+
+<section class="panel">
+<h2>5. Referensi Visual Proyek</h2>
+<div id="saved"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="character-management.html">Character Management</a></p>
+<p><a href="locations.html">Database Lokasi</a></p>
+<p><a href="storyboard-studio.html">Storyboard Studio</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const CHARACTER_KEY="davdesign_character_identity";
+const LOCATION_KEYS=[
+ "davdesign_locations",
+ "davdesign_location_database"
+];
+const DESIGN_KEY="davdesign_visual_designs";
+
+const $=id=>document.getElementById(id);
+
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return []}
+}
+
+function loadProjects(){
+ read(PROJECT_KEY).forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.title;
+  $("project").appendChild(o);
+ });
+}
+
+function getLocations(){
+ for(const key of LOCATION_KEYS){
+  const data=read(key);
+  if(data.length)return data;
+ }
+ return [];
+}
+
+function showRecords(target,records,type){
+ const area=$(target);
+ area.innerHTML="";
+
+ if(!records.length){
+  area.textContent="Belum ada data "+type.toLowerCase()+". Tambahkan data melalui halaman database resmi.";
+  return;
+ }
+
+ records.forEach(record=>{
+  const card=document.createElement("div");
+  card.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent=record.name||record.title||"Tanpa nama";
+
+  const info=document.createElement("p");
+  info.className="muted";
+  info.textContent=
+   "ID: "+(record.id||"-")+
+   " | Model: "+(record.model||"-")+
+   " | Deskripsi: "+(record.appearance||record.description||"-");
+
+  card.append(title,info);
+
+  if(record.reference_image||record.image){
+   const link=document.createElement("a");
+   link.href=record.reference_image||record.image;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka gambar referensi";
+   card.appendChild(link);
+  }
+
+  area.appendChild(card);
+ });
+}
+
+function loadDatabase(){
+ showRecords("characters",read(CHARACTER_KEY),"Karakter");
+ showRecords("locations",getLocations(),"Lokasi");
+}
+
+$("save").addEventListener("click",()=>{
+ const projectId=$("project").value;
+ const name=$("name").value.trim();
+ const description=$("description").value.trim();
+
+ if(!projectId||!name||!description){
+  alert("Pilih proyek, isi nama dan deskripsi visual.");
+  return;
+ }
+
+ const data=read(DESIGN_KEY);
+ const project=read(PROJECT_KEY).find(p=>p.id===projectId);
+
+ data.push({
+  id:"VIS-"+Date.now(),
+  production_id:projectId,
+  project_title:project?project.title:"",
+  type:$("type").value,
+  name,
+  description,
+  image:$("image").value.trim(),
+  consistency_rules:$("rules").value.trim(),
+  created_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(DESIGN_KEY,JSON.stringify(data));
+
+ ["name","description","image","rules"].forEach(id=>$(id).value="");
+ renderSaved();
+ alert("Referensi visual berhasil disimpan.");
+});
+
+function renderSaved(){
+ const area=$("saved");
+ area.innerHTML="";
+
+ const projectId=$("project").value;
+ const data=read(DESIGN_KEY).filter(x=>x.production_id===projectId);
+
+ if(!projectId){
+  area.textContent="Pilih proyek untuk melihat referensi visual.";
+  return;
+ }
+
+ if(!data.length){
+  area.textContent="Belum ada referensi visual proyek.";
+  return;
+ }
+
+ data.slice().reverse().forEach(item=>{
+  const card=document.createElement("div");
+  card.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent=item.type+": "+item.name;
+
+  const desc=document.createElement("p");
+  desc.textContent=item.description;
+
+  const rules=document.createElement("p");
+  rules.className="muted";
+  rules.textContent="Aturan konsistensi: "+item.consistency_rules;
+
+  card.append(title,desc,rules);
+
+  if(item.image){
+   const link=document.createElement("a");
+   link.href=item.image;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka gambar";
+   card.appendChild(link);
+  }
+
+  area.appendChild(card);
+ });
+}
+
+$("project").addEventListener("change",renderSaved);
+
+loadProjects();
+loadDatabase();
+renderSaved();
+</script>
+</body>
+</html>
