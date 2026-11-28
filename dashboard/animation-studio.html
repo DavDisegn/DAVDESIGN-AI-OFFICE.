@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Animation Studio - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel,.scene{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111}
+textarea{min-height:90px;resize:vertical}
+button{padding:11px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:6px 5px 6px 0}
+button.danger{background:#a83232;color:#fff}
+.muted{font-size:13px;color:#aebaca;line-height:1.6}
+.result{background:#091a2e;border-radius:9px;padding:13px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#e1bd4e}
+.status{color:#63d69a;font-size:13px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN AI ANIMATION STUDIO</h1>
+<p class="muted">Pusat persiapan produksi adegan animasi 2D dan 3D dari storyboard hingga video final.</p>
+<p class="status">● Animation workspace siap digunakan</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<label>Proyek Animasi</label>
+<select id="project">
+<option value="">Pilih proyek</option>
+</select>
+
+<label>Storyboard</label>
+<select id="story">
+<option value="">Pilih storyboard</option>
+</select>
+
+<div id="storyInfo" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>2. Pengaturan Animasi</h2>
+
+<label>Judul Produksi Adegan</label>
+<input id="title" placeholder="Judul adegan animasi">
+
+<label>Model Animasi</label>
+<select id="model">
+<option value="3D">Animasi 3D</option>
+<option value="2D">Animasi 2D</option>
+<option value="Stop Motion">Stop Motion</option>
+</select>
+
+<label>Gaya Visual</label>
+<select id="style">
+<option>3D Cinematic Animation</option>
+<option>3D Cartoon Animation</option>
+<option>Pixar-inspired 3D style</option>
+<option>Anime Style</option>
+<option>2D Cartoon</option>
+<option>Realistic Animation</option>
+</select>
+
+<label>Gerakan Karakter</label>
+<textarea id="movement" placeholder="Jelaskan gerakan karakter secara detail..."></textarea>
+
+<label>Gerakan Kamera</label>
+<select id="camera">
+<option>Static Camera</option>
+<option>Slow Camera Pan</option>
+<option>Camera Tracking</option>
+<option>Camera Zoom In</option>
+<option>Camera Zoom Out</option>
+<option>Orbit Camera</option>
+<option>Cinematic Dolly Shot</option>
+</select>
+
+<label>Ekspresi Karakter</label>
+<textarea id="expression" placeholder="Ekspresi wajah dan emosi karakter..."></textarea>
+
+<label>Suasana dan Pencahayaan</label>
+<textarea id="lighting" placeholder="Contoh: suasana pagi, cahaya hangat, kabut tipis..."></textarea>
+
+<label>Durasi Video (detik)</label>
+<input id="duration" type="number" min="1" value="5">
+
+<label>Format Video</label>
+<select id="format">
+<option value="16:9">16:9 — YouTube</option>
+<option value="9:16">9:16 — TikTok / Reels</option>
+<option value="1:1">1:1 — Square</option>
+</select>
+
+<label>Instruksi Tambahan</label>
+<textarea id="extra" placeholder="Instruksi tambahan untuk AI video..."></textarea>
+
+<button id="generate">Susun Prompt Animasi</button>
+</section>
+
+<section class="panel">
+<h2>3. Prompt Produksi</h2>
+<div id="promptResult" class="result">Pilih storyboard dan susun prompt animasi.</div>
+<button id="copy" disabled>Salin Prompt</button>
+<button id="save" disabled>Simpan Produksi</button>
+</section>
+
+<section class="panel">
+<h2>4. Hasil Video</h2>
+<p class="muted">Setelah video dibuat melalui layanan AI video, masukkan tautan hasilnya di sini.</p>
+
+<label>ID Produksi</label>
+<select id="productionItem">
+<option value="">Pilih produksi tersimpan</option>
+</select>
+
+<label>Tautan Video</label>
+<input id="videoLink" type="url" placeholder="https://...">
+
+<label>Status Produksi</label>
+<select id="videoStatus">
+<option>Persiapan Prompt</option>
+<option>Menunggu Generasi Video</option>
+<option>Video Selesai</option>
+<option>Perlu Revisi</option>
+</select>
+
+<button id="saveVideo">Simpan Hasil Video</button>
+<div id="videoResults"></div>
+</section>
+
+<section class="panel">
+<h2>5. Riwayat Produksi</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi</h2>
+<p><a href="storyboard-studio.html">Storyboard Studio</a></p>
+<p><a href="visual-design-studio.html">Visual Design Studio</a></p>
+<p><a href="production-pipeline.html">Production Pipeline</a></p>
+<p><a href="dashboard.html">Kembali ke Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const STORY_KEY="davdesign_storyboards";
+const ANIMATION_KEY="davdesign_animation_productions";
+
+const $=id=>document.getElementById(id);
+let currentPrompt="";
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function loadProjects(){
+ read(PROJECT_KEY).forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.title;
+  $("project").appendChild(option);
+ });
+}
+
+function loadStories(){
+ const projectId=$("project").value;
+ $("story").innerHTML='<option value="">Pilih storyboard</option>';
+
+ read(STORY_KEY)
+ .filter(s=>s.production_id===projectId)
+ .sort((a,b)=>a.number-b.number)
+ .forEach(s=>{
+  const option=document.createElement("option");
+  option.value=s.id;
+  option.textContent="Adegan "+s.number+" — "+s.title;
+  $("story").appendChild(option);
+ });
+
+ $("storyInfo").textContent="";
+}
+
+$("project").addEventListener("change",loadStories);
+
+$("story").addEventListener("change",()=>{
+ const s=read(STORY_KEY).find(x=>x.id===$("story").value);
+ if(!s)return;
+
+ $("storyInfo").textContent=
+ "Lokasi: "+s.location+
+ " | Karakter: "+s.characters+
+ " | Kamera storyboard: "+s.camera+
+ " | Durasi: "+s.duration+" detik";
+
+ $("title").value=s.title;
+ $("duration").value=s.duration;
+ $("movement").value=s.action;
+ $("expression").value=s.emotion;
+});
+
+function buildPrompt(){
+ const story=read(STORY_KEY).find(x=>x.id===$("story").value);
+
+ if(!$("project").value||!story){
+  alert("Pilih proyek dan storyboard terlebih dahulu.");
+  return;
+ }
+
+ const project=read(PROJECT_KEY).find(x=>x.id===$("project").value);
+
+ const title=$("title").value.trim();
+ if(!title){
+  alert("Isi judul produksi adegan.");
+  return;
+ }
+
+ currentPrompt=
+ "DAVDESIGN ANIMATION PRODUCTION PROMPT\n\n"+
+ "PROJECT: "+(project?project.title:"")+"\n"+
+ "SCENE: "+title+"\n"+
+ "STORYBOARD: "+story.title+"\n"+
+ "ANIMATION MODEL: "+$("model").value+"\n"+
+ "VISUAL STYLE: "+$("style").value+"\n"+
+ "LOCATION: "+story.location+"\n"+
+ "CHARACTERS: "+story.characters+"\n"+
+ "VISUAL DESCRIPTION: "+story.visual+"\n"+
+ "CHARACTER MOVEMENT: "+$("movement").value+"\n"+
+ "FACIAL EXPRESSION: "+$("expression").value+"\n"+
+ "CAMERA MOVEMENT: "+$("camera").value+"\n"+
+ "LIGHTING AND ATMOSPHERE: "+$("lighting").value+"\n"+
+ "DURATION: "+$("duration").value+" seconds\n"+
+ "VIDEO ASPECT RATIO: "+$("format").value+"\n"+
+ "DIALOGUE: "+story.dialogue+"\n"+
+ "ADDITIONAL INSTRUCTIONS: "+$("extra").value+"\n\n"+
+ "CONSISTENCY REQUIREMENTS:\n"+
+ "- Maintain the same character identity and appearance.\n"+
+ "- Maintain consistent clothing, colors and accessories.\n"+
+ "- Maintain location and visual continuity.\n"+
+ "- Ensure smooth, natural character movement.\n"+
+ "- Avoid distorted faces, extra limbs and inconsistent objects.\n"+
+ "- Follow the supplied storyboard composition.\n";
+
+ $("promptResult").textContent=currentPrompt;
+ $("copy").disabled=false;
+ $("save").disabled=false;
+}
+
+$("generate").addEventListener("click",buildPrompt);
+
+$("copy").addEventListener("click",()=>{
+ if(!currentPrompt)return;
+ const textArea=document.createElement("textarea");
+ textArea.value=currentPrompt;
+ document.body.appendChild(textArea);
+ textArea.select();
+ document.execCommand("copy");
+ textArea.remove();
+ alert("Prompt berhasil disalin.");
+});
+
+$("save").addEventListener("click",()=>{
+ if(!currentPrompt)return;
+
+ const story=read(STORY_KEY).find(x=>x.id===$("story").value);
+ const project=read(PROJECT_KEY).find(x=>x.id===$("project").value);
+
+ const data=read(ANIMATION_KEY);
+ const id="ANM-"+Date.now();
+
+ data.push({
+  id,
+  production_id:$("project").value,
+  project_title:project?project.title:"",
+  storyboard_id:story.id,
+  scene_title:$("title").value.trim(),
+  model:$("model").value,
+  visual_style:$("style").value,
+  duration:Number($("duration").value)||5,
+  format:$("format").value,
+  prompt:currentPrompt,
+  video_link:"",
+  status:"Persiapan Prompt",
+  created_at:new Date().toISOString()
+ });
+
+ save(ANIMATION_KEY,data);
+ currentPrompt="";
+ $("promptResult").textContent="Produksi berhasil disimpan.";
+ $("copy").disabled=true;
+ $("save").disabled=true;
+ renderAll();
+ alert("Produksi animasi berhasil disimpan.");
+});
+
+function loadProductionOptions(){
+ $("productionItem").innerHTML='<option value="">Pilih produksi tersimpan</option>';
+
+ read(ANIMATION_KEY).forEach(item=>{
+  const option=document.createElement("option");
+  option.value=item.id;
+  option.textContent=item.id+" — "+item.scene_title;
+  $("productionItem").appendChild(option);
+ });
+}
+
+$("saveVideo").addEventListener("click",()=>{
+ const id=$("productionItem").value;
+ if(!id){
+  alert("Pilih produksi terlebih dahulu.");
+  return;
+ }
+
+ const data=read(ANIMATION_KEY);
+ const item=data.find(x=>x.id===id);
+ if(!item)return;
+
+ const link=$("videoLink").value.trim();
+ if(link){
+  try{
+   const url=new URL(link);
+   if(!["http:","https:"].includes(url.protocol))throw new Error();
+  }catch(e){
+   alert("Masukkan tautan video yang valid.");
+   return;
+  }
+ }
+
+ item.video_link=link;
+ item.status=$("videoStatus").value;
+ item.updated_at=new Date().toISOString();
+
+ save(ANIMATION_KEY,data);
+ $("videoLink").value="";
+ renderAll();
+ alert("Informasi hasil video berhasil disimpan.");
+});
+
+function renderAll(){
+ const data=read(ANIMATION_KEY);
+ const history=$("history");
+ const results=$("videoResults");
+
+ history.innerHTML="";
+ results.innerHTML="";
+
+ data.slice().reverse().forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+
+  const heading=document.createElement("h3");
+  heading.textContent=item.scene_title;
+
+  const info=document.createElement("p");
+  info.className="muted";
+  info.textContent=item.id+" | "+item.project_title+" | "+item.status;
+
+  const prompt=document.createElement("details");
+  const summary=document.createElement("summary");
+  summary.textContent="Lihat prompt";
+  const content=document.createElement("p");
+  content.textContent=item.prompt;
+  prompt.append(summary,content);
+
+  card.append(heading,info,prompt);
+
+  if(item.video_link){
+   const link=document.createElement("a");
+   link.href=item.video_link;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka video hasil";
+   card.appendChild(link);
+  }
+
+  const copy=document.createElement("button");
+  copy.textContent="Salin Prompt";
+  copy.addEventListener("click",()=>{
+   const t=document.createElement("textarea");
+   t.value=item.prompt;
+   document.body.appendChild(t);
+   t.select();
+   document.execCommand("copy");
+   t.remove();
+   alert("Prompt disalin.");
+  });
+
+  card.appendChild(copy);
+  history.appendChild(card);
+
+  if(item.video_link){
+   const video=document.createElement("p");
+   const a=document.createElement("a");
+   a.href=item.video_link;
+   a.target="_blank";
+   a.rel="noopener noreferrer";
+   a.textContent=item.scene_title+" — "+item.status;
+   video.appendChild(a);
+   results.appendChild(video);
+  }
+ });
+
+ loadProductionOptions();
+}
+
+loadProjects();
+loadStories();
+renderAll();
+</script>
+</body>
+</html>
