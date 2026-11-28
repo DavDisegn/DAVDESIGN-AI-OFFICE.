@@ -1,0 +1,43 @@
+
+{
+  "id": "INV-DB-001",
+  "organization": "DAVDESIGN AI OFFICE",
+  "assets": [
+    {
+      "id": "AST-001",
+      "name": "",
+      "category": "",
+      "brand": "",
+      "model": "",
+      "serial_number": "",
+      "description": "",
+      "department_id": "",
+      "location_id": "",
+      "assigned_employee_id": "",
+      "purchase_date": "",
+      "purchase_price": 0,
+      "condition": "Baru",
+      "status": "Tersedia",
+      "warranty_expiry": "",
+      "photo": "",
+      "notes": ""
+    }
+  ],
+  "maintenance_records": [],
+  "asset_transfers": [],
+  "categories": [
+    "Komputer dan Laptop",
+    "Kamera dan Fotografi",
+    "Audio dan Mikrofon",
+    "Peralatan Animasi",
+    "Peralatan Produksi",
+    "Peralatan Kantor",
+    "Jaringan dan Internet",
+    "Perlengkapan Lainnya"
+  ],
+  "settings": {
+    "asset_id_prefix": "AST",
+    "require_transfer_approval": true,
+    "approval_authority": "EMP-001"
+  }
+}
