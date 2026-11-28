@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alur Produksi - DAVDESIGN AI OFFICE</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .workflow { max-width: 1000px; margin: auto; padding: 24px; }
+    .panel {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(212,175,55,.3);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+    .stage {
+      border-left: 4px solid #c9a227;
+      padding: 12px 16px;
+      margin: 12px 0;
+      background: rgba(255,255,255,.04);
+      border-radius: 8px;
+    }
+    .stage h3 { margin: 0 0 8px; }
+    .muted { opacity: .75; font-size: 14px; }
+    select, button {
+      padding: 11px;
+      border-radius: 8px;
+      margin: 6px 0;
+      max-width: 100%;
+    }
+    select { width: 100%; }
+    button {
+      background: #c9a227;
+      color: #151515;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .status { color: #e5c75b; font-weight: bold; }
+    .empty { padding: 20px; text-align: center; opacity: .7; }
+  </style>
+</head>
+<body>
+  <main class="workflow">
+    <h1>Alur Produksi Animasi</h1>
+    <p class="muted">
+      Sistem penyusunan tahapan kerja DAVDESIGN AI OFFICE.
+    </p>
+
+    <section class="panel">
+      <h2>Pilih Ide Animasi</h2>
+      <select id="ideaSelect">
+        <option value="">Memuat ide produksi...</option>
+      </select>
+      <button onclick="createWorkflow()">Buat Alur Produksi</button>
+      <p class="muted" id="message"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Daftar Alur Produksi</h2>
+      <div id="workflowList"></div>
+    </section>
+  </main>
+
+<script>
+const IDEA_KEY = "davdesign_production_requests";
+const WORKFLOW_KEY = "davdesign_production_workflows";
+
+const stages = [
+  {
+    name: "Riset dan Pengembangan Konsep",
+    division: "DIV-002",
+    leader: "EMP-005",
+    description: "Meneliti ide, tema, audiens, dan konsep cerita."
+  },
+  {
+    name: "Penulisan Cerita dan Naskah",
+    division: "DIV-003",
+    leader: "EMP-009",
+    description: "Menyusun cerita, dialog, dan naskah animasi."
+  },
+  {
+    name: "Desain Karakter dan Lokasi",
+    division: "DIV-004",
+    leader: "EMP-013",
+    description: "Menyiapkan karakter, lokasi, dan properti visual."
+  },
+  {
+    name: "Storyboard dan Perencanaan Adegan",
+    division: "DIV-005",
+    leader: "EMP-017",
+    description: "Menyusun storyboard, kamera, dan urutan adegan."
+  },
+  {
+    name: "Produksi Animasi",
+    division: "DIV-005",
+    leader: "EMP-017",
+    description: "Membuat dan menyusun adegan animasi."
+  },
+  {
+    name: "Suara, Dialog, dan Musik",
+    division: "DIV-006",
+    leader: "EMP-022",
+    description: "Menyiapkan suara karakter, dialog, efek, dan musik."
+  },
+  {
+    name: "Editing dan Subtitle",
+    division: "DIV-005",
+    leader: "EMP-017",
+    description: "Menggabungkan adegan, audio, dan subtitle."
+  },
+  {
+    name: "Quality Control",
+    division: "DIV-007",
+    leader: "EMP-025",
+    description: "Memeriksa kualitas visual, suara, cerita, dan hasil akhir."
+  },
+  {
+    name: "Publikasi dan Pengarsipan",
+    division: "DIV-008",
+    leader: "EMP-027",
+    description: "Menyiapkan video untuk publikasi dan pengarsipan."
+  }
+];
+
+function getIdeas() {
+  return JSON.parse(localStorage.getItem(IDEA_KEY) || "[]");
+}
+
+function getWorkflows() {
+  return JSON.parse(localStorage.getItem(WORKFLOW_KEY) || "[]");
+}
+
+function saveWorkflows(data) {
+  localStorage.setItem(WORKFLOW_KEY, JSON.stringify(data));
+}
+
+function loadIdeas() {
+  const ideas = getIdeas();
+  const select = document.getElementById("ideaSelect");
+
+  select.innerHTML = '<option value="">-- Pilih ide animasi --</option>';
+
+  ideas.forEach(idea => {
+    const option = document.createElement("option");
+    option.value = idea.id;
+    option.textContent = idea.id + " - " + idea.title;
+    select.appendChild(option);
+  });
+
+  if (ideas.length === 0) {
+    select.innerHTML = '<option value="">Belum ada ide produksi</option>';
+  }
+}
+
+function createWorkflow() {
+  const ideaId = document.getElementById("ideaSelect").value;
+  const message = document.getElementById("message");
+
+  if (!ideaId) {
+    message.textContent = "Pilih ide animasi terlebih dahulu.";
+    return;
+  }
+
+  const idea = getIdeas().find(item => item.id === ideaId);
+  const workflows = getWorkflows();
+
+  if (!idea) {
+    message.textContent = "Ide produksi tidak ditemukan.";
+    return;
+  }
+
+  if (workflows.some(item => item.project_id === ideaId)) {
+    message.textContent = "Alur produksi untuk ide ini sudah dibuat.";
+    return;
+  }
+
+  const workflow = {
+    id: "FLOW-" + String(workflows.length + 1).padStart(3, "0"),
+    project_id: idea.id,
+    project_title: idea.title,
+    created_at: new Date().toISOString(),
+    status: "Menunggu Proses",
+    stages: stages.map((stage, index) => ({
+      number: index + 1,
+      name: stage.name,
+      division_id: stage.division,
+      leader_id: stage.leader,
+      description: stage.description,
+      status: "Menunggu",
+      notes: ""
+    }))
+  };
+
+  workflows.push(workflow);
+  saveWorkflows(workflows);
+
+  message.textContent = "Alur produksi berhasil disusun.";
+  renderWorkflows();
+}
+
+function renderWorkflows() {
+  const container = document.getElementById("workflowList");
+  const workflows = getWorkflows();
+
+  if (workflows.length === 0) {
+    container.innerHTML =
+      '<div class="empty">Belum ada alur produksi yang dibuat.</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  workflows.forEach(workflow => {
+    const card = document.createElement("div");
+    card.className = "panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = workflow.project_title;
+    card.appendChild(heading);
+
+    const info = document.createElement("p");
+    info.className = "muted";
+    info.textContent = workflow.id + " • " + workflow.project_id;
+    card.appendChild(info);
+
+    workflow.stages.forEach(stage => {
+      const item = document.createElement("div");
+      item.className = "stage";
+
+      const title = document.createElement("h3");
+      title.textContent = stage.number + ". " + stage.name;
+
+      const description = document.createElement("p");
+      description.textContent = stage.description;
+
+      const leader = document.createElement("p");
+      leader.className = "muted";
+      leader.textContent =
+        "Divisi: " + stage.division_id +
+        " | Penanggung jawab: " + stage.leader_id;
+
+      const status = document.createElement("p");
+      status.className = "status";
+      status.textContent = "Status: " + stage.status;
+
+      item.append(title, description, leader, status);
+      card.appendChild(item);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+loadIdeas();
+renderWorkflows();
+</script>
+</body>
+</html>
