@@ -1,0 +1,20 @@
+
+[
+  {
+    "id": "PRJ-001",
+    "name": "",
+    "category": "",
+    "description": "",
+    "director": "EMP-001",
+    "team": [],
+    "start_date": "",
+    "deadline": "",
+    "status": "Belum Dimulai",
+    "priority": "Normal",
+    "progress": 0,
+    "assets": [],
+    "notes": "",
+    "created_at": "",
+    "updated_at": ""
+  }
+]
