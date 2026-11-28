@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>Character Identity - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:15px 20px;background:#091a30;border-bottom:1px solid #c9a227}
+a{color:#e5c45a}
+.wrap{max-width:1050px;margin:auto;padding:20px}
+.panel,.character{background:#10243c;border:1px solid #29415e;border-radius:12px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#e5c45a}
+.muted,.small{color:#9aabc0;font-size:13px;line-height:1.6}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+input{width:100%;padding:12px;background:#071426;color:white;border:1px solid #405570;border-radius:8px;font:inherit}
+.toolbar input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.character{margin:0;overflow-wrap:anywhere}
+.character h3{margin-top:0}
+.character img{width:100%;max-width:220px;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px}
+.badge{display:inline-block;padding:5px 8px;border-radius:6px;background:#183b58;color:#f1cf67;font-size:11px;margin:3px 3px 3px 0}
+.empty{padding:20px;border:1px dashed #53677e;border-radius:10px;color:#aebdd0}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← Kembali ke DAVDESIGN AI OFFICE</a></header>
+<main class="wrap">
+<h1>Character Identity System</h1>
+<p class="muted">Pusat pemeriksaan identitas visual, kepribadian, dan suara karakter animasi DAVDESIGN.</p>
+<section class="panel">
+<h2>Ringkasan Database</h2>
+<div id="summary">Memuat database...</div>
+<p class="muted">Untuk mendaftarkan karakter baru, gunakan halaman Database Karakter. Halaman ini membaca database yang sama.</p>
+</section>
+<section>
+<h2>Identitas Karakter</h2>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Cari nama atau peran karakter...">
+</div>
+<div id="characterList" class="grid"></div>
+</section>
+</main>
+<script>
+const KEY="davdesign_character_identity";
+const $=id=>document.getElementById(id);
+function readCharacters(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+function addText(parent,tag,label,value){
+ const el=document.createElement(tag);
+ el.textContent=label+": "+(value||"-");
+ parent.appendChild(el);
+ return el;
+}
+function render(){
+ const characters=readCharacters();
+ const term=$("search").value.trim().toLowerCase();
+ $("summary").textContent=characters.length+" karakter terdaftar";
+ const list=$("characterList");
+ list.replaceChildren();
+ const filtered=characters.filter(c=>
+  ((c.name||"")+" "+(c.role||"")).toLowerCase().includes(term)
+ );
+ if(!filtered.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=characters.length
+   ?"Karakter tidak ditemukan."
+   :"Database masih kosong. Silakan daftarkan karakter melalui halaman Database Karakter.";
+  list.appendChild(empty);
+  return;
+ }
+ filtered.forEach(c=>{
+  const card=document.createElement("article");
+  card.className="character";
+  const title=document.createElement("h3");
+  title.textContent=c.name||"Karakter tanpa nama";
+  card.appendChild(title);
+  const id=document.createElement("p");
+  id.className="small";
+  id.textContent=(c.id||"Tanpa ID")+" · "+(c.status||"Status belum ditentukan");
+  card.appendChild(id);
+  addText(card,"p","Peran",c.role);
+  addText(card,"p","Jenis kelamin",c.gender);
+  addText(card,"p","Model visual",c.model);
+  addText(card,"p","Penampilan",c.appearance);
+  addText(card,"p","Pakaian",c.clothes);
+  addText(card,"p","Aksesori",c.accessories);
+  addText(card,"p","Kepribadian",c.personality);
+  const voiceTitle=document.createElement("h3");
+  voiceTitle.textContent="Identitas Suara";
+  card.appendChild(voiceTitle);
+  addText(card,"p","Voice ID",c.voice_id);
+  addText(card,"p","Karakteristik suara",c.voice_description);
+  const voiceBadge=document.createElement("span");
+  voiceBadge.className="badge";
+  voiceBadge.textContent=c.voice_file?"File suara ditautkan":"File suara belum ditautkan";
+  card.appendChild(voiceBadge);
+  if(c.reference_image){
+   const image=document.createElement("img");
+   image.src=c.reference_image;
+   image.alt="Referensi visual "+(c.name||"karakter");
+   image.loading="lazy";
+   image.onerror=()=>image.remove();
+   card.appendChild(image);
+  }
+  if(c.voice_file){
+   const link=document.createElement("a");
+   link.href=c.voice_file;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka file audio karakter";
+   card.appendChild(link);
+  }
+  list.appendChild(card);
+ });
+}
+$("search").addEventListener("input",render);
+window.addEventListener("storage",render);
+render();
+</script>
+</body>
+</html>
