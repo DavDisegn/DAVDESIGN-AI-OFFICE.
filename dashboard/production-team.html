@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manajemen Produksi | DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#071426;color:#fff}
+main{max-width:1050px;margin:auto;padding:20px}
+.panel,.card{background:#102440;color:white;border:1px solid #b99a55;border-radius:13px;padding:18px;margin-bottom:18px}
+h1,h2,h3{color:#e5c477}
+.muted{color:#cbd2dc;line-height:1.5}
+a{color:#e5c477}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tag{font-size:12px;color:#e5c477}
+.task{background:#172d49;padding:14px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.action{display:inline-block;background:#c5a45e;color:#14243b;padding:12px 17px;border-radius:7px;text-decoration:none;font-weight:bold;margin:8px 8px 8px 0}
+</style>
+</head>
+<body>
+<main>
+
+<a href="dashboard.html">← Kembali ke Dashboard</a>
+
+<header class="panel">
+<p>DAVDESIGN AI OFFICE</p>
+<h1>PUSAT KOORDINASI PRODUKSI</h1>
+<p class="muted">
+Ruang koordinasi David, Dika, Musa, dan Nara untuk memantau pekerjaan produksi animasi.
+</p>
+</header>
+
+<section class="panel">
+<h2>Struktur Pengarah Produksi</h2>
+<div class="grid">
+<div class="card">
+<h3>David</h3>
+<p>EMP-001</p>
+<p class="muted">Direktur Utama — pengarah dan persetujuan produksi.</p>
+</div>
+<div class="card">
+<h3>Dika</h3>
+<p>EMP-002</p>
+<p class="muted">Direktur — koordinasi strategi produksi.</p>
+</div>
+<div class="card">
+<h3>Musa</h3>
+<p>EMP-003</p>
+<p class="muted">Direktur — pengawasan pelaksanaan produksi.</p>
+</div>
+<div class="card">
+<h3>Nara</h3>
+<p>EMP-004</p>
+<p class="muted">Manajer Operasional — pengaturan pembagian tugas.</p>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Pusat Pembagian Tugas</h2>
+<p class="muted">
+Seluruh penugasan baru dibuat melalui satu halaman resmi agar nomor tugas tidak bertabrakan dan tugas tidak tercatat dua kali.
+</p>
+<a class="action" href="task-dispatch.html">Buka Pembagian Tugas</a>
+</section>
+
+<section class="panel">
+<h2>Daftar Ide Produksi</h2>
+<p class="muted">Ide produksi diambil dari data browser yang sama dengan halaman AI Director.</p>
+<div id="ideas">Memuat ide produksi...</div>
+</section>
+
+<section class="panel">
+<h2>Papan Pekerjaan Produksi</h2>
+<div id="taskList">Memuat penugasan...</div>
+</section>
+
+<section class="panel">
+<h2>Navigasi Produksi</h2>
+<a class="action" href="task-dispatch.html">Pembagian Tugas</a>
+<a class="action" href="division-workspace.html">Ruang Kerja Divisi</a>
+<a class="action" href="production-monitor.html">Monitor Produksi</a>
+<a class="action" href="production-pipeline.html">Production Pipeline</a>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const IDEA_KEY="davdesign_production_requests";
+const TASK_KEY="davdesign_production_assignments";
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function addText(parent,tag,className,value){
+ const element=document.createElement(tag);
+ if(className)element.className=className;
+ element.textContent=value;
+ parent.appendChild(element);
+ return element;
+}
+
+function render(){
+ const ideas=read(IDEA_KEY);
+ const tasks=read(TASK_KEY);
+ const ideaBox=document.getElementById("ideas");
+ const taskBox=document.getElementById("taskList");
+
+ ideaBox.replaceChildren();
+ taskBox.replaceChildren();
+
+ if(ideas.length===0){
+  addText(ideaBox,"p","muted","Belum ada ide produksi. Tambahkan ide melalui AI Director.");
+ }else{
+  ideas.forEach(project=>{
+   const card=document.createElement("div");
+   card.className="task";
+
+   addText(card,"h3","",project.title||"Proyek tanpa judul");
+   addText(card,"p","muted",
+    (project.id||"-")+" • "+
+    (project.style||"-")+" • "+
+    (project.duration||"-")
+   );
+   addText(card,"p","muted",project.idea||"Tidak ada uraian ide.");
+
+   ideaBox.appendChild(card);
+  });
+ }
+
+ if(tasks.length===0){
+  addText(taskBox,"p","muted","Belum ada penugasan produksi.");
+  return;
+ }
+
+ tasks.slice().reverse().forEach(task=>{
+  const card=document.createElement("div");
+  card.className="task";
+
+  addText(card,"h3","",
+   (task.id||"Tanpa ID")+" — "+
+   (task.department_name||task.department_id||"Divisi")
+  );
+
+  addText(card,"p","muted",
+   "Proyek: "+(task.production_id||"-")+
+   " | Penanggung jawab: "+(task.employee_id||"-")
+  );
+
+  addText(card,"p","",task.job||"Tidak ada uraian pekerjaan.");
+
+  addText(card,"p","tag",
+   "Status: "+(task.status||"Belum ditentukan")
+  );
+
+  if(task.deadline){
+   addText(card,"p","muted","Target: "+task.deadline);
+  }
+
+  taskBox.appendChild(card);
+ });
+}
+
+render();
+</script>
+
+</body>
+</html>
