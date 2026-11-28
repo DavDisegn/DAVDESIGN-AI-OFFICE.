@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>DAVDESIGN Storyboard Studio</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:15px 20px;background:#091a30;border-bottom:1px solid #c9a227}
+a{color:#e5c45a}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+.panel,.scene{background:#10243c;border:1px solid #29415e;border-radius:12px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#e5c45a}
+label{display:block;font-size:13px;margin:12px 0 6px;color:#c5d0df}
+input,select,textarea{width:100%;padding:12px;background:#071426;color:white;border:1px solid #405570;border-radius:8px;font:inherit}
+textarea{min-height:75px;resize:vertical}
+button{padding:11px 15px;border:0;border-radius:8px;background:#c9a227;color:#101827;font-weight:bold;cursor:pointer;margin:6px 5px 6px 0}
+button.secondary{background:#294664;color:white}
+button.danger{background:#a83232;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.muted{color:#9aabc0;font-size:13px;line-height:1.6}
+.scene{border-left:4px solid #c9a227;overflow-wrap:anywhere}
+.badge{display:inline-block;background:#183b58;color:#f1cf67;padding:5px 8px;border-radius:6px;font-size:11px;margin:3px}
+.empty{padding:18px;border:1px dashed #53677e;border-radius:9px;color:#aebdd0}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.small{font-size:12px;color:#9aabc0}
+</style>
+</head>
+<body>
+<header>
+<a href="../index.html">← DAVDESIGN AI OFFICE</a>
+</header>
+<main class="wrap">
+<section class="panel">
+<h1>DAVDESIGN STORYBOARD STUDIO</h1>
+<p class="muted">
+Studio perencanaan visual, adegan, kamera, dialog, dan gerakan
+karakter untuk produksi animasi AI.
+</p>
+<p class="badge">STORYBOARD SYSTEM</p>
+<p class="badge">CHARACTER MOTION</p>
+<p class="badge">AI ANIMATION READY</p>
+</section>
+<section class="panel">
+<h2>1. Pilih Proyek dan Naskah</h2>
+<label>Proyek produksi</label>
+<select id="project">
+<option value="">Pilih proyek</option>
+</select>
+<label>Naskah cerita</label>
+<select id="script">
+<option value="">Pilih naskah</option>
+</select>
+<div id="scriptInfo" class="muted"></div>
+</section>
+<section class="panel">
+<h2>2. Informasi Adegan</h2>
+<input type="hidden" id="editingId">
+<div class="grid">
+<div>
+<label>Nomor adegan</label>
+<input id="number" type="number" min="1" value="1">
+</div>
+<div>
+<label>Judul adegan</label>
+<input id="title" placeholder="Contoh: Pertemuan di Hutan">
+</div>
+<div>
+<label>Lokasi</label>
+<input id="location" placeholder="Contoh: Hutan ajaib">
+</div>
+<div>
+<label>Durasi (detik)</label>
+<input id="duration" type="number" min="1" max="600" value="5">
+</div>
+</div>
+<label>Deskripsi visual</label>
+<textarea id="visual" placeholder="Jelaskan latar, pencahayaan, suasana, warna, dan komposisi gambar..."></textarea>
+<label>Sudut kamera</label>
+<select id="camera">
+<option>Wide Shot</option>
+<option>Medium Shot</option>
+<option>Close Up</option>
+<option>Extreme Close Up</option>
+<option>Low Angle</option>
+<option>High Angle</option>
+<option>Over The Shoulder</option>
+<option>Tracking Shot</option>
+<option>Bird's Eye View</option>
+<option>POV</option>
+</select>
+<label>Gerakan kamera</label>
+<select id="cameraMotion">
+<option>Static Camera</option>
+<option>Pan Left</option>
+<option>Pan Right</option>
+<option>Tilt Up</option>
+<option>Tilt Down</option>
+<option>Dolly In</option>
+<option>Dolly Out</option>
+<option>Tracking</option>
+<option>Orbit</option>
+<option>Handheld</option>
+</select>
+<label>Instruksi visual tambahan</label>
+<textarea id="visualNotes" placeholder="Jaga konsistensi karakter, pakaian, lokasi, dan pencahayaan..."></textarea>
+</section>
+<section class="panel">
+<h2>3. Pilih Karakter dalam Adegan</h2>
+<p class="muted">
+Karakter diambil dari database resmi. Daftarkan karakter terlebih dahulu
+di halaman Database Karakter.
+</p>
+<div id="characterPicker" class="grid"></div>
+<p id="selectedInfo" class="muted">Belum ada karakter dipilih.</p>
+</section>
+<section class="panel">
+<h2>4. Gerakan dan Dialog Karakter</h2>
+<p class="muted">
+Pilih karakter, kemudian isi gerakan dan dialog masing-masing karakter.
+Setiap karakter mempunyai instruksi gerakan tersendiri.
+</p>
+<label>Karakter yang sedang diatur</label>
+<select id="motionCharacter">
+<option value="">Pilih karakter</option>
+</select>
+<div id="motionForm">
+<div class="grid">
+<div>
+<label>Gerakan mulut</label>
+<select id="mouth">
+<option>Normal</option>
+<option>Berbicara</option>
+<option>Tertawa</option>
+<option>Berteriak</option>
+<option>Mulut tertutup</option>
+<option>Bernyanyi</option>
+</select>
+</div>
+<div>
+<label>Ekspresi wajah</label>
+<select id="face">
+<option>Normal</option>
+<option>Bahagia</option>
+<option>Sedih</option>
+<option>Marah</option>
+<option>Takut</option>
+<option>Terkejut</option>
+<option>Menangis</option>
+<option>Tersenyum</option>
+</select>
+</div>
+<div>
+<label>Gerakan kepala</label>
+<select id="head">
+<option>Normal</option>
+<option>Menoleh kiri</option>
+<option>Menoleh kanan</option>
+<option>Mengangguk</option>
+<option>Menggeleng</option>
+<option>Menunduk</option>
+<option>Mendongak</option>
+</select>
+</div>
+<div>
+<label>Gerakan tangan</label>
+<select id="hands">
+<option>Diam</option>
+<option>Melambaikan tangan</option>
+<option>Menunjuk</option>
+<option>Mengangkat tangan</option>
+<option>Memegang benda</option>
+<option>Mengepal</option>
+<option>Melambaikan kedua tangan</option>
+</select>
+</div>
+<div>
+<label>Gerakan tubuh</label>
+<select id="body">
+<option>Diam</option>
+<option>Berjalan</option>
+<option>Berlari</option>
+<option>Melompat</option>
+<option>Duduk</option>
+<option>Berdiri</option>
+<option>Menari</option>
+<option>Berputar</option>
+<option>Jatuh</option>
+</select>
+</div>
+<div>
+<label>Kecepatan gerakan</label>
+<select id="speed">
+<option>Normal</option>
+<option>Lambat</option>
+<option>Cepat</option>
+<option>Sangat cepat</option>
+</select>
+</div>
+</div>
+<label>Sinkronisasi bibir</label>
+<select id="lipSync">
+<option>Otomatis mengikuti dialog</option>
+<option>Tidak ada dialog</option>
+<option>Sinkronisasi manual</option>
+</select>
+<label>Dialog karakter</label>
+<textarea id="dialogue" placeholder="Tuliskan dialog karakter di adegan ini..."></textarea>
+<label>Instruksi gerakan tambahan</label>
+<textarea id="motionPrompt" placeholder="Contoh: Karakter berjalan perlahan, menoleh ke kamera, kemudian tersenyum..."></textarea>
+<button id="saveMotion" type="button">Simpan Gerakan Karakter</button>
+</div>
+<div id="motionList"></div>
+</section>
+<section class="panel">
+<h2>5. Simpan Storyboard</h2>
+<p class="muted">
+Storyboard menyimpan informasi adegan. Instruksi gerakan juga dikirim
+ke database gerakan yang digunakan AI Animation Engine.
+</p>
+<button id="saveScene">Simpan Adegan</button>
+<button id="cancelEdit" class="secondary" hidden>Batalkan Edit</button>
+<button id="download" class="secondary">Unduh Storyboard JSON</button>
+<div id="status" class="muted"></div>
+</section>
+<section class="panel">
+<h2>6. Daftar Storyboard</h2>
+<div id="scenes"></div>
+</section>
+<section class="panel">
+<h2>7. Navigasi Produksi</h2>
+<p><a href="scriptwriter.html">Scriptwriter</a></p>
+<p><a href="characters.html">Database Karakter</a></p>
+<p><a href="character-identity.html">Character Identity</a></p>
+<p><a href="voice-sound-studio.html">Voice & Sound Studio</a></p>
+<p><a href="ai-animation-engine.html">AI Animation Engine</a></p>
+<p><a href="video-editing-studio.html">Video Editing Studio</a></p>
+<p><a href="dashboard.html">Dashboard</a></p>
+</section>
+</main>
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const SCRIPT_KEY="davdesign_scripts";
+const STORY_KEY="davdesign_storyboards";
+const CHARACTER_KEY="davdesign_character_identity";
+const VOICE_KEY="davdesign_character_voices";
+const MOTION_KEY="davdesign_character_motions";
+const $=id=>document.getElementById(id);
+let selectedCharacters=[];
+let currentMotions=[];
+let editingScene=null;
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+}
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+function option(select,value,label){
+ const o=document.createElement("option");
+ o.value=value;
+ o.textContent=label;
+ select.appendChild(o);
+}
+function currentCharacters(){
+ return read(CHARACTER_KEY);
+}
+function selectedCharacter(){
+ return currentCharacters().find(c=>c.id===$("motionCharacter").value);
+}
+function loadProjects(){
+ const select=$("project");
+ select.replaceChildren();
+ option(select,"","Pilih proyek");
+ read(PROJECT_KEY).forEach(p=>{
+  option(select,p.id,p.title||p.name||p.id);
+ });
+}
+function loadScripts(){
+ const projectId=$("project").value;
+ const select=$("script");
+ select.replaceChildren();
+ option(select,"","Pilih naskah");
+ read(SCRIPT_KEY)
+ .filter(s=>s.production_id===projectId)
+ .forEach(s=>option(select,s.id,s.title||s.id));
+ $("scriptInfo").textContent="";
+ renderScenes();
+}
+function loadCharacterPicker(){
+ const area=$("characterPicker");
+ area.replaceChildren();
+ const characters=currentCharacters();
+ if(!characters.length){
+  area.textContent="Database karakter masih kosong. Tambahkan karakter melalui halaman Database Karakter.";
+  return;
+ }
+ characters.forEach(c=>{
+  const label=document.createElement("label");
+  label.style.cssText="display:flex;gap:10px;align-items:flex-start;background:#091a2e;padding:12px;border-radius:8px;margin:0";
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.style.width="20px";
+  check.style.margin="2px 0 0";
+  check.checked=selectedCharacters.includes(c.id);
+  check.addEventListener("change",()=>{
+   if(check.checked){
+    if(!selectedCharacters.includes(c.id))selectedCharacters.push(c.id);
+   }else{
+    selectedCharacters=selectedCharacters.filter(id=>id!==c.id);
+    currentMotions=currentMotions.filter(m=>m.character_id!==c.id);
+   }
+   refreshMotionSelect();
+   renderMotionList();
+   updateSelectedInfo();
+  });
+  const text=document.createElement("span");
+  text.textContent=(c.name||"Tanpa nama")+" · "+(c.role||"Tanpa peran")+" · "+(c.id||"");
+  label.append(check,text);
+  area.appendChild(label);
+ });
+ updateSelectedInfo();
+}
+function updateSelectedInfo(){
+ const characters=currentCharacters().filter(c=>selectedCharacters.includes(c.id));
+ $("selectedInfo").textContent=characters.length
+  ?characters.length+" karakter dipilih: "+characters.map(c=>c.name).join(", ")
+  :"Belum ada karakter dipilih.";
+}
+function refreshMotionSelect(){
+ const select=$("motionCharacter");
+ const old=select.value;
+ select.replaceChildren();
+ option(select,"","Pilih karakter");
+ currentCharacters()
+ .filter(c=>selectedCharacters.includes(c.id))
+ .forEach(c=>option(select,c.id,c.name+" ("+c.id+")"));
+ if(selectedCharacters.includes(old))select.value=old;
+}
+function readMotionForm(){
+ const c=selectedCharacter();
+ if(!c)return null;
+ const voice=read(VOICE_KEY).find(v=>v.character_id===c.id);
+ return {
+  id:"MOT-"+Date.now()+"-"+c.id,
+  character_id:c.id,
+  character_name:c.name,
+  voice_id:voice?.voice_id||c.voice_id||"",
+  mouth:$("mouth").value,
+  lip_sync:$("lipSync").value,
+  hands:$("hands").value,
+  body:$("body").value,
+  face:$("face").value,
+  head:$("head").value,
+  speed:$("speed").value,
+  duration:Number($("duration").value)||5,
+  dialogue:$("dialogue").value.trim(),
+  audio:voice?.audio_file||c.voice_file||"",
+  prompt:$("motionPrompt").value.trim()
+ };
+}
+function saveMotionForm(){
+ const data=readMotionForm();
+ if(!data){
+  alert("Pilih karakter terlebih dahulu.");
+  return;
+ }
+ const index=currentMotions.findIndex(m=>m.character_id===data.character_id);
+ if(index>=0){
+  data.id=currentMotions[index].id;
+  currentMotions[index]=data;
+ }else{
+  currentMotions.push(data);
+ }
+ renderMotionList();
+ $("status").textContent="Gerakan karakter "+data.character_name+" tersimpan sementara.";
+}
+function renderMotionList(){
+ const area=$("motionList");
+ area.replaceChildren();
+ if(!currentMotions.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Belum ada gerakan karakter pada adegan ini.";
+  area.appendChild(empty);
+  return;
+ }
+ currentMotions.forEach(m=>{
+  const card=document.createElement("div");
+  card.className="scene";
+  const title=document.createElement("h3");
+  title.textContent=m.character_name;
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   "Mulut: "+m.mouth+
+   " | Ekspresi: "+m.face+
+   " | Kepala: "+m.head+
+   " | Tangan: "+m.hands+
+   " | Tubuh: "+m.body+
+   " | Kecepatan: "+m.speed;
+  const dialog=document.createElement("p");
+  dialog.textContent="Dialog: "+(m.dialogue||"Tidak ada dialog");
+  const voice=document.createElement("p");
+  voice.className="small";
+  voice.textContent="Voice ID: "+(m.voice_id||"Belum diisi");
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus dari adegan";
+  remove.addEventListener("click",()=>{
+   currentMotions=currentMotions.filter(x=>x.character_id!==m.character_id);
+   renderMotionList();
+  });
+  card.append(title,detail,dialog,voice,remove);
+  area.appendChild(card);
+ });
+}
+$("motionCharacter").addEventListener("change",()=>{
+ const c=selectedCharacter();
+ if(!c)return;
+ const old=currentMotions.find(m=>m.character_id===c.id);
+ $("mouth").value=old?.mouth||"Normal";
+ $("lipSync").value=old?.lip_sync||"Otomatis mengikuti dialog";
+ $("hands").value=old?.hands||"Diam";
+ $("body").value=old?.body||"Diam";
+ $("face").value=old?.face||"Normal";
+ $("head").value=old?.head||"Normal";
+ $("speed").value=old?.speed||"Normal";
+ $("dialogue").value=old?.dialogue||"";
+ $("motionPrompt").value=old?.prompt||"";
+});
+function validImage(value){
+ if(!value)return true;
+ try{
+  const u=new URL(value);
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch(e){return false}
+}
+function resetForm(){
+ editingScene=null;
+ $("editingId").value="";
+ $("number").value="1";
+ $("title").value="";
+ $("location").value="";
+ $("duration").value="5";
+ $("visual").value="";
+ $("visualNotes").value="";
+ $("camera").selectedIndex=0;
+ $("cameraMotion").selectedIndex=0;
+ selectedCharacters=[];
+ currentMotions=[];
+ loadCharacterPicker();
+ refreshMotionSelect();
+ renderMotionList();
+ $("saveScene").textContent="Simpan Adegan";
+ $("cancelEdit").hidden=true;
+}
+function saveScene(){
+ const projectId=$("project").value;
+ const scriptId=$("script").value;
+ const title=$("title").value.trim();
+ const visual=$("visual").value.trim();
+ const number=Number($("number").value);
+ const duration=Number($("duration").value);
+ if(!projectId||!scriptId||!title||!visual){
+  alert("Pilih proyek, naskah, judul adegan, dan isi deskripsi visual.");
+  return;
+ }
+ if(!Number.isInteger(number)||number<1||!Number.isFinite(duration)||duration<1){
+  alert("Nomor dan durasi adegan harus valid.");
+  return;
+ }
+ if(!selectedCharacters.length){
+  alert("Pilih minimal satu karakter.");
+  return;
+ }
+ if(currentMotions.length!==selectedCharacters.length){
+  alert("Simpan instruksi gerakan untuk setiap karakter yang dipilih.");
+  return;
+ }
+ const existing=read(STORY_KEY);
+ const duplicate=existing.some(s=>
+  s.production_id===projectId&&
+  s.script_id===scriptId&&
+  Number(s.number)===number&&
+  s.id!==editingScene
+ );
+ if(duplicate){
+  alert("Nomor adegan sudah digunakan. Gunakan nomor yang berbeda.");
+  return;
+ }
+ const sceneId=editingScene||"STB-"+Date.now();
+ const scene={
+  id:sceneId,
+  production_id:projectId,
+  script_id:scriptId,
+  number,
+  title,
+  location:$("location").value.trim(),
+  characters:currentCharacters()
+   .filter(c=>selectedCharacters.includes(c.id))
+   .map(c=>c.name).join(", "),
+  character_ids:selectedCharacters.slice(),
+  visual,
+  visual_notes:$("visualNotes").value.trim(),
+  action:currentMotions.map(m=>m.prompt).filter(Boolean).join(" | "),
+  emotion:currentMotions.map(m=>m.face).join(", "),
+  camera:$("camera").value,
+  camera_motion:$("cameraMotion").value,
+  duration,
+  dialogue:currentMotions.map(m=>
+   m.character_name+": "+m.dialogue
+  ).filter(Boolean).join("\n"),
+  image:"",
+  created_at:new Date().toISOString()
+ };
+ const index=existing.findIndex(s=>s.id===sceneId);
+ if(index>=0)existing[index]=scene;
+ else existing.push(scene);
+ const allMotions=read(MOTION_KEY)
+ .filter(m=>m.storyboard_id!==sceneId);
+ const motionRows=currentMotions.map(m=>({
+  ...m,
+  id:"MOT-"+sceneId+"-"+m.character_id,
+  storyboard_id:sceneId,
+  production_id:projectId,
+  script_id:scriptId,
+  scene:"Adegan "+number+": "+title,
+  location:scene.location,
+  visual,
+  camera:scene.camera,
+  camera_motion:scene.camera_motion,
+  duration
+ }));
+ save(STORY_KEY,existing);
+ save(MOTION_KEY,[...allMotions,...motionRows]);
+ $("status").textContent="Adegan dan "+motionRows.length+" gerakan karakter berhasil disimpan.";
+ resetForm();
+ renderScenes();
+}
+function editScene(id){
+ const scene=read(STORY_KEY).find(s=>s.id===id);
+ if(!scene)return;
+ editingScene=id;
+ $("editingId").value=id;
+ $("number").value=scene.number;
+ $("title").value=scene.title||"";
+ $("location").value=scene.location||"";
+ $("duration").value=scene.duration||5;
+ $("visual").value=scene.visual||"";
+ $("visualNotes").value=scene.visual_notes||"";
+ $("camera").value=scene.camera||"Wide Shot";
+ $("cameraMotion").value=scene.camera_motion||"Static Camera";
+ selectedCharacters=scene.character_ids||[];
+ currentMotions=read(MOTION_KEY).filter(m=>m.storyboard_id===id);
+ loadCharacterPicker();
+ refreshMotionSelect();
+ renderMotionList();
+ $("saveScene").textContent="Simpan Perubahan Adegan";
+ $("cancelEdit").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteScene(id){
+ if(!confirm("Hapus adegan beserta instruksi gerakannya?"))return;
+ save(STORY_KEY,read(STORY_KEY).filter(s=>s.id!==id));
+ save(MOTION_KEY,read(MOTION_KEY).filter(m=>m.storyboard_id!==id));
+ renderScenes();
+}
+function renderScenes(){
+ const area=$("scenes");
+ area.replaceChildren();
+ const projectId=$("project").value;
+ const scriptId=$("script").value;
+ if(!projectId||!scriptId){
+  area.textContent="Pilih proyek dan naskah untuk melihat storyboard.";
+  return;
+ }
+ const data=read(STORY_KEY)
+ .filter(s=>s.production_id===projectId&&s.script_id===scriptId)
+ .sort((a,b)=>a.number-b.number);
+ if(!data.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Belum ada adegan dalam storyboard ini.";
+  area.appendChild(empty);
+  return;
+ }
+ data.forEach(s=>{
+  const card=document.createElement("article");
+  card.className="scene";
+  const heading=document.createElement("h3");
+  heading.textContent="Adegan "+s.number+": "+s.title;
+  const details=document.createElement("p");
+  details.className="muted";
+  details.textContent=
+   "Lokasi: "+(s.location||"-")+
+   " | Kamera: "+s.camera+
+   " | Durasi: "+s.duration+" detik";
+  const characters=document.createElement("p");
+  characters.textContent="Karakter: "+s.characters;
+  const visual=document.createElement("p");
+  visual.textContent="Visual: "+s.visual;
+  const motionCount=read(MOTION_KEY).filter(m=>m.storyboard_id===s.id).length;
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=motionCount+" instruksi gerakan";
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.addEventListener("click",()=>editScene(s.id));
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Hapus";
+  remove.addEventListener("click",()=>deleteScene(s.id));
+  actions.append(edit,remove);
+  card.append(heading,details,characters,visual,badge,actions);
+  area.appendChild(card);
+ });
+}
+function downloadJSON(){
+ const projectId=$("project").value;
+ const scriptId=$("script").value;
+ if(!projectId||!scriptId){
+  alert("Pilih proyek dan naskah terlebih dahulu.");
+  return;
+ }
+ const scenes=read(STORY_KEY).filter(s=>
+  s.production_id===projectId&&s.script_id===scriptId
+ ).sort((a,b)=>a.number-b.number);
+ const motions=read(MOTION_KEY).filter(m=>
+  m.production_id===projectId&&m.script_id===scriptId
+ );
+ if(!scenes.length){
+  alert("Belum ada storyboard untuk diunduh.");
+  return;
+ }
+ const blob=new Blob([JSON.stringify({
+  project_id:projectId,
+  script_id:scriptId,
+  scenes,
+  character_motions:motions,
+  exported_at:new Date().toISOString()
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="DAVDESIGN-storyboard-"+scriptId+".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("project").addEventListener("change",()=>{
+ loadScripts();
+ loadCharacterPicker();
+});
+$("script").addEventListener("change",()=>{
+ const s=read(SCRIPT_KEY).find(x=>x.id===$("script").value);
+ $("scriptInfo").textContent=s?
+ "Genre: "+(s.genre||"-")+" | Target: "+(s.audience||"-")+" | Status: "+(s.status||"-"):"";
+ renderScenes();
+});
+$("saveMotion").addEventListener("click",saveMotionForm);
+$("saveScene").addEventListener("click",saveScene);
+$("cancelEdit").addEventListener("click",resetForm);
+$("download").addEventListener("click",downloadJSON);
+loadProjects();
+loadScripts();
+loadCharacterPicker();
+renderScenes();
+</script>
+</body>
+</html>
