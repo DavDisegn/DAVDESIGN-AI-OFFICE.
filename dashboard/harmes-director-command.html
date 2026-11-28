@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Command - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+h1,h2{color:#e5bd68}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.director{background:#071426;border:1px solid #40536b;border-radius:10px;padding:16px}
+.director strong{display:block;color:#e5bd68;font-size:20px;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:110px;resize:vertical}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item{background:#071426;border:1px solid #29415c;border-radius:9px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES DIRECTOR COMMAND</h1>
+<p class="small">Pusat instruksi dan koordinasi tiga pimpinan DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-executive-dashboard.html">Executive Dashboard</a>
+<a class="btn secondary" href="harmes-decision-center.html">Decision Center</a>
+</div>
+
+<div class="panel">
+<h2>Struktur Pimpinan</h2>
+<div class="grid">
+<div class="director">
+<strong>David</strong>
+Direktur Utama
+<p class="small">Pimpinan tertinggi dan arah strategis perusahaan.</p>
+</div>
+<div class="director">
+<strong>Dika</strong>
+Direktur
+<p class="small">Koordinasi pengembangan dan pelaksanaan keputusan.</p>
+</div>
+<div class="director">
+<strong>Musa</strong>
+Direktur
+<p class="small">Pengawasan operasional dan koordinasi pelaksanaan.</p>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Instruksi Direksi</h2>
+
+<label>Pilih pimpinan</label>
+<select id="director">
+<option value="EMP-001|David|Direktur Utama">David - Direktur Utama</option>
+<option value="EMP-002|Dika|Direktur">Dika - Direktur</option>
+<option value="EMP-003|Musa|Direktur">Musa - Direktur</option>
+</select>
+
+<label>Proyek terkait</label>
+<select id="project">
+<option value="">Instruksi umum perusahaan</option>
+</select>
+
+<label>Judul instruksi</label>
+<input id="title" placeholder="Contoh: Prioritas produksi animasi">
+
+<label>Tujuan instruksi</label>
+<textarea id="purpose" placeholder="Jelaskan tujuan instruksi..."></textarea>
+
+<label>Isi perintah</label>
+<textarea id="instruction" placeholder="Tuliskan instruksi yang harus dilaksanakan..."></textarea>
+
+<label>Prioritas</label>
+<select id="priority">
+<option>Normal</option>
+<option>Tinggi</option>
+<option>Darurat</option>
+</select>
+
+<button onclick="saveCommand()">SIMPAN INSTRUKSI</button>
+</div>
+
+<div class="panel">
+<h2>Riwayat Instruksi Direksi</h2>
+<div id="history" class="small">Belum ada instruksi.</div>
+<button class="secondary" onclick="downloadCommands()">UNDUH RIWAYAT TXT</button>
+</div>
+
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_commands";
+const PROJECT_KEY="davdesign_harmes_projects";
+
+function read(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(data)?data:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function loadProjects(){
+const projects=read(PROJECT_KEY);
+const select=document.getElementById("project");
+projects.forEach(p=>{
+const option=document.createElement("option");
+option.value=p.id;
+option.textContent=p.title||p.id;
+select.appendChild(option);
+});
+}
+
+function saveCommand(){
+const director=document.getElementById("director").value.split("|");
+const title=document.getElementById("title").value.trim();
+const purpose=document.getElementById("purpose").value.trim();
+const instruction=document.getElementById("instruction").value.trim();
+
+if(!title||!instruction){
+alert("Judul dan isi instruksi wajib diisi.");
+return;
+}
+
+const commands=read(KEY);
+const projects=read(PROJECT_KEY);
+const projectId=document.getElementById("project").value;
+const project=projects.find(p=>p.id===projectId);
+
+commands.push({
+id:"HCMD-"+Date.now(),
+director_id:director[0],
+director_name:director[1],
+director_position:director[2],
+project_id:projectId,
+project_title:project?project.title:"Instruksi Umum",
+title:title,
+purpose:purpose,
+instruction:instruction,
+priority:document.getElementById("priority").value,
+status:"Dicatat",
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(commands));
+
+document.getElementById("title").value="";
+document.getElementById("purpose").value="";
+document.getElementById("instruction").value="";
+
+render();
+alert("Instruksi berhasil dicatat di browser ini.");
+}
+
+function render(){
+const commands=read(KEY).slice().reverse();
+const area=document.getElementById("history");
+
+area.innerHTML=commands.length?commands.map(c=>`
+<div class="item">
+<strong>${safe(c.title)}</strong>
+<p class="small">ID: ${safe(c.id)}</p>
+<p class="small">Pimpinan: ${safe(c.director_name)} - ${safe(c.director_position)}</p>
+<p class="small">Proyek: ${safe(c.project_title)}</p>
+<p class="small">Prioritas: ${safe(c.priority)} | Status: ${safe(c.status)}</p>
+<p>${safe(c.instruction)}</p>
+<p class="small">Tujuan: ${safe(c.purpose||"-")}</p>
+<p class="small">${safe(c.created_at)}</p>
+</div>
+`).join(""):"Belum ada instruksi direksi.";
+}
+
+function downloadCommands(){
+const commands=read(KEY);
+if(!commands.length){
+alert("Belum ada instruksi untuk diunduh.");
+return;
+}
+
+const textData=commands.map(c=>
+[
+"ID: "+c.id,
+"Pimpinan: "+c.director_name,
+"Proyek: "+c.project_title,
+"Judul: "+c.title,
+"Prioritas: "+c.priority,
+"Instruksi: "+c.instruction,
+"Tujuan: "+c.purpose,
+"Tanggal: "+c.created_at,
+"--------------------------------"
+].join("\n")
+).join("\n\n");
+
+const blob=new Blob([textData],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-Director-Commands.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+loadProjects();
+render();
+</script>
+</body>
+</html>
