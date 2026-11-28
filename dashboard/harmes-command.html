@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Command - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{background:#071426;color:#fff;font-family:Arial,sans-serif;margin:0}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#d6b568}
+.panel{background:#10243c;border:1px solid #29415c;border-radius:13px;padding:18px;margin:16px 0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 14px;background:#071426;color:white;border:1px solid #405570;border-radius:8px}
+textarea{min-height:110px}
+button{background:#d6b568;color:#071426;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer}
+.secondary{background:#29415c;color:white}
+.item{padding:13px;background:#071426;border-radius:8px;margin:9px 0;border-left:4px solid #d6b568}
+.small{color:#a9bacd;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>HARMES COMMAND</h1>
+<p class="small">DAVDESIGN AI OFFICE — Pusat Kendali Produksi Animasi</p>
+
+<div class="panel">
+<h2>Perintah Direktur</h2>
+<label>Nama Proyek</label>
+<input id="title" placeholder="Contoh: Petualangan David">
+
+<label>Ide Cerita</label>
+<textarea id="idea" placeholder="Tuliskan ide animasi yang ingin dibuat..."></textarea>
+
+<label>Gaya Animasi</label>
+<select id="style">
+<option>Animasi 3D</option>
+<option>Animasi 2D</option>
+<option>Anime</option>
+<option>Kartun</option>
+</select>
+
+<label>Durasi Video</label>
+<select id="duration">
+<option>1 menit</option>
+<option>3 menit</option>
+<option>5 menit</option>
+<option>10 menit</option>
+<option>15 menit</option>
+</select>
+
+<label>Bahasa</label>
+<select id="language">
+<option>Bahasa Indonesia</option>
+<option>Bahasa Inggris</option>
+</select>
+
+<button onclick="startProduction()">KIRIM PERINTAH PRODUKSI</button>
+</div>
+
+<div class="panel">
+<h2>Status HARMES</h2>
+<div id="status">Menunggu perintah Direktur.</div>
+</div>
+
+<div class="panel">
+<h2>Daftar Proyek HARMES</h2>
+<div id="projects"></div>
+</div>
+
+</div>
+
+<script>
+const KEY="davdesign_harmes_projects";
+
+function getProjects(){
+try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+catch(e){return []}
+}
+
+function startProduction(){
+const title=document.getElementById("title").value.trim();
+const idea=document.getElementById("idea").value.trim();
+
+if(!title||!idea){
+alert("Isi nama proyek dan ide cerita terlebih dahulu.");
+return;
+}
+
+const projects=getProjects();
+
+const project={
+id:"HAR-"+String(Date.now()),
+title:title,
+idea:idea,
+style:document.getElementById("style").value,
+duration:document.getElementById("duration").value,
+language:document.getElementById("language").value,
+status:"Perintah diterima",
+stages:[
+"Riset dan Pengembangan",
+"Cerita dan Penulisan",
+"Desain Karakter dan Lokasi",
+"Storyboard",
+"Produksi Animasi",
+"Suara dan Musik",
+"Editing dan Subtitle",
+"Quality Control",
+"Publikasi dan Arsip"
+],
+created_at:new Date().toISOString()
+};
+
+projects.unshift(project);
+localStorage.setItem(KEY,JSON.stringify(projects));
+
+document.getElementById("status").innerHTML=
+"Perintah berhasil disimpan. Proyek siap diteruskan ke alur produksi.";
+
+document.getElementById("title").value="";
+document.getElementById("idea").value="";
+
+render();
+}
+
+function render(){
+const projects=getProjects();
+const area=document.getElementById("projects");
+
+if(!projects.length){
+area.innerHTML="Belum ada proyek HARMES.";
+return;
+}
+
+area.innerHTML=projects.map(p=>`
+<div class="item">
+<strong>${escapeHTML(p.title)}</strong>
+<p class="small">${escapeHTML(p.id)} · ${escapeHTML(p.style)} · ${escapeHTML(p.duration)}</p>
+<p>${escapeHTML(p.idea)}</p>
+<strong>Status: ${escapeHTML(p.status)}</strong>
+<p class="small">Tahapan produksi: ${p.stages.length} divisi</p>
+</div>
+`).join("");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+render();
+</script>
+</body>
+</html>
