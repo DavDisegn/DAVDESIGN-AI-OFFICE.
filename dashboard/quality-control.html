@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality Control - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:22px}
+.panel,.card{background:#10233b;border:1px solid #806b35;border-radius:13px;padding:18px;margin-bottom:16px}
+h1,h2,h3{color:#d8b443}
+.muted{font-size:13px;color:#b5c2d2;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#091a2e;border-radius:10px;padding:15px}
+.number{font-size:27px;font-weight:bold;color:#e4c15a}
+button{padding:12px 16px;border:0;border-radius:8px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
+a{color:#e4c15a}
+.review{background:#091a2e;border-radius:10px;padding:14px;margin:12px 0;border-left:4px solid #c9a227}
+.status{font-weight:bold}
+.good{color:#63d69a}
+.warn{color:#e8bd55}
+.bad{color:#ff8585}
+.nav a{display:inline-block;margin:7px 12px 7px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN QUALITY CONTROL</h1>
+<p class="muted">
+Pusat pemantauan kualitas produksi animasi. Pemeriksaan resmi dilakukan
+melalui AI Final Review agar semua hasil tersimpan dalam satu database.
+</p>
+<a href="ai-final-review.html">
+<button>Buka Form Pemeriksaan Final</button>
+</a>
+<button onclick="refreshData()">Perbarui Data</button>
+</section>
+
+<section class="panel">
+<h2>Ringkasan Produksi</h2>
+<div class="stats">
+<div class="stat">
+<div class="muted">Total Proyek</div>
+<div class="number" id="totalProjects">0</div>
+</div>
+<div class="stat">
+<div class="muted">Total Pemeriksaan</div>
+<div class="number" id="totalReviews">0</div>
+</div>
+<div class="stat">
+<div class="muted">Lulus QC</div>
+<div class="number good" id="passedReviews">0</div>
+</div>
+<div class="stat">
+<div class="muted">Perlu Revisi</div>
+<div class="number warn" id="revisionReviews">0</div>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Status QC Setiap Proyek</h2>
+<div id="projectList" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>Riwayat Pemeriksaan Terbaru</h2>
+<div id="reviewHistory"></div>
+</section>
+
+<section class="panel nav">
+<h2>Navigasi Produksi</h2>
+<a href="ai-final-review.html">AI Final Review</a>
+<a href="final-archive.html">Final Archive</a>
+<a href="publication.html">Publication Studio</a>
+<a href="video-editing-studio.html">Video Editing Studio</a>
+<a href="dashboard.html">Dashboard Utama</a>
+</section>
+
+</main>
+
+<script>
+const PROJECT_KEY="davdesign_production_requests";
+const REVIEW_KEY="davdesign_final_reviews";
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+}
+
+function element(tag,text,className){
+ const el=document.createElement(tag);
+ if(text!==undefined)el.textContent=text;
+ if(className)el.className=className;
+ return el;
+}
+
+function refreshData(){
+ const projects=read(PROJECT_KEY);
+ const reviews=read(REVIEW_KEY);
+
+ document.getElementById("totalProjects").textContent=projects.length;
+ document.getElementById("totalReviews").textContent=reviews.length;
+
+ document.getElementById("passedReviews").textContent=
+  reviews.filter(r=>r.decision==="Lulus QC").length;
+
+ document.getElementById("revisionReviews").textContent=
+  reviews.filter(r=>r.decision==="Perlu Revisi").length;
+
+ renderProjects(projects,reviews);
+ renderHistory(reviews);
+}
+
+function renderProjects(projects,reviews){
+ const area=document.getElementById("projectList");
+ area.innerHTML="";
+
+ if(!projects.length){
+  area.textContent="Belum ada proyek produksi.";
+  return;
+ }
+
+ projects.forEach(project=>{
+  const projectReviews=reviews
+   .filter(r=>r.production_id===project.id)
+   .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+
+  const latest=projectReviews[0];
+  const card=element("div",undefined,"review");
+
+  card.appendChild(element("h3",project.title||"Proyek tanpa nama"));
+
+  card.appendChild(element("p","ID Proyek: "+project.id));
+
+  if(!latest){
+   card.appendChild(element("p","Belum pernah diperiksa.","warn"));
+  }else{
+   const status=element(
+    "p",
+    "Pemeriksaan terakhir: "+latest.decision,
+    latest.decision==="Lulus QC"?"good":"warn"
+   );
+   card.appendChild(status);
+
+   card.appendChild(element(
+    "p",
+    "Tanggal: "+new Date(latest.created_at).toLocaleString("id-ID"),
+    "muted"
+   ));
+
+   card.appendChild(element(
+    "p",
+    "Pemeriksa: "+(latest.reviewer_id||"-"),
+    "muted"
+   ));
+  }
+
+  area.appendChild(card);
+ });
+}
+
+function renderHistory(reviews){
+ const area=document.getElementById("reviewHistory");
+ area.innerHTML="";
+
+ const latest=reviews.slice()
+  .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+  .slice(0,30);
+
+ if(!latest.length){
+  area.textContent="Belum ada riwayat pemeriksaan.";
+  return;
+ }
+
+ latest.forEach(review=>{
+  const card=element("div",undefined,"review");
+
+  card.appendChild(element(
+   "h3",
+   review.project_title||"Proyek"
+  ));
+
+  card.appendChild(element(
+   "p",
+   "ID Pemeriksaan: "+(review.id||"-")
+  ));
+
+  card.appendChild(element(
+   "p",
+   "ID Proyek: "+(review.production_id||"-")
+  ));
+
+  card.appendChild(element(
+   "p",
+   "Keputusan: "+review.decision,
+   review.decision==="Lulus QC"?"good":"warn"
+  ));
+
+  card.appendChild(element(
+   "p",
+   "Pemeriksa: "+(review.reviewer_id||"-"),
+   "muted"
+  ));
+
+  card.appendChild(element(
+   "p",
+   "Tanggal: "+new Date(review.created_at).toLocaleString("id-ID"),
+   "muted"
+  ));
+
+  if(review.notes){
+   card.appendChild(element("p","Catatan: "+review.notes));
+  }
+
+  area.appendChild(card);
+ });
+}
+
+refreshData();
+</script>
+</body>
+</html>
