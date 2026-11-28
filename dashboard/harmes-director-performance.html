@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Performance Center</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#071426;color:white;border:1px solid #40536b;border-radius:8px}
+textarea{min-height:85px}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.item,.stat{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;margin:10px 0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{margin:0}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR PERFORMANCE CENTER</h1>
+<p class="small">Pusat evaluasi kinerja direktur dan kepala delapan divisi DAVDESIGN.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+<a class="btn secondary" href="harmes-director-workload.html">Workload Monitor</a>
+<a class="btn secondary" href="harmes-director-evaluation.html">Director Evaluation</a>
+<a class="btn secondary" href="harmes-director-reports.html">Director Reports</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Evaluasi</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="small">Total evaluasi</span></div>
+<div class="stat"><strong id="average">0</strong><span class="small">Rata-rata skor</span></div>
+<div class="stat"><strong id="excellent">0</strong><span class="small">Skor 90 ke atas</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Buat Evaluasi Kinerja</h2>
+
+<label>Direktur penilai</label>
+<select id="director">
+<option>David - Direktur Utama</option>
+<option>Dika - Direktur</option>
+<option>Musa - Direktur</option>
+</select>
+
+<label>Nama karyawan atau kepala divisi</label>
+<select id="employee">
+<option>EMP-004 - Nara - Manajer Operasional</option>
+<option>EMP-005 - Bima - Kepala Riset</option>
+<option>EMP-009 - Alya - Kepala Cerita</option>
+<option>EMP-013 - Keira - Direktur Seni</option>
+<option>EMP-017 - Arka - Kepala Animasi</option>
+<option>EMP-022 - Rumi - Direktur Suara</option>
+<option>EMP-025 - Vero - Kepala Quality Control</option>
+<option>EMP-027 - Bagas - Manajer Bisnis</option>
+</select>
+
+<label>Divisi</label>
+<select id="division">
+<option>Direksi dan Operasional</option>
+<option>Riset dan Pengembangan</option>
+<option>Cerita dan Penulisan</option>
+<option>Desain dan Visual</option>
+<option>Animasi</option>
+<option>Suara dan Musik</option>
+<option>Quality Control</option>
+<option>Bisnis dan Publikasi</option>
+</select>
+
+<label>Aspek evaluasi</label>
+<select id="aspect">
+<option>Kualitas pekerjaan</option>
+<option>Produktivitas</option>
+<option>Ketepatan waktu</option>
+<option>Kepemimpinan</option>
+<option>Kerja sama tim</option>
+<option>Disiplin dan tanggung jawab</option>
+<option>Kinerja keseluruhan</option>
+</select>
+
+<label>Skor kinerja (0–100)</label>
+<input id="score" type="number" min="0" max="100" placeholder="Contoh: 85">
+
+<label>Kelebihan</label>
+<textarea id="strength" placeholder="Apa yang sudah dikerjakan dengan baik?"></textarea>
+
+<label>Kekurangan atau kendala</label>
+<textarea id="weakness" placeholder="Apa yang masih perlu diperbaiki?"></textarea>
+
+<label>Rekomendasi direktur</label>
+<textarea id="recommendation" placeholder="Tuliskan rekomendasi peningkatan kinerja..."></textarea>
+
+<label>Tanggal evaluasi</label>
+<input id="date" type="date">
+
+<button onclick="saveEvaluation()">SIMPAN EVALUASI</button>
+</div>
+
+<div class="panel">
+<h2>Riwayat Kinerja</h2>
+<div id="history" class="small">Belum ada evaluasi.</div>
+<button class="secondary" onclick="downloadReport()">UNDUH LAPORAN TXT</button>
+</div>
+</div>
+
+<script>
+const KEY="davdesign_harmes_director_performance_reviews";
+
+function read(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function saveEvaluation(){
+const scoreValue=document.getElementById("score").value;
+const score=Number(scoreValue);
+
+if(scoreValue.trim()===""||!Number.isInteger(score)||score<0||score>100){
+alert("Masukkan skor bilangan bulat antara 0 sampai 100.");
+return;
+}
+
+const data=read();
+data.push({
+id:"HMPE-"+Date.now(),
+director:document.getElementById("director").value,
+employee:document.getElementById("employee").value,
+division:document.getElementById("division").value,
+aspect:document.getElementById("aspect").value,
+score,
+strength:document.getElementById("strength").value.trim(),
+weakness:document.getElementById("weakness").value.trim(),
+recommendation:document.getElementById("recommendation").value.trim(),
+date:document.getElementById("date").value,
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(KEY,JSON.stringify(data));
+document.getElementById("score").value="";
+document.getElementById("strength").value="";
+document.getElementById("weakness").value="";
+document.getElementById("recommendation").value="";
+render();
+alert("Evaluasi berhasil disimpan di browser ini.");
+}
+
+function render(){
+const data=read().slice().reverse();
+const scores=data.map(x=>Number(x.score)||0);
+const average=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+
+document.getElementById("total").textContent=data.length;
+document.getElementById("average").textContent=average;
+document.getElementById("excellent").textContent=scores.filter(x=>x>=90).length;
+
+const area=document.getElementById("history");
+if(!data.length){
+area.textContent="Belum ada evaluasi.";
+return;
+}
+
+area.innerHTML=data.map(x=>`
+<div class="item">
+<h3>${safe(x.employee)}</h3>
+<p class="small">ID: ${safe(x.id)} | Tanggal: ${safe(x.date||"-")}</p>
+<p><b>Penilai:</b> ${safe(x.director)}</p>
+<p><b>Divisi:</b> ${safe(x.division)}</p>
+<p><b>Aspek:</b> ${safe(x.aspect)}</p>
+<p><b>Skor:</b> ${safe(x.score)}/100</p>
+<p><b>Kelebihan:</b> ${safe(x.strength||"-")}</p>
+<p><b>Kekurangan:</b> ${safe(x.weakness||"-")}</p>
+<p><b>Rekomendasi:</b> ${safe(x.recommendation||"-")}</p>
+</div>`).join("");
+}
+
+function downloadReport(){
+const data=read();
+if(!data.length){
+alert("Belum ada evaluasi.");
+return;
+}
+
+const content=data.map(x=>[
+"ID: "+x.id,
+"Penilai: "+x.director,
+"Karyawan: "+x.employee,
+"Divisi: "+x.division,
+"Aspek: "+x.aspect,
+"Skor: "+x.score+"/100",
+"Kelebihan: "+x.strength,
+"Kekurangan: "+x.weakness,
+"Rekomendasi: "+x.recommendation,
+"Tanggal: "+x.date,
+"-------------------------"
+].join("\n")).join("\n\n");
+
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="HARMES-DIRECTOR-PERFORMANCE.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
