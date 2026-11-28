@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Handoff Center - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{background:#071426;color:#fff;font-family:Arial,sans-serif;margin:0}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+label{display:block;margin:13px 0 7px;color:#d8e3f0}
+select,textarea,input{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:180px;resize:vertical}
+button{background:#d6ad60;color:#101827;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;margin:8px 5px 0 0;cursor:pointer}
+button.secondary{background:#29415d;color:white}
+.item{padding:13px;background:#071426;border-radius:9px;margin:10px 0;border:1px solid #29415d}
+.muted{color:#aebdd0;font-size:13px}
+.status{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES HANDOFF CENTER</h1>
+<p class="muted">Pusat penyerahan hasil pekerjaan antar divisi DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<h2>1. Pilih Proyek</h2>
+<select id="projectSelect">
+<option value="">Memuat proyek...</option>
+</select>
+
+<label>Pilih Divisi Tujuan</label>
+<select id="stageSelect">
+<option value="1">1. Riset dan Pengembangan</option>
+<option value="2">2. Cerita dan Penulisan</option>
+<option value="3">3. Desain dan Visual</option>
+<option value="4">4. Animasi</option>
+<option value="5">5. Suara dan Musik</option>
+<option value="6">6. Quality Control</option>
+<option value="7">7. Bisnis dan Publikasi</option>
+</select>
+<button onclick="prepareHandoff()">Siapkan Penyerahan</button>
+</div>
+
+<div class="panel">
+<h2>2. Hasil dari Divisi Sebelumnya</h2>
+<div id="previousResults" class="muted">Pilih proyek dan divisi tujuan terlebih dahulu.</div>
+</div>
+
+<div class="panel">
+<h2>3. Paket Penyerahan</h2>
+<textarea id="handoffText" placeholder="Paket penyerahan akan muncul di sini..."></textarea>
+<button onclick="copyHandoff()">Salin Paket Penyerahan</button>
+<button class="secondary" onclick="saveHandoff()">Simpan Riwayat Penyerahan</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>4. Riwayat Penyerahan</h2>
+<div id="history"></div>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const workflows=JSON.parse(localStorage.getItem("davdesign_harmes_workflows")||"[]");
+const outputs=JSON.parse(localStorage.getItem("davdesign_harmes_agent_outputs")||"[]");
+const handoffs=JSON.parse(localStorage.getItem("davdesign_harmes_handoffs")||"[]");
+
+const projectSelect=document.getElementById("projectSelect");
+const stageSelect=document.getElementById("stageSelect");
+
+workflows.forEach(w=>{
+ const option=document.createElement("option");
+ option.value=w.id;
+ option.textContent=w.project_title||w.title||w.id;
+ projectSelect.appendChild(option);
+});
+
+function getSelectedWorkflow(){
+ return workflows.find(w=>w.id===projectSelect.value);
+}
+
+function prepareHandoff(){
+ const workflow=getSelectedWorkflow();
+ const target=Number(stageSelect.value);
+ const results=document.getElementById("previousResults");
+ const text=document.getElementById("handoffText");
+
+ if(!workflow){
+  alert("Pilih proyek terlebih dahulu.");
+  return;
+ }
+
+ const stages=workflow.stages||[];
+ const previous=stages.filter(s=>Number(s.number)<target);
+ const relevant=outputs.filter(o=>o.workflow_id===workflow.id);
+
+ let content="";
+ let packageText="PAKET PENYERAHAN HARMES\n";
+ packageText+="PROYEK: "+(workflow.project_title||workflow.title||workflow.id)+"\n";
+ packageText+="DIVISI TUJUAN: "+(stages.find(s=>Number(s.number)===target)?.name||"Divisi "+target)+"\n\n";
+
+ if(previous.length===0){
+  content="<p>Ini merupakan tahap pertama. Belum ada hasil dari divisi sebelumnya.</p>";
+  packageText+="Belum ada hasil dari tahap sebelumnya.\n";
+ }else{
+  previous.forEach(stage=>{
+   const found=relevant.filter(o=>o.stage_name===stage.name);
+   content+="<div class='item'><b>"+escapeHTML(stage.name)+"</b><br>";
+   content+="Penanggung jawab: "+escapeHTML(stage.employee||"-")+"<br>";
+   if(found.length){
+    found.forEach(o=>{
+     content+="<p><b>"+escapeHTML(o.title||"Hasil pekerjaan")+"</b></p>";
+     content+="<p>"+escapeHTML(o.content||"Tidak ada uraian.")+"</p>";
+     if(o.file_link){
+      content+="<p><a href='"+safeURL(o.file_link)+"' target='_blank' rel='noopener'>Buka file hasil</a></p>";
+     }
+     packageText+="HASIL "+stage.name+"\n";
+     packageText+="Judul: "+(o.title||"-")+"\n";
+     packageText+="Isi: "+(o.content||"-")+"\n";
+     packageText+="File: "+(o.file_link||"-")+"\n\n";
+    });
+   }else{
+    content+="<span class='status'>Belum ada hasil yang diserahkan.</span>";
+    packageText+="HASIL "+stage.name+": Belum tersedia.\n\n";
+   }
+   content+="</div>";
+  });
+ }
+
+ packageText+="INSTRUKSI:\nGunakan hasil tahap sebelumnya sebagai bahan kerja. Periksa konsistensi proyek dan laporkan jika ada informasi yang kurang.";
+
+ results.innerHTML=content;
+ text.value=packageText;
+ document.getElementById("message").textContent="Paket penyerahan berhasil disiapkan. Periksa isinya sebelum diteruskan.";
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function safeURL(value){
+ try{
+  const url=new URL(value,location.href);
+  return ["http:","https:"].includes(url.protocol)?escapeHTML(url.href):"#";
+ }catch(e){return "#";}
+}
+
+function copyHandoff(){
+ const text=document.getElementById("handoffText").value;
+ if(!text){alert("Siapkan paket terlebih dahulu.");return;}
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(text).then(()=>{
+   document.getElementById("message").textContent="Paket berhasil disalin.";
+  }).catch(()=>fallbackCopy(text));
+ }else{fallbackCopy(text);}
+}
+
+function fallbackCopy(text){
+ const area=document.getElementById("handoffText");
+ area.focus();area.select();
+ try{
+  document.execCommand("copy");
+  document.getElementById("message").textContent="Silakan periksa apakah teks berhasil disalin.";
+ }catch(e){
+  document.getElementById("message").textContent="Salin teks secara manual dari kotak paket.";
+ }
+}
+
+function saveHandoff(){
+ const workflow=getSelectedWorkflow();
+ const text=document.getElementById("handoffText").value;
+ if(!workflow||!text){
+  alert("Pilih proyek dan siapkan paket terlebih dahulu.");
+  return;
+ }
+ const history=JSON.parse(localStorage.getItem("davdesign_harmes_handoffs")||"[]");
+ history.unshift({
+  id:"HAND-"+Date.now(),
+  workflow_id:workflow.id,
+  project_title:workflow.project_title||workflow.title||workflow.id,
+  target_stage:Number(stageSelect.value),
+  package:text,
+  created_at:new Date().toISOString()
+ });
+ localStorage.setItem("davdesign_harmes_handoffs",JSON.stringify(history));
+ document.getElementById("message").textContent="Riwayat penyerahan berhasil disimpan di browser ini.";
+ renderHistory();
+}
+
+function renderHistory(){
+ const history=JSON.parse(localStorage.getItem("davdesign_harmes_handoffs")||"[]");
+ const box=document.getElementById("history");
+ if(!history.length){
+  box.innerHTML="<p class='muted'>Belum ada riwayat penyerahan.</p>";
+  return;
+ }
+ box.innerHTML=history.map(h=>
+  "<div class='item'><b>"+escapeHTML(h.project_title)+"</b><br>"+
+  "<span class='muted'>ID: "+escapeHTML(h.id)+" | Tahap tujuan: "+h.target_stage+
+  " | "+new Date(h.created_at).toLocaleString("id-ID")+"</span></div>"
+ ).join("");
+}
+
+renderHistory();
+</script>
+</body>
+</html>
