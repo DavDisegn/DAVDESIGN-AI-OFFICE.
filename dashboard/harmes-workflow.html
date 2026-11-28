@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Workflow - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#d6b568}
+.panel{background:#10243c;padding:18px;border:1px solid #29415c;border-radius:12px;margin:16px 0}
+.item{background:#071426;padding:14px;border-radius:9px;margin:10px 0;border-left:4px solid #d6b568}
+select{width:100%;padding:11px;background:#071426;color:white;border:1px solid #405570;border-radius:7px;margin:8px 0}
+button{padding:10px 15px;border:0;border-radius:7px;background:#d6b568;color:#071426;font-weight:bold;cursor:pointer}
+.small{font-size:13px;color:#a9bacd}
+.status{color:#d6b568;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES WORKFLOW</h1>
+<p class="small">Sistem pengaturan tahapan produksi DAVDESIGN AI OFFICE</p>
+
+<div class="panel">
+<h2>Pilih Proyek</h2>
+<select id="projectSelect"></select>
+<button onclick="loadWorkflow()">BUAT ALUR PRODUKSI</button>
+</div>
+
+<div class="panel">
+<h2>9 Tahapan Produksi</h2>
+<div id="workflow">Pilih proyek terlebih dahulu.</div>
+</div>
+</div>
+
+<script>
+const PROJECT_KEY="davdesign_harmes_projects";
+const WORK_KEY="davdesign_harmes_workflows";
+
+const stages=[
+{ name:"Riset dan Pengembangan",employee:"EMP-005 Bima" },
+{ name:"Cerita dan Penulisan",employee:"EMP-009 Alya" },
+{ name:"Desain Karakter dan Lokasi",employee:"EMP-013 Keira" },
+{ name:"Storyboard",employee:"EMP-017 Arka" },
+{ name:"Produksi Animasi",employee:"EMP-017 Arka" },
+{ name:"Suara dan Musik",employee:"EMP-022 Rumi" },
+{ name:"Editing dan Subtitle",employee:"EMP-017 Arka" },
+{ name:"Quality Control",employee:"EMP-025 Vero" },
+{ name:"Publikasi dan Arsip",employee:"EMP-027 Bagas" }
+];
+
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch(e){return []}
+}
+
+function safe(v){
+return String(v||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function init(){
+const projects=read(PROJECT_KEY);
+const select=document.getElementById("projectSelect");
+
+if(!projects.length){
+select.innerHTML='<option value="">Belum ada proyek HARMES</option>';
+return;
+}
+
+select.innerHTML=projects.map(p=>
+`<option value="${safe(p.id)}">${safe(p.title)}</option>`
+).join("");
+}
+
+function loadWorkflow(){
+const id=document.getElementById("projectSelect").value;
+if(!id)return alert("Belum ada proyek.");
+
+const projects=read(PROJECT_KEY);
+const project=projects.find(p=>p.id===id);
+if(!project)return;
+
+const workflows=read(WORK_KEY);
+let workflow=workflows.find(w=>w.project_id===id);
+
+if(!workflow){
+workflow={
+id:"HWF-"+Date.now(),
+project_id:id,
+project_title:project.title,
+stages:stages.map((s,i)=>({
+number:i+1,
+name:s.name,
+employee:s.employee,
+status:"Menunggu"
+})),
+created_at:new Date().toISOString()
+};
+workflows.unshift(workflow);
+localStorage.setItem(WORK_KEY,JSON.stringify(workflows));
+}
+
+render(workflow);
+}
+
+function updateStatus(projectId,index,value){
+const workflows=read(WORK_KEY);
+const workflow=workflows.find(w=>w.project_id===projectId);
+if(!workflow)return;
+
+workflow.stages[index].status=value;
+localStorage.setItem(WORK_KEY,JSON.stringify(workflows));
+render(workflow);
+}
+
+function render(workflow){
+document.getElementById("workflow").innerHTML=
+`<h3>${safe(workflow.project_title)}</h3>`+
+workflow.stages.map((s,i)=>`
+<div class="item">
+<strong>${s.number}. ${safe(s.name)}</strong>
+<p class="small">Penanggung jawab: ${safe(s.employee)}</p>
+<p class="status">${safe(s.status)}</p>
+<select onchange="updateStatus('${safe(workflow.project_id)}',${i},this.value)">
+<option ${s.status==="Menunggu"?"selected":""}>Menunggu</option>
+<option ${s.status==="Sedang Dikerjakan"?"selected":""}>Sedang Dikerjakan</option>
+<option ${s.status==="Selesai"?"selected":""}>Selesai</option>
+</select>
+</div>`).join("");
+}
+
+init();
+</script>
+</body>
+</html>
