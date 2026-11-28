@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARMES Director Reports - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1,h2{color:#e5bd68}
+.panel{background:#10233b;border:1px solid #29415c;border-radius:13px;padding:18px;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat,.item{background:#071426;border:1px solid #29415c;border-radius:10px;padding:15px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:25px;color:#e5bd68}
+button,.btn{display:inline-block;padding:11px 15px;background:#d6ad59;color:#101827;border:0;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:4px}
+.secondary{background:#29415c;color:white}
+.small{font-size:13px;color:#aab8ca;line-height:1.6}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#e5eaf2}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES DIRECTOR REPORTS</h1>
+<p class="small">Pusat laporan manajemen DAVDESIGN AI OFFICE.</p>
+
+<div class="panel">
+<a class="btn secondary" href="harmes-director-command.html">Director Command</a>
+<a class="btn secondary" href="harmes-director-targets.html">Director Targets</a>
+<a class="btn secondary" href="harmes-director-evaluation.html">Director Evaluation</a>
+<a class="btn secondary" href="harmes-executive-dashboard.html">Executive Dashboard</a>
+<a class="btn secondary" href="harmes-control-center.html">Control Center</a>
+</div>
+
+<div class="panel">
+<h2>Ringkasan Perusahaan</h2>
+<div class="stats">
+<div class="stat"><strong id="commands">0</strong><span class="small">Instruksi direksi</span></div>
+<div class="stat"><strong id="strategies">0</strong><span class="small">Strategi</span></div>
+<div class="stat"><strong id="targets">0</strong><span class="small">Target divisi</span></div>
+<div class="stat"><strong id="approvals">0</strong><span class="small">Persetujuan</span></div>
+<div class="stat"><strong id="evaluations">0</strong><span class="small">Evaluasi</span></div>
+</div>
+<button onclick="generateReport()">BUAT LAPORAN TERBARU</button>
+<button class="secondary" onclick="downloadReport()">UNDUH LAPORAN TXT</button>
+<button class="secondary" onclick="window.print()">CETAK LAPORAN</button>
+</div>
+
+<div class="panel">
+<h2>Laporan Direksi</h2>
+<pre id="report">Tekan BUAT LAPORAN TERBARU untuk menyusun laporan.</pre>
+</div>
+</div>
+
+<script>
+const KEYS={
+commands:"davdesign_harmes_director_commands",
+strategies:"davdesign_harmes_director_strategies",
+targets:"davdesign_harmes_director_targets",
+approvals:"davdesign_harmes_director_approvals",
+evaluations:"davdesign_harmes_director_evaluations"
+};
+
+let currentReport="";
+
+function read(key){
+try{
+const d=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(d)?d:[];
+}catch(e){return []}
+}
+
+function generateReport(){
+const commands=read(KEYS.commands);
+const strategies=read(KEYS.strategies);
+const targets=read(KEYS.targets);
+const approvals=read(KEYS.approvals);
+const evaluations=read(KEYS.evaluations);
+
+document.getElementById("commands").textContent=commands.length;
+document.getElementById("strategies").textContent=strategies.length;
+document.getElementById("targets").textContent=targets.length;
+document.getElementById("approvals").textContent=approvals.length;
+document.getElementById("evaluations").textContent=evaluations.length;
+
+const lines=[
+"DAVDESIGN AI OFFICE",
+"LAPORAN RESMI DIREKSI HARMES",
+"====================================",
+"Tanggal laporan: "+new Date().toLocaleString("id-ID"),
+"",
+"1. RINGKASAN",
+"Instruksi direksi: "+commands.length,
+"Strategi: "+strategies.length,
+"Target divisi: "+targets.length,
+"Keputusan persetujuan: "+approvals.length,
+"Evaluasi: "+evaluations.length,
+"",
+"2. INSTRUKSI DIREKSI",
+...commands.map(x=>
+"- "+(x.title||"-")+" | "+(x.director_name||"-")+" | "+(x.priority||"-")+" | "+(x.status||"-")
+),
+"",
+"3. STRATEGI PERUSAHAAN",
+...strategies.map(x=>
+"- "+(x.title||"-")+" | "+(x.category||"-")+" | "+(x.status||"-")
+),
+"",
+"4. TARGET DIVISI",
+...targets.map(x=>
+"- "+(x.division||"-")+" | "+(x.title||"-")+" | "+(x.status||"-")+" | Tenggat: "+(x.deadline||"-")
+),
+"",
+"5. PERSETUJUAN DIREKSI",
+...approvals.map(x=>
+"- "+(x.title||"-")+" | "+(x.director_name||"-")+" | "+(x.status||"-")
+),
+"",
+"6. EVALUASI KINERJA",
+...evaluations.map(x=>
+"- "+(x.project||"-")+" | "+(x.division||"-")+" | Nilai: "+(x.score??"-")+"/100"
+),
+"",
+"====================================",
+"Catatan: Laporan disusun dari data browser yang tersedia."
+];
+
+currentReport=lines.join("\n");
+document.getElementById("report").textContent=currentReport;
+}
+
+function downloadReport(){
+if(!currentReport){
+alert("Buat laporan terlebih dahulu.");
+return;
+}
+const blob=new Blob([currentReport],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="DAVDESIGN-HARMES-DIRECTOR-REPORT.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+generateReport();
+</script>
+</body>
+</html>
