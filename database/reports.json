@@ -1,0 +1,21 @@
+
+[
+  {
+    "id": "RPT-001",
+    "employee_id": "EMP-001",
+    "task_id": "TASK-001",
+    "project_id": "PRJ-001",
+    "report_type": "Harian",
+    "report_date": "",
+    "work_summary": "",
+    "completed_work": [],
+    "ongoing_work": [],
+    "obstacles": [],
+    "next_plan": [],
+    "progress": 0,
+    "status": "Menunggu Pemeriksaan",
+    "reviewed_by": "",
+    "review_notes": "",
+    "created_at": ""
+  }
+]
