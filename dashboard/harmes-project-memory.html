@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HARMES Project Memory - DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+h1{color:#e5bd70}
+.panel{background:#10243d;border:1px solid #29415d;border-radius:13px;padding:18px;margin:16px 0}
+label{display:block;margin:13px 0 7px;color:#d8e3f0}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52677f;background:#071426;color:white}
+textarea{min-height:110px;resize:vertical}
+button{background:#d6ad60;color:#101827;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;margin:8px 5px 0 0;cursor:pointer}
+.secondary{background:#29415d;color:white}
+.entry{padding:14px;background:#071426;border:1px solid #29415d;border-radius:9px;margin:12px 0}
+.muted{color:#aebdd0;font-size:13px}
+.tag{color:#e5bd70;font-weight:bold}
+a{color:#e5bd70}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HARMES PROJECT MEMORY</h1>
+<p class="muted">Pusat memori, keputusan, arahan, dan riwayat setiap proyek DAVDESIGN.</p>
+
+<div class="panel">
+<h2>Tambah Catatan Proyek</h2>
+
+<label>Pilih Proyek</label>
+<select id="project">
+<option value="">Pilih proyek</option>
+</select>
+
+<label>Kategori Catatan</label>
+<select id="category">
+<option>Keputusan Penting</option>
+<option>Perubahan Ide</option>
+<option>Arahan Direktur</option>
+<option>Masalah Produksi</option>
+<option>Solusi</option>
+<option>Catatan Divisi</option>
+<option>Informasi Karakter</option>
+<option>Informasi Suara</option>
+<option>Lainnya</option>
+</select>
+
+<label>Judul Catatan</label>
+<input id="title" placeholder="Contoh: Desain karakter utama disetujui">
+
+<label>Isi Catatan</label>
+<textarea id="content" placeholder="Tuliskan informasi yang harus disimpan..."></textarea>
+
+<label>Nama Divisi atau Penanggung Jawab</label>
+<input id="owner" placeholder="Contoh: Desain dan Visual / Keira">
+
+<label>Tingkat Kepentingan</label>
+<select id="priority">
+<option>Normal</option>
+<option>Penting</option>
+<option>Sangat Penting</option>
+</select>
+
+<button onclick="saveMemory()">Simpan Memori</button>
+<div id="message" class="muted"></div>
+</div>
+
+<div class="panel">
+<h2>Cari Memori</h2>
+<input id="search" placeholder="Cari judul, isi, divisi, atau kategori..." oninput="render()">
+<label>Filter Proyek</label>
+<select id="filterProject" onchange="render()">
+<option value="">Semua Proyek</option>
+</select>
+<div id="memoryList"></div>
+</div>
+
+<div class="panel">
+<h2>Ekspor Memori</h2>
+<p class="muted">Unduh seluruh catatan agar dapat disimpan sebagai arsip proyek.</p>
+<button onclick="exportMemory()">Download JSON</button>
+<button class="secondary" onclick="exportText()">Download TXT</button>
+</div>
+
+<p><a href="harmes-control-center.html">← Kembali ke HARMES Control Center</a></p>
+</div>
+
+<script>
+const PROJECT_KEY="davdesign_harmes_workflows";
+const MEMORY_KEY="davdesign_harmes_project_memory";
+
+function getProjects(){
+ return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]");
+}
+function getMemories(){
+ return JSON.parse(localStorage.getItem(MEMORY_KEY)||"[]");
+}
+
+function loadProjects(){
+ const projects=getProjects();
+ const project=document.getElementById("project");
+ const filter=document.getElementById("filterProject");
+
+ projects.forEach(p=>{
+  const name=p.project_title||p.title||p.id;
+  const a=document.createElement("option");
+  a.value=p.id;a.textContent=name;project.appendChild(a);
+  const b=document.createElement("option");
+  b.value=p.id;b.textContent=name;filter.appendChild(b);
+ });
+}
+
+function saveMemory(){
+ const project=document.getElementById("project").value;
+ const title=document.getElementById("title").value.trim();
+ const content=document.getElementById("content").value.trim();
+
+ if(!project||!title||!content){
+  alert("Pilih proyek, isi judul, dan isi catatan.");
+  return;
+ }
+
+ const projects=getProjects();
+ const selected=projects.find(p=>p.id===project);
+ const memories=getMemories();
+
+ memories.unshift({
+  id:"MEM-"+Date.now(),
+  project_id:project,
+  project_title:selected?(selected.project_title||selected.title||selected.id):project,
+  category:document.getElementById("category").value,
+  title:title,
+  content:content,
+  owner:document.getElementById("owner").value.trim(),
+  priority:document.getElementById("priority").value,
+  created_at:new Date().toISOString()
+ });
+
+ localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));
+ document.getElementById("title").value="";
+ document.getElementById("content").value="";
+ document.getElementById("owner").value="";
+ document.getElementById("message").textContent="Memori proyek berhasil disimpan.";
+ render();
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const filter=document.getElementById("filterProject").value;
+ const list=getMemories().filter(m=>{
+  const text=[m.title,m.content,m.category,m.owner,m.project_title].join(" ").toLowerCase();
+  return text.includes(query)&&(!filter||m.project_id===filter);
+ });
+ const box=document.getElementById("memoryList");
+
+ if(!list.length){
+  box.innerHTML="<p class='muted'>Belum ada catatan yang cocok.</p>";
+  return;
+ }
+
+ box.innerHTML=list.map(m=>`
+  <div class="entry">
+   <div class="tag">${escapeHTML(m.category)} · ${escapeHTML(m.priority)}</div>
+   <h3>${escapeHTML(m.title)}</h3>
+   <p>${escapeHTML(m.content).replace(/\n/g,"<br>")}</p>
+   <p class="muted">Proyek: ${escapeHTML(m.project_title)}</p>
+   <p class="muted">Penanggung jawab: ${escapeHTML(m.owner||"-")}</p>
+   <p class="muted">${new Date(m.created_at).toLocaleString("id-ID")}</p>
+   <button class="secondary" onclick="deleteMemory('${m.id}')">Hapus Catatan</button>
+  </div>
+ `).join("");
+}
+
+function deleteMemory(id){
+ if(!confirm("Hapus catatan ini?"))return;
+ const memories=getMemories().filter(m=>m.id!==id);
+ localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));
+ render();
+}
+
+function downloadFile(name,content,type){
+ const blob=new Blob([content],{type:type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ URL.revokeObjectURL(url);
+}
+
+function exportMemory(){
+ downloadFile("DAVDESIGN-HARMES-MEMORY.json",JSON.stringify(getMemories(),null,2),"application/json");
+}
+
+function exportText(){
+ const text=getMemories().map(m=>
+ "PROYEK: "+m.project_title+
+ "\nKATEGORI: "+m.category+
+ "\nJUDUL: "+m.title+
+ "\nISI: "+m.content+
+ "\nPENANGGUNG JAWAB: "+m.owner+
+ "\nKEPENTINGAN: "+m.priority+
+ "\nTANGGAL: "+m.created_at+"\n\n--------------------\n"
+ ).join("\n");
+ downloadFile("DAVDESIGN-HARMES-MEMORY.txt",text,"text/plain");
+}
+
+loadProjects();
+render();
+</script>
+</body>
+</html>
