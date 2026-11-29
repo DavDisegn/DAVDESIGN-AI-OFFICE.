@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DAVDESIGN AI OFFICE — Ruang David</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#f4f6fa;
+ font-family:Arial,Helvetica,sans-serif
+}
+a{color:#e8b85d;text-decoration:none}
+main{max-width:850px;margin:auto;padding:16px}
+.top{margin-bottom:16px}
+.back{font-size:13px}
+.header{
+ background:#192538;border:1px solid #806b35;
+ border-radius:15px;padding:20px;margin-top:16px
+}
+.identity{display:flex;align-items:center;gap:14px}
+.avatar{
+ width:60px;height:60px;border-radius:16px;
+ display:grid;place-items:center;flex-shrink:0;
+ background:linear-gradient(135deg,#f5d58c,#d69a3e);
+ color:#172033;font-size:30px;font-weight:900
+}
+h1{font-size:22px;margin:0 0 8px;color:#e8b85d}
+h2{font-size:17px;color:#e8b85d;margin:0 0 14px}
+.name{font-size:19px;font-weight:bold}
+.meta{font-size:12px;color:#aab6c8;line-height:1.8;margin-top:13px}
+.panel{
+ background:#192538;border:1px solid rgba(255,255,255,.1);
+ border-radius:15px;padding:18px;margin-top:15px
+}
+textarea{
+ width:100%;min-height:210px;padding:14px;
+ border:1px solid #8996a8;border-radius:10px;
+ background:#fff;color:#111;font:15px Arial;
+ resize:vertical;line-height:1.6
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:9px;background:#e8b85d;
+ color:#172033;font-weight:bold;font-size:15px
+}
+.hint{font-size:12px;color:#aab6c8;line-height:1.6}
+.history-item{
+ padding:13px 0;border-bottom:1px solid #34445a;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.6;font-size:14px
+}
+.history-item:last-child{border-bottom:0}
+.date{display:block;color:#aab6c8;font-size:11px;margin-top:8px}
+.empty{font-size:13px;color:#aab6c8}
+.status{font-size:12px;color:#aab6c8;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+
+<div class="top">
+<a class="back" href="dashboard.html">← Kembali ke Kantor Utama</a>
+</div>
+
+<section class="header">
+<div class="identity">
+<div class="avatar">D</div>
+<div>
+<h1>RUANG DIREKTUR UTAMA</h1>
+<div class="name">David</div>
+<div class="hint">Direktur Utama DAVDESIGN AI OFFICE</div>
+</div>
+</div>
+<div class="meta">
+ID Karyawan: EMP-001<br>
+Jabatan: Direktur Utama<br>
+Divisi: Direksi dan Operasional
+</div>
+</section>
+
+<section class="panel">
+<h2>Berikan Perintah kepada David</h2>
+<p class="hint">
+Tuliskan pekerjaan yang ingin Anda buat. Anda boleh langsung
+memasukkan nama karakter, dialog, dan latar sekaligus.
+</p>
+
+<textarea id="command" placeholder="David, tolong buatkan animasi berikut:
+
+David: Hallo Jeck
+Jeck: Hallo juga, Pit
+
+LATAR: Di jalan
+
+Gunakan karakter dan latar yang sudah ada di bank aset."></textarea>
+
+<button id="saveCommand">Simpan Perintah</button>
+
+<div class="status" id="status">
+Perintah akan disimpan di browser ini.
+</div>
+</section>
+
+<section class="panel">
+<h2>Riwayat Perintah</h2>
+<div id="history">
+<div class="empty">Belum ada instruksi.</div>
+</div>
+</section>
+
+</main>
+
+<script>
+const KEY="davdesign_david_instructions";
+
+function getInstructions(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function saveInstructions(data){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function renderHistory(){
+ const area=document.getElementById("history");
+ const items=getInstructions();
+
+ area.innerHTML="";
+
+ if(items.length===0){
+  area.innerHTML='<div class="empty">Belum ada instruksi.</div>';
+  return;
+ }
+
+ items.slice().reverse().forEach(item=>{
+  const box=document.createElement("div");
+  box.className="history-item";
+
+  const content=document.createElement("div");
+  content.textContent=item.text||"";
+
+  const date=document.createElement("span");
+  date.className="date";
+  date.textContent=item.date
+   ?new Date(item.date).toLocaleString("id-ID")
+   :"";
+
+  box.append(content,date);
+  area.appendChild(box);
+ });
+}
+
+document.getElementById("saveCommand").addEventListener("click",()=>{
+ const input=document.getElementById("command");
+ const status=document.getElementById("status");
+ const text=input.value.trim();
+
+ if(!text){
+  status.textContent="Silakan tulis perintah terlebih dahulu.";
+  return;
+ }
+
+ const items=getInstructions();
+
+ items.push({
+  text:text,
+  date:new Date().toISOString()
+ });
+
+ try{
+  saveInstructions(items);
+  input.value="";
+  renderHistory();
+  status.textContent="Perintah berhasil disimpan di browser ini.";
+ }catch(e){
+  status.textContent="Penyimpanan gagal. Periksa ruang penyimpanan browser.";
+ }
+});
+
+renderHistory();
+</script>
+</body>
+</html>
