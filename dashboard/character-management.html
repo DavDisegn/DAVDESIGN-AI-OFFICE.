@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Desain Karakter - DAVDESIGN AI OFFICE</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#172840;--gold:#e8bd65;--text:#f4f6fa;--muted:#aab7c8;--line:#2b4059;--red:#ff7777;--green:#73d6a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{padding:18px 16px;background:#0c192a;border-bottom:1px solid var(--line)}
+header a{color:var(--gold);text-decoration:none;font-size:14px}
+header h1{font-size:22px;margin:12px 0 4px}
+header p,.muted{color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:17px;margin:0 0 12px;color:var(--gold)}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#172438;border-radius:8px;font-size:13px;color:#dce5ef;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.stat{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--gold)}
+.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:#d9e1eb;margin-bottom:5px}
+input,select,textarea{width:100%;background:#091625;border:1px solid var(--line);border-radius:9px;color:white;padding:11px;font:inherit;font-size:14px}
+textarea{min-height:85px;resize:vertical}
+input[type=file]{padding:8px;font-size:12px}
+button{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;cursor:pointer;font-size:13px}
+.primary{background:var(--gold);color:#172033}
+.secondary{background:#263c57;color:white}
+.danger{background:#572b35;color:#ffd9df}
+.success{background:#174b3a;color:#d9ffeb}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.preview-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.preview-box{background:#091625;border:1px dashed #49617d;border-radius:10px;padding:8px;min-width:0}
+.preview-box img{width:100%;height:150px;object-fit:contain;border-radius:7px;background:#07111f;display:block}
+.preview-box small{display:block;color:var(--muted);margin-top:5px}
+.list-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.list-tools input{flex:1;min-width:160px}
+.character-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.character{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.character h3{margin:0 0 5px;font-size:16px}
+.character p{margin:4px 0;font-size:12px;color:#d2dbe7;overflow-wrap:anywhere}
+.character-images{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.character-images img{width:100%;height:115px;object-fit:contain;background:#091625;border-radius:8px}
+.image-placeholder{height:115px;background:#091625;border-radius:8px;display:grid;place-items:center;color:#71839a;font-size:11px;text-align:center;padding:5px}
+.status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;margin:3px 0 7px}
+.locked{background:#174b3a;color:#a9f0c8}
+.unlocked{background:#59441c;color:#ffe2a0}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.history-item{border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}
+small.hint{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+@media(max-width:650px){.grid,.character-list{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:9px 4px}.stat strong{font-size:20px}.preview-box img{height:125px}}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← KEMBALI KE DASHBOARD</a>
+<h1>Bank Desain Karakter</h1>
+<p>Kelola identitas, gambar, pakaian, kepribadian, dan suara setiap karakter.</p>
+</header>
+
+<main>
+<div class="notice">
+<strong>Catatan penyimpanan:</strong> Profil dan gambar disimpan di browser/perangkat ini. Belum tersinkron otomatis ke cloud atau perangkat lain. Jangan hapus data situs Safari jika ingin mempertahankan gambar yang tersimpan.
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="totalCount">0</strong><span>Total karakter</span></div>
+<div class="stat"><strong id="lockedCount">0</strong><span>Identitas terkunci</span></div>
+<div class="stat"><strong id="unlockedCount">0</strong><span>Belum terkunci</span></div>
+</div>
+
+<section class="panel">
+<h2 id="formTitle">Tambah Karakter Baru</h2>
+<div class="notice">Isi profil karakter dengan lengkap. Setelah identitas dikunci, perubahan profil hanya bisa dilakukan setelah membuka kunci dengan persetujuan pemilik.</div>
+
+<form id="characterForm">
+<input type="hidden" id="editingId">
+<div class="grid">
+<div class="field">
+<label for="name">Nama karakter *</label>
+<input id="name" required placeholder="Contoh: Amin">
+</div>
+<div class="field">
+<label for="role">Peran karakter</label>
+<input id="role" placeholder="Contoh: Tokoh utama">
+</div>
+<div class="field">
+<label for="gender">Jenis kelamin</label>
+<select id="gender"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option><option>Lainnya</option></select>
+</div>
+<div class="field">
+<label for="model">Gaya visual</label>
+<select id="model"><option value="3D">3D</option><option value="2D">2D</option><option value="Realistis">Realistis</option><option value="Kartun">Kartun</option></select>
+</div>
+<div class="field full">
+<label for="appearance">Ciri wajah, rambut, dan bentuk tubuh *</label>
+<textarea id="appearance" required placeholder="Jelaskan bentuk wajah, warna kulit, rambut, mata, tinggi, dan ciri tubuh."></textarea>
+</div>
+<div class="field full">
+<label for="clothes">Pakaian dan warna khas *</label>
+<textarea id="clothes" required placeholder="Contoh: Selalu memakai baju putih dan celana hitam."></textarea>
+</div>
+<div class="field">
+<label for="accessories">Aksesori</label>
+<input id="accessories" placeholder="Contoh: Kacamata, jam tangan">
+</div>
+<div class="field">
+<label for="visualSignature">Ciri visual khusus</label>
+<input id="visualSignature" placeholder="Ciri yang mudah dikenali">
+</div>
+<div class="field full">
+<label for="personality">Kepribadian dan gaya bicara</label>
+<textarea id="personality" placeholder="Contoh: Ramah, tegas, suka bercanda."></textarea>
+</div>
+
+<div class="field full">
+<h2 style="margin:8px 0 0">Gambar Referensi Karakter</h2>
+<p class="muted">Unggah gambar wajah dan gambar seluruh tubuh/pakaian. Gambar akan disimpan di penyimpanan browser.</p>
+</div>
+<div class="field">
+<label for="faceImage">Upload gambar wajah</label>
+<input type="file" id="faceImage" accept="image/*">
+<small class="hint">Gunakan foto wajah yang jelas.</small>
+</div>
+<div class="field">
+<label for="bodyImage">Upload gambar tubuh dan pakaian</label>
+<input type="file" id="bodyImage" accept="image/*">
+<small class="hint">Gunakan gambar yang memperlihatkan pakaian dan bentuk tubuh.</small>
+</div>
+<div class="field full">
+<div class="preview-wrap">
+<div class="preview-box"><img id="facePreview" alt="Pratinjau wajah" hidden><div id="faceEmpty" class="image-placeholder">Pratinjau wajah belum tersedia</div><small>Gambar wajah</small></div>
+<div class="preview-box"><img id="bodyPreview" alt="Pratinjau tubuh" hidden><div id="bodyEmpty" class="image-placeholder">Pratinjau tubuh belum tersedia</div><small>Gambar tubuh dan pakaian</small></div>
+</div>
+</div>
+<div class="field full">
+<label for="referenceImage">URL gambar referensi tambahan (opsional)</label>
+<input id="referenceImage" type="url" placeholder="https://...">
+</div>
+
+<div class="field full">
+<h2 style="margin:8px 0 0">Identitas Suara</h2>
+</div>
+<div class="field">
+<label for="voiceLanguage">Bahasa suara</label>
+<select id="voiceLanguage"><option value="Indonesia">Indonesia</option><option value="Jawa-Indonesia">Jawa-Indonesia</option><option value="Jawa">Jawa</option><option value="Inggris">Inggris</option><option value="Lainnya">Lainnya</option></select>
+</div>
+<div class="field">
+<label for="voiceDialect">Dialek / logat</label>
+<input id="voiceDialect" placeholder="Contoh: Jawa Timur">
+</div>
+<div class="field full">
+<label for="languageNotes">Catatan pengucapan</label>
+<textarea id="languageNotes" placeholder="Contoh: Bahasa Indonesia dengan sedikit logat Jawa."></textarea>
+</div>
+<div class="field">
+<label for="voiceId">Voice ID</label>
+<input id="voiceId" placeholder="ID suara dari penyedia TTS">
+</div>
+<div class="field">
+<label for="voiceDescription">Deskripsi suara</label>
+<input id="voiceDescription" placeholder="Contoh: Pria dewasa, hangat, tegas">
+</div>
+<div class="field full">
+<label for="voiceFile">URL contoh suara (opsional)</label>
+<input id="voiceFile" type="url" placeholder="https://...">
+</div>
+</div>
+<div class="buttons">
+<button class="primary" type="submit" id="saveButton">SIMPAN KARAKTER</button>
+<button class="secondary" type="button" id="cancelButton">BATAL / KOSONGKAN</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Daftar Karakter</h2>
+<div class="list-tools">
+<input id="searchInput" placeholder="Cari nama karakter...">
+<select id="filterSelect" style="max-width:170px"><option value="all">Semua karakter</option><option value="locked">Terkunci</option><option value="unlocked">Belum terkunci</option></select>
+</div>
+<div id="characterList" class="character-list"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const CHARACTER_KEY = "davdesign_character_identity";
+const LEGACY_KEY = "davdesign_characters";
+const DB_NAME = "davdesign_character_bank";
+const DB_VERSION = 1;
+const STORE_NAME = "images";
+
+let characters = [];
+let db = null;
+let facePreviewUrl = null;
+let bodyPreviewUrl = null;
+let currentFaceBlob = null;
+let currentBodyBlob = null;
+let currentFaceChanged = false;
+let currentBodyChanged = false;
+
+const $ = id => document.getElementById(id);
+
+function readArray(key){
+  try{
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  }catch(e){return [];}
+}
+
+function saveCharacters(){
+  localStorage.setItem(CHARACTER_KEY, JSON.stringify(characters));
+}
+
+function makeId(){
+  const used = characters.map(c => String(c.id || ""));
+  let n = 1;
+  while(used.includes("CHAR-" + String(n).padStart(3,"0"))) n++;
+  return "CHAR-" + String(n).padStart(3,"0");
+}
+
+function getValue(c, snake, camel){
+  return c[snake] ?? c[camel] ?? "";
+}
+
+function normalizeCharacter(c){
+  return {
+    ...c,
+    id: c.id || c.character_id || makeId(),
+    name: c.name || "",
+    role: c.role || "",
+    gender: c.gender || "",
+    model: c.model || "3D",
+    appearance: c.appearance || "",
+    clothes: c.clothes || "",
+    accessories: getValue(c,"accessories","accessories"),
+    visual_signature: getValue(c,"visual_signature","visualSignature"),
+    personality: c.personality || "",
+    reference_image: getValue(c,"reference_image","referenceImage"),
+    voice_language: getValue(c,"voice_language","voiceLanguage") || "Indonesia",
+    voice_dialect: getValue(c,"voice_dialect","voiceDialect"),
+    language_notes: getValue(c,"language_notes","languageNotes"),
+    voice_id: getValue(c,"voice_id","voiceId"),
+    voice_description: getValue(c,"voice_description","voiceDescription"),
+    voice_file: getValue(c,"voice_file","voiceFile"),
+    identity_locked: Boolean(c.identity_locked ?? c.identityLocked),
+    identity_snapshot: c.identity_snapshot ?? c.identitySnapshot ?? null,
+    identity_history: Array.isArray(c.identity_history) ? c.identity_history : (Array.isArray(c.identityHistory) ? c.identityHistory : []),
+    face_image_id: c.face_image_id || "",
+    body_image_id: c.body_image_id || ""
+  };
+}
+
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("Browser tidak mendukung penyimpanan gambar."));return;}
+    const request = indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if(!database.objectStoreNames.contains(STORE_NAME)){
+        database.createObjectStore(STORE_NAME,{keyPath:"id"});
+      }
+    };
+    request.onsuccess = () => {db=request.result;resolve(db);};
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function getImageRecord(id){
+  return new Promise((resolve,reject)=>{
+    if(!db){resolve(null);return;}
+    const tx = db.transaction(STORE_NAME,"readonly");
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function putImageRecord(record){
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(STORE_NAME,"readwrite");
+    tx.objectStore(STORE_NAME).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+function deleteImageRecord(id){
+  return new Promise(resolve=>{
+    if(!db){resolve();return;}
+    const tx = db.transaction(STORE_NAME,"readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+}
+
+function profileSnapshot(c){
+  return {
+    name:c.name, role:c.role, gender:c.gender, model:c.model,
+    appearance:c.appearance, clothes:c.clothes, accessories:c.accessories,
+    visual_signature:c.visual_signature, personality:c.personality,
+    reference_image:c.reference_image, face_image_id:c.face_image_id,
+    body_image_id:c.body_image_id, voice_language:c.voice_language,
+    voice_dialect:c.voice_dialect, language_notes:c.language_notes,
+    voice_id:c.voice_id, voice_description:c.voice_description,
+    voice_file:c.voice_file
+  };
+}
+
+function addHistory(c,action,before,after){
+  if(!Array.isArray(c.identity_history)) c.identity_history=[];
+  c.identity_history.push({
+    date:new Date().toISOString(),
+    action,
+    before:before || null,
+    after:after || null
+  });
+}
+
+function setPreview(which,blob){
+  const img = which==="face" ? $("facePreview") : $("bodyPreview");
+  const empty = which==="face" ? $("faceEmpty") : $("bodyEmpty");
+  const oldUrl = which==="face" ? facePreviewUrl : bodyPreviewUrl;
+  if(oldUrl) URL.revokeObjectURL(oldUrl);
+  if(which==="face") facePreviewUrl=null; else bodyPreviewUrl=null;
+  if(blob){
+    const url=URL.createObjectURL(blob);
+    if(which==="face") facePreviewUrl=url; else bodyPreviewUrl=url;
+    img.src=url; img.hidden=false; empty.hidden=true;
+  }else{
+    img.removeAttribute("src"); img.hidden=true; empty.hidden=false;
+  }
+}
+
+async function loadSavedPreviews(characterId){
+  const record=await getImageRecord(characterId);
+  currentFaceBlob=record?.face || null;
+  currentBodyBlob=record?.body || null;
+  currentFaceChanged=false;
+  currentBodyChanged=false;
+  setPreview("face",currentFaceBlob);
+  setPreview("body",currentBodyBlob);
+}
+
+function resetForm(){
+  $("characterForm").reset();
+  $("editingId").value="";
+  $("formTitle").textContent="Tambah Karakter Baru";
+  $("saveButton").textContent="SIMPAN KARAKTER";
+  $("voiceLanguage").value="Indonesia";
+  currentFaceBlob=null; currentBodyBlob=null;
+  currentFaceChanged=false; currentBodyChanged=false;
+  $("faceImage").value=""; $("bodyImage").value="";
+  setPreview("face",null); setPreview("body",null);
+}
+
+function fillForm(c){
+  $("editingId").value=c.id;
+  $("name").value=c.name;
+  $("role").value=c.role;
+  $("gender").value=c.gender;
+  $("model").value=c.model;
+  $("appearance").value=c.appearance;
+  $("clothes").value=c.clothes;
+  $("accessories").value=c.accessories;
+  $("visualSignature").value=c.visual_signature;
+  $("personality").value=c.personality;
+  $("referenceImage").value=c.reference_image;
+  $("voiceLanguage").value=c.voice_language || "Indonesia";
+  $("voiceDialect").value=c.voice_dialect;
+  $("languageNotes").value=c.language_notes;
+  $("voiceId").value=c.voice_id;
+  $("voiceDescription").value=c.voice_description;
+  $("voiceFile").value=c.voice_file;
+  $("formTitle").textContent="Edit Karakter: "+c.name;
+  $("saveButton").textContent="SIMPAN PERUBAHAN";
+}
+
+function collectForm(){
+  return {
+    name:$("name").value.trim(),
+    role:$("role").value.trim(),
+    gender:$("gender").value,
+    model:$("model").value,
+    appearance:$("appearance").value.trim(),
+    clothes:$("clothes").value.trim(),
+    accessories:$("accessories").value.trim(),
+    visual_signature:$("visualSignature").value.trim(),
+    personality:$("personality").value.trim(),
+    reference_image:$("referenceImage").value.trim(),
+    voice_language:$("voiceLanguage").value,
+    voice_dialect:$("voiceDialect").value.trim(),
+    language_notes:$("languageNotes").value.trim(),
+    voice_id:$("voiceId").value.trim(),
+    voice_description:$("voiceDescription").value.trim(),
+    voice_file:$("voiceFile").value.trim()
+  };
+}
+
+$("faceImage").addEventListener("change",e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Pilih file gambar.");e.target.value="";return;}
+  currentFaceBlob=file;currentFaceChanged=true;setPreview("face",file);
+});
+$("bodyImage").addEventListener("change",e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Pilih file gambar.");e.target.value="";return;}
+  currentBodyBlob=file;currentBodyChanged=true;setPreview("body",file);
+});
+
+$("characterForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const data=collectForm();
+  if(!data.name || !data.appearance || !data.clothes){
+    alert("Nama, ciri fisik, dan pakaian wajib diisi.");return;
+  }
+  const editingId=$("editingId").value;
+  const existing=editingId ? characters.find(c=>c.id===editingId) : null;
+  if(editingId && !existing){alert("Karakter tidak ditemukan. Muat ulang halaman.");return;}
+  if(existing?.identity_locked){alert("Identitas terkunci. Buka kunci terlebih dahulu.");return;}
+
+  const duplicateName=characters.some(c=>c.id!==editingId && c.name.toLowerCase()===data.name.toLowerCase());
+  if(duplicateName){alert("Nama karakter sudah digunakan.");return;}
+  if(data.voice_id){
+    const duplicateVoice=characters.some(c=>c.id!==editingId && c.voice_id && c.voice_id.toLowerCase()===data.voice_id.toLowerCase());
+    if(duplicateVoice){alert("Voice ID sudah digunakan karakter lain.");return;}
+  }
+
+  const id=existing ? existing.id : makeId();
+  const oldSnapshot=existing ? profileSnapshot(existing) : null;
+  const faceId=currentFaceBlob ? id : "";
+  const bodyId=currentBodyBlob ? id : "";
+
+  try{
+    if(currentFaceChanged || currentBodyChanged || !existing){
+      if(currentFaceBlob || currentBodyBlob){
+        const oldRecord=await getImageRecord(id);
+        await putImageRecord({
+          id,
+          face:currentFaceChanged ? currentFaceBlob : (oldRecord?.face || null),
+          body:currentBodyChanged ? currentBodyBlob : (oldRecord?.body || null)
+        });
+      }else if(existing){
+        const oldRecord=await getImageRecord(id);
+        if(oldRecord) await putImageRecord({...oldRecord,face:null,body:null});
+      }
+    }
+
+    const record={
+      ...(existing || {}),
+      ...data,
+      id,
+      face_image_id:currentFaceBlob ? id : "",
+      body_image_id:currentBodyBlob ? id : "",
+      updated_at:new Date().toISOString()
+    };
+
+    if(existing){
+      const index=characters.findIndex(c=>c.id===id);
+      record.identity_locked=false;
+      record.identity_snapshot=null;
+      record.identity_history=existing.identity_history || [];
+      addHistory(record,"Profil karakter diperbarui",oldSnapshot,profileSnapshot(record));
+      characters[index]=record;
+    }else{
+      record.created_at=new Date().toISOString();
+      record.identity_locked=false;
+      record.identity_snapshot=null;
+      record.identity_history=[];
+      addHistory(record,"Karakter dibuat",null,profileSnapshot(record));
+      characters.push(record);
+    }
+
+    saveCharacters();
+    resetForm();
+    await render();
+    alert("Karakter berhasil disimpan di perangkat ini.");
+  }catch(error){
+    console.error(error);
+    alert("Gagal menyimpan gambar. Coba gunakan gambar yang lebih kecil atau format JPG/PNG.");
+  }
+});
+
+async function startEdit(id){
+  const c=characters.find(x=>x.id===id);
+  if(!c)return;
+  if(c.identity_locked){alert("Karakter terkunci. Buka kunci terlebih dahulu.");return;}
+  fillForm(c);
+  await loadSavedPreviews(id);
+  $("characterForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function toggleLock(id){
+  const c=characters.find(x=>x.id===id);
+  if(!c)return;
+  if(c.identity_locked){
+    if(!confirm("Buka kunci identitas "+c.name+"? Perubahan profil akan diizinkan."))return;
+    c.identity_locked=false;
+    c.identity_snapshot=null;
+    addHistory(c,"Identitas dibuka",null,null);
+  }else{
+    if(!c.appearance || !c.clothes){alert("Lengkapi ciri fisik dan pakaian sebelum mengunci.");return;}
+    if(!confirm("Kunci identitas "+c.name+"? Desain karakter ini akan dijadikan acuan tetap."))return;
+    c.identity_locked=true;
+    c.identity_snapshot=profileSnapshot(c);
+    addHistory(c,"Identitas dikunci",null,c.identity_snapshot);
+  }
+  saveCharacters();
+  render();
+}
+
+async function deleteCharacter(id){
+  const c=characters.find(x=>x.id===id);
+  if(!c)return;
+  if(c.identity_locked){alert("Buka kunci identitas sebelum menghapus karakter.");return;}
+  if(!confirm("Hapus karakter "+c.name+" beserta gambar tersimpannya?"))return;
+  characters=characters.filter(x=>x.id!==id);
+  saveCharacters();
+  await deleteImageRecord(id);
+  await render();
+}
+
+function showHistory(id){
+  const c=characters.find(x=>x.id===id);
+  if(!c)return;
+  const history=c.identity_history || [];
+  if(!history.length){alert("Belum ada riwayat perubahan.");return;}
+  const lines=history.slice().reverse().map(item=>{
+    const date=item.date ? new Date(item.date).toLocaleString("id-ID") : "-";
+    return date+" — "+(item.action || "Perubahan");
+  });
+  alert("RIWAYAT "+c.name+"\n\n"+lines.join("\n"));
+}
+
+function safeText(value){
+  return String(value ?? "");
+}
+
+async function render(){
+  $("totalCount").textContent=characters.length;
+  $("lockedCount").textContent=characters.filter(c=>c.identity_locked).length;
+  $("unlockedCount").textContent=characters.filter(c=>!c.identity_locked).length;
+
+  const query=$("searchInput").value.trim().toLowerCase();
+  const filter=$("filterSelect").value;
+  const list=characters.filter(c=>{
+    const matches=(c.name+" "+c.role).toLowerCase().includes(query);
+    const status=filter==="all" || (filter==="locked" && c.identity_locked) || (filter==="unlocked" && !c.identity_locked);
+    return matches && status;
+  });
+  const container=$("characterList");
+  container.innerHTML="";
+  if(!list.length){
+    container.innerHTML='<div class="empty" style="grid-column:1/-1">Belum ada karakter yang cocok. Tambahkan karakter melalui formulir di atas.</div>';
+    return;
+  }
+
+  for(const c of list){
+    const card=document.createElement("article");
+    card.className="character";
+    const title=document.createElement("h3");
+    title.textContent=c.name;
+    const status=document.createElement("span");
+    status.className="status "+(c.identity_locked?"locked":"unlocked");
+    status.textContent=c.identity_locked?"IDENTITAS TERKUNCI":"BELUM TERKUNCI";
+    const role=document.createElement("p");role.textContent="Peran: "+(c.role||"-")+" | Gaya: "+(c.model||"-");
+    const appearance=document.createElement("p");appearance.textContent="Ciri fisik: "+(c.appearance||"-");
+    const clothes=document.createElement("p");clothes.textContent="Pakaian: "+(c.clothes||"-");
+    const voice=document.createElement("p");voice.textContent="Suara: "+(c.voice_language||"-")+" | "+(c.voice_dialect||"-")+" | Voice ID: "+(c.voice_id||"Belum diisi");
+    const images=document.createElement("div");images.className="character-images";
+    const faceHolder=document.createElement("div");
+    const bodyHolder=document.createElement("div");
+    const facePlaceholder=document.createElement("div");facePlaceholder.className="image-placeholder";facePlaceholder.textContent="Gambar wajah belum diunggah";
+    const bodyPlaceholder=document.createElement("div");bodyPlaceholder.className="image-placeholder";bodyPlaceholder.textContent="Gambar tubuh belum diunggah";
+    faceHolder.appendChild(facePlaceholder);bodyHolder.appendChild(bodyPlaceholder);
+    images.append(faceHolder,bodyHolder);
+
+    try{
+      const record=await getImageRecord(c.id);
+      if(record?.face){
+        const img=document.createElement("img");img.alt="Wajah "+c.name;img.src=URL.createObjectURL(record.face);
+        img.onload=()=>URL.revokeObjectURL(img.src);
+        faceHolder.replaceChildren(img);
+      }
+      if(record?.body){
+        const img=document.createElement("img");img.alt="Tubuh "+c.name;img.src=URL.createObjectURL(record.body);
+        img.onload=()=>URL.revokeObjectURL(img.src);
+        bodyHolder.replaceChildren(img);
+      }
+    }catch(err){console.warn("Gambar karakter tidak dapat dibaca",err);}
+
+    const actions=document.createElement("div");actions.className="buttons";
+    const edit=document.createElement("button");edit.className="secondary";edit.textContent="EDIT";edit.disabled=!!c.identity_locked;edit.onclick=()=>startEdit(c.id);
+    const lock=document.createElement("button");lock.className=c.identity_locked?"success":"primary";lock.textContent=c.identity_locked?"BUKA KUNCI":"KUNCI IDENTITAS";lock.onclick=()=>toggleLock(c.id);
+    const history=document.createElement("button");history.className="secondary";history.textContent="RIWAYAT";history.onclick=()=>showHistory(c.id);
+    const del=document.createElement("button");del.className="danger";del.textContent="HAPUS";del.disabled=!!c.identity_locked;del.onclick=()=>deleteCharacter(c.id);
+    actions.append(edit,lock,history,del);
+
+    card.append(title,status,role,appearance,clothes,voice,images);
+    if(c.reference_image){
+      const link=document.createElement("a");link.href=c.reference_image;link.target="_blank";link.rel="noopener";link.textContent="Buka gambar referensi tambahan";link.style.color="var(--gold)";link.style.fontSize="12px";card.append(link);
+    }
+    card.append(actions);
+    container.append(card);
+  }
+}
+
+$("cancelButton").addEventListener("click",resetForm);
+$("searchInput").addEventListener("input",render);
+$("filterSelect").addEventListener("change",render);
+
+async function initialize(){
+  try{
+    await openDatabase();
+  }catch(error){
+    console.error(error);
+    alert("Penyimpanan gambar browser tidak tersedia. Profil teks tetap bisa digunakan, tetapi upload gambar mungkin tidak tersimpan.");
+  }
+
+  let stored=readArray(CHARACTER_KEY);
+  if(!stored.length){
+    const legacy=readArray(LEGACY_KEY);
+    if(legacy.length){
+      stored=legacy;
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify(legacy));
+    }
+  }
+  characters=stored.map(normalizeCharacter);
+  saveCharacters();
+  await render();
+}
+initialize();
+</script>
+</body>
+</html>
