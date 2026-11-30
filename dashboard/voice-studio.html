@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DAVDESIGN VOICE STUDIO</title>
+<style>
+:root{--bg:#101827;--panel:#19283d;--panel2:#22344c;--gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{padding:18px;background:#131f31;border-bottom:1px solid var(--line)}
+header a{color:var(--gold);text-decoration:none;font-size:13px}
+header h1{font-size:23px;margin:12px 0 4px}
+header p{font-size:12px;color:var(--muted);margin:0}
+main{max-width:1000px;margin:auto;padding:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:15px}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+.notice{background:#26354a;border-left:3px solid var(--gold);padding:12px;border-radius:8px;font-size:12px;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+input,select{width:100%;padding:11px;background:#091625;color:white;border:1px solid var(--line);border-radius:9px;font-size:14px}
+.voice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.voice{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.voice.active{border:2px solid var(--gold);background:#30415a}
+.voice h3{font-size:16px;margin:0 0 4px;color:white}
+.voice p{font-size:12px;color:var(--muted);margin:4px 0}
+.voice button,.primary,.secondary{border:0;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:bold;cursor:pointer}
+.voice button{background:#344c68;color:white;margin-top:8px}
+.voice.active button,.primary{background:var(--gold);color:#172033}
+.secondary{background:#30445e;color:white}
+.selected{font-size:13px;padding:12px;background:#091625;border-radius:9px;margin:10px 0}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+small{color:var(--muted);font-size:11px}
+@media(max-width:600px){.voice-list{grid-template-columns:1fr}.tools{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<a href="character-management.html">← KEMBALI KE BANK KARAKTER</a>
+<h1>🎙️ DAVDESIGN VOICE STUDIO</h1>
+<p>Perpustakaan suara resmi Gemini untuk identitas suara karakter animasi.</p>
+</header>
+<main>
+<section class="panel">
+<h2>Pilih Identitas Suara</h2>
+<div class="notice">
+Pilih suara yang paling cocok untuk karakter Anda. Setiap suara mempunyai Voice ID tetap. Setelah dipilih, simpan pilihan ini dan gunakan untuk karakter. David tidak boleh mengganti suara yang sudah Anda tetapkan.
+<br><br>
+Tahap ini menyimpan pilihan suara di perangkat. Pembuatan dan pemutaran audio Gemini akan dihubungkan melalui Worker pada tahap berikutnya.
+</div>
+<div class="tools">
+<input id="search" placeholder="Cari nama suara...">
+<select id="gender">
+<option value="Semua">Semua jenis suara</option>
+<option value="Laki-laki">Laki-laki</option>
+<option value="Perempuan">Perempuan</option>
+</select>
+</div>
+<div id="voiceList" class="voice-list"></div>
+</section>
+<section class="panel">
+<h2>Suara yang Dipilih</h2>
+<div class="selected" id="selectedInfo">Belum ada suara yang dipilih.</div>
+<label for="characterName"><small>Nama karakter yang akan menggunakan suara ini (opsional)</small></label>
+<input id="characterName" placeholder="Contoh: Jeck David">
+<div class="buttons">
+<button class="primary" id="save">SIMPAN PILIHAN SUARA</button>
+<button class="secondary" id="clear">BATALKAN PILIHAN</button>
+</div>
+<p class="notice" id="status">Pilihan suara akan disimpan di penyimpanan browser perangkat ini.</p>
+</section>
+</main>
+<script>
+"use strict";
+const STORAGE_KEY="davdesign_selected_voice";
+const voices=[
+["Achernar","Perempuan","Lembut"],
+["Achird","Laki-laki","Ramah"],
+["Algenib","Laki-laki","Serak"],
+["Algieba","Laki-laki","Halus"],
+["Alnilam","Laki-laki","Tegas"],
+["Aoede","Perempuan","Ringan"],
+["Autonoe","Perempuan","Cerah"],
+["Callirrhoe","Perempuan","Santai"],
+["Charon","Laki-laki","Informatif"],
+["Despina","Perempuan","Halus"],
+["Enceladus","Laki-laki","Berdesah"],
+["Erinome","Perempuan","Jelas"],
+["Fenrir","Laki-laki","Antusias"],
+["Gacrux","Perempuan","Dewasa"],
+["Iapetus","Laki-laki","Jelas"],
+["Kore","Perempuan","Tegas"],
+["Laomedeia","Perempuan","Riang"],
+["Leda","Perempuan","Muda"],
+["Orus","Laki-laki","Tegas"],
+["Puck","Laki-laki","Ceria"],
+["Pulcherrima","Perempuan","Spontan"],
+["Rasalgethi","Laki-laki","Informatif"],
+["Sadachbia","Laki-laki","Bersemangat"],
+["Sadaltager","Laki-laki","Berpengetahuan"],
+["Schedar","Laki-laki","Tenang dan stabil"],
+["Sulafat","Perempuan","Hangat"],
+["Umbriel","Laki-laki","Santai"],
+["Vindemiatrix","Perempuan","Lembut"],
+["Zephyr","Perempuan","Ceria"],
+["Zubenelgenubi","Laki-laki","Kasual"]
+];
+let selected=null;
+function loadSaved(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(data && data.voice_id) selected=data;
+ }catch(e){}
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const g=document.getElementById("gender").value;
+ const list=document.getElementById("voiceList");
+ list.replaceChildren();
+ const filtered=voices.filter(v=>
+  (v[0]+" "+v[1]+" "+v[2]).toLowerCase().includes(q) &&
+  (g==="Semua"||v[1]===g)
+ );
+ filtered.forEach(v=>{
+  const card=document.createElement("article");
+  card.className="voice"+(selected?.voice_id===v[0]?" active":"");
+  const title=document.createElement("h3");
+  title.textContent=v[0];
+  const gender=document.createElement("p");
+  gender.textContent="Jenis suara: "+v[1];
+  const desc=document.createElement("p");
+  desc.textContent="Karakter suara: "+v[2];
+  const btn=document.createElement("button");
+  btn.textContent=selected?.voice_id===v[0]?"SUDAH DIPILIH":"PILIH SUARA";
+  btn.onclick=()=>{
+   selected={
+    provider:"Gemini",
+    voice_id:v[0],
+    gender:v[1],
+    description:v[2]
+   };
+   updateSelected();
+   render();
+  };
+  card.append(title,gender,desc,btn);
+  list.append(card);
+ });
+ if(!filtered.length){
+  const empty=document.createElement("p");
+  empty.textContent="Suara tidak ditemukan.";
+  list.append(empty);
+ }
+}
+function updateSelected(){
+ const box=document.getElementById("selectedInfo");
+ if(!selected){
+  box.textContent="Belum ada suara yang dipilih.";
+  return;
+ }
+ box.textContent=
+  "Penyedia: Gemini | Voice ID: "+selected.voice_id+
+  " | Jenis: "+selected.gender+
+  " | Karakter: "+selected.description;
+}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("gender").addEventListener("change",render);
+document.getElementById("save").addEventListener("click",()=>{
+ if(!selected){
+  alert("Pilih salah satu suara terlebih dahulu.");
+  return;
+ }
+ selected.character_name=document.getElementById("characterName").value.trim();
+ selected.saved_at=new Date().toISOString();
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(selected));
+ document.getElementById("status").textContent=
+  "Pilihan tersimpan: "+selected.voice_id+
+  ". Selanjutnya pilihan ini dapat digunakan di Bank Karakter.";
+ alert("Pilihan suara berhasil disimpan.");
+});
+document.getElementById("clear").addEventListener("click",()=>{
+ selected=null;
+ localStorage.removeItem(STORAGE_KEY);
+ document.getElementById("characterName").value="";
+ updateSelected();
+ document.getElementById("status").textContent="Pilihan suara dibatalkan.";
+ render();
+});
+loadSaved();
+updateSelected();
+render();
+</script>
+</body>
+</html>
