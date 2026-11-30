@@ -1,0 +1,856 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>DAVDESIGN AI Animation Engine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:20px}
+.panel{background:#10233b;border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:18px;margin:15px 0}
+h1,h2,h3{color:#d8b443}
+label{display:block;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #52647a;background:#071426;color:#fff;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 16px;background:#c9a227;color:#111;font-weight:bold;cursor:pointer;margin:8px 5px 5px 0}
+button.secondary{background:#294664;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.muted{color:#aebaca;font-size:13px;line-height:1.6}
+.result{background:#091a2e;border-radius:9px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.status{color:#63d69a;font-size:13px}
+.warning{color:#ffcb75}
+a{color:#e1bd4e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f2;font-size:12px}
+.badge{display:inline-block;padding:5px 8px;background:#183b58;border-radius:6px;color:#f1cf67;font-size:11px;margin:3px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<h1>DAVDESIGN AI ANIMATION ENGINE</h1>
+<p class="muted">Pusat persiapan paket animasi, identitas karakter, gerakan adegan, suara, dan pengiriman ke backend AI video.</p>
+<p class="status">● Animation Engine Workspace</p>
+<p class="muted">Pembuatan video sungguhan tetap memerlukan backend dan layanan AI video yang terhubung.</p>
+</section>
+
+<section class="panel">
+<h2>1. Pilih Proyek</h2>
+<label>Proyek Produksi</label>
+<select id="project"><option value="">Pilih proyek</option></select>
+<div id="projectInfo" class="muted"></div>
+<div id="directorInfo" class="result muted">Pilih proyek untuk melihat instruksi AI Director.</div>
+</section>
+
+<section class="panel">
+<h2>2. Pengaturan Produksi dari Ruang David</h2>
+<p class="muted">Gaya animasi, kualitas video, frame rate, dan rasio video diambil otomatis dari proyek yang dibuat di Ruang David. Pengaturan tidak perlu diisi ulang di sini.</p>
+<div id="productionSettings" class="result muted">Pilih proyek untuk melihat pengaturan video.</div>
+</section>
+
+<section class="panel">
+<h2>3. Identitas Karakter Resmi</h2>
+<div id="characterStatus" class="muted">Pilih proyek untuk memeriksa karakter.</div>
+<div id="characterList"></div>
+</section>
+
+<section class="panel">
+<h2>4. Backend AI</h2>
+<label>Alamat Backend HTTPS</label>
+<input id="backendUrl" type="url" value="https://davdesign-ai-backend.akunquetsz.workers.dev/api/animation/jobs" placeholder="https://nama-worker.akunquetsz.workers.dev/api/animation/jobs">
+<p class="muted">Backend harus menerima POST JSON dan mengizinkan koneksi dari GitHub Pages melalui CORS.</p>
+<label>Token sementara (opsional)</label>
+<input id="backendToken" type="password" autocomplete="off" placeholder="Token backend">
+<p class="muted">Token tidak disimpan di localStorage. Jangan menaruh API key rahasia di kode publik GitHub.</p>
+</section>
+
+<section class="panel">
+<h2>5. Referensi Visual</h2>
+<label>Link Gambar Referensi Tambahan</label>
+<input id="referenceImage" type="url" placeholder="https://...">
+<label>Link Video Referensi Gerakan</label>
+<input id="referenceVideo" type="url" placeholder="https://...">
+<label>Instruksi Visual Tambahan</label>
+<textarea id="visualNotes" placeholder="Pertahankan wajah, pakaian, warna rambut, proporsi, dan identitas karakter di seluruh adegan."></textarea>
+</section>
+
+<section class="panel">
+<h2>6. Data Storyboard dan Gerakan</h2>
+<div id="motionList" class="muted">Pilih proyek untuk melihat instruksi gerakan.</div>
+</section>
+
+<section class="panel">
+<h2>7. Paket Pekerjaan Animasi</h2>
+<button id="prepare">Siapkan Paket Animasi</button>
+<button id="download" class="secondary" disabled>Unduh JSON</button>
+<button id="send" disabled>Kirim ke Backend AI</button>
+<div id="jobPreview" class="result muted">Paket belum dibuat.</div>
+<div id="sendResult" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>8. Hasil Video dari Backend</h2>
+<p class="muted">Jika backend mengembalikan tautan video yang valid, hasilnya akan disimpan agar dapat diimpor ke Video Editing Studio.</p>
+<div id="videoResults"></div>
+</section>
+
+<section class="panel">
+<h2>9. Riwayat Pengiriman</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>Navigasi Produksi</h2>
+<p><a href="ai-director.html">AI Director</a></p>
+<p><a href="scriptwriter.html">Scriptwriter</a></p>
+<p><a href="storyboard-studio.html">Storyboard Studio</a></p>
+<p><a href="characters.html">Database Karakter</a></p>
+<p><a href="character-management.html">Manajer Karakter</a></p>
+<p><a href="voice-sound-studio.html">Voice & Sound Studio</a></p>
+<p><a href="video-editing-studio.html">Video Editing Studio</a></p>
+<p><a href="ai-final-review.html">AI Final Review</a></p>
+<p><a href="dashboard.html">Dashboard</a></p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const KEYS={
+ projects:"davdesign_production_requests",
+ characters:"davdesign_character_identity",
+ voices:"davdesign_character_voices",
+ storyboards:"davdesign_storyboards",
+ motions:"davdesign_character_motions",
+ jobs:"davdesign_animation_engine_jobs",
+ animations:"davdesign_animation_productions"
+};
+
+const $=id=>document.getElementById(id);
+let currentJob=null;
+
+function read(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return []}
+}
+
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function validUrl(value){
+ if(!value)return false;
+ try{
+  const u=new URL(value);
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch(e){return false}
+}
+
+function project(){
+ return read(KEYS.projects).find(p=>p.id===$("project").value);
+}
+
+function characters(){
+ return read(KEYS.characters);
+}
+
+function voices(){
+ return read(KEYS.voices);
+}
+
+function motions(){
+ return read(KEYS.motions).filter(m=>
+  m.production_id===$("project").value
+ );
+}
+
+function storyboards(){
+ return read(KEYS.storyboards).filter(s=>
+  s.production_id===$("project").value
+ );
+}
+
+function addOption(select,value,label){
+ const o=document.createElement("option");
+ o.value=value;
+ o.textContent=label;
+ select.appendChild(o);
+}
+
+function loadProjects(){
+ const select=$("project");
+ select.replaceChildren();
+ addOption(select,"","Pilih proyek");
+
+ read(KEYS.projects).forEach(p=>{
+  addOption(select,p.id,(p.id||"")+" — "+(p.title||p.name||"Tanpa judul"));
+ });
+}
+
+function findCharacter(id){
+ return characters().find(c=>c.id===id);
+}
+
+function voiceFor(id,snapshot){
+ const c=findCharacter(id)||{};
+ const snap=snapshot||{};
+ const v=voices().find(x=>x.character_id===id)||{};
+
+ return {
+  voice_id:snap.voice_id||v.voice_id||c.voice_id||"",
+  voice_language:snap.voice_language||v.voice_language||c.voice_language||"Indonesia",
+  voice_dialect:snap.voice_dialect||v.voice_dialect||c.voice_dialect||"Netral",
+  voice_description:snap.voice_description||v.description||c.voice_description||"",
+  audio_file:snap.audio_file||v.audio_file||c.voice_file||""
+ };
+}
+
+/* Snapshot storyboard menjadi sumber utama identitas karakter. */
+function characterSnapshot(motion){
+ const snap=motion.character_identity||{};
+ const c=findCharacter(motion.character_id)||{};
+ const voice=voiceFor(motion.character_id,snap);
+
+ return {
+  id:snap.id||c.id||motion.character_id,
+  name:snap.name||c.name||motion.character_name||"Karakter",
+  role:snap.role||c.role||"",
+  gender:snap.gender||c.gender||"",
+  model:snap.model||c.model||"",
+  appearance:snap.appearance||c.appearance||"",
+  clothes:snap.clothes||c.clothes||"",
+  accessories:snap.accessories||c.accessories||"",
+  visual_signature:snap.visual_signature||c.visual_signature||"",
+  personality:snap.personality||c.personality||"",
+  reference_image:snap.reference_image||c.reference_image||"",
+  identity_locked:typeof snap.identity_locked==="boolean"
+   ?snap.identity_locked:!!c.identity_locked,
+  voice:{
+   voice_id:voice.voice_id,
+   language:voice.voice_language,
+   dialect:voice.voice_dialect,
+   description:voice.voice_description,
+   audio_file:voice.audio_file
+  }
+ };
+}
+
+function loadProject(){
+ const p=project();
+
+ $("projectInfo").textContent=p?
+  "Judul: "+(p.title||"-")+
+  " | Jenis: "+(p.story_type||"Cerita")+
+  " | Gaya: "+(p.animation||p.style||"Belum diatur")+
+  " | Durasi: "+(p.duration||"-"):
+  "Pilih proyek terlebih dahulu.";
+
+ $("productionSettings").textContent=p?
+  "Gaya: "+(p.animation||p.style||"Belum diatur")+
+  " | Kualitas: "+(p.quality||p.video_quality||"1080p")+
+  " | Frame rate: "+(p.fps||p.frame_rate||"24 FPS")+
+  " | Rasio: "+(p.ratio||p.aspect_ratio||"16:9"):
+  "Pilih proyek untuk melihat pengaturan video.";
+
+ if(p){
+  $("directorInfo").textContent=
+   "Mode karakter: "+(p.character_selection_mode||"Belum ditentukan")+
+   " | Instruksi pemilihan: "+(p.character_selection_instruction||"Tidak ada")+
+   " | Serial: "+(p.series_title||"Tidak ada")+
+   " | Episode: "+(p.episode_number||"-");
+ }else{
+  $("directorInfo").textContent="Pilih proyek untuk melihat instruksi AI Director.";
+ }
+
+ currentJob=null;
+ $("download").disabled=true;
+ $("send").disabled=true;
+ $("jobPreview").textContent="Paket belum dibuat.";
+ $("sendResult").textContent="";
+
+ showCharacters();
+ showMotions();
+ renderHistory();
+ renderVideoResults();
+}
+
+function showCharacters(){
+ const area=$("characterList");
+ area.replaceChildren();
+
+ const projectMotions=motions();
+ const ids=[...new Set(projectMotions.map(m=>m.character_id).filter(Boolean))];
+
+ $("characterStatus").textContent=
+  ids.length+" karakter digunakan dalam instruksi gerakan proyek ini.";
+
+ if(!ids.length){
+  $("characterStatus").textContent=
+   "Belum ada karakter yang digunakan dalam storyboard proyek ini.";
+  return;
+ }
+
+ ids.forEach(id=>{
+  const motion=projectMotions.find(m=>m.character_id===id);
+  const snap=characterSnapshot(motion);
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("strong");
+  title.textContent=snap.name+" ("+id+")";
+
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   "Peran: "+(snap.role||"-")+
+   " | Model: "+(snap.model||"-")+
+   " | Identitas: "+(snap.identity_locked?"Terkunci":"Belum terkunci")+
+   " | Voice ID: "+(snap.voice.voice_id||"Belum diisi")+
+   " | Bahasa: "+snap.voice.language+
+   " | Dialek: "+snap.voice.dialect;
+
+  card.append(title,detail);
+  area.appendChild(card);
+ });
+}
+
+function showMotions(){
+ const area=$("motionList");
+ area.replaceChildren();
+
+ if(!$("project").value){
+  area.textContent="Pilih proyek terlebih dahulu.";
+  return;
+ }
+
+ const list=motions();
+ const scenes=storyboards();
+
+ if(!list.length){
+  area.textContent="Belum ada instruksi gerakan. Buat adegan di Storyboard Studio terlebih dahulu.";
+  return;
+ }
+
+ list.forEach(m=>{
+  const scene=scenes.find(s=>s.id===m.storyboard_id)||{};
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("strong");
+  title.textContent=
+   (m.scene||("Adegan "+(scene.number||"")))+
+   " — "+(m.character_name||m.character_id||"Karakter");
+
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=
+   "Lokasi: "+(m.location||scene.location||"-")+
+   "\nVisual: "+(m.visual||scene.visual||"-")+
+   "\nKamera: "+(m.camera||scene.camera||"-")+
+   "\nGerakan kamera: "+(m.camera_motion||scene.camera_motion||"-")+
+   "\nMulut: "+(m.mouth||"-")+
+   "\nLip-sync: "+(m.lip_sync||"-")+
+   "\nEkspresi: "+(m.face||"-")+
+   "\nKepala: "+(m.head||"-")+
+   "\nTangan: "+(m.hands||"-")+
+   "\nTubuh: "+(m.body||"-")+
+   "\nKecepatan: "+(m.speed||"-")+
+   "\nDialog: "+(m.dialogue||"-");
+
+  card.append(title,detail);
+  area.appendChild(card);
+ });
+}
+
+function buildJob(){
+ const p=project();
+
+ if(!p){
+  alert("Pilih proyek terlebih dahulu.");
+  return;
+ }
+
+ const motionList=motions();
+ const sceneList=storyboards();
+
+ if(!motionList.length){
+  alert("Belum ada instruksi gerakan. Buat storyboard terlebih dahulu.");
+  return;
+ }
+
+ const extraImage=$("referenceImage").value.trim();
+ const extraVideo=$("referenceVideo").value.trim();
+
+ if((extraImage&&!validUrl(extraImage))||
+    (extraVideo&&!validUrl(extraVideo))){
+  alert("Periksa kembali link referensi visual.");
+  return;
+ }
+
+ const usedIds=[...new Set(motionList.map(m=>m.character_id).filter(Boolean))];
+
+ if(!usedIds.length){
+  alert("Instruksi gerakan belum memiliki karakter.");
+  return;
+ }
+
+ const missing=usedIds.filter(id=>!findCharacter(id));
+
+ if(missing.length){
+  alert("Karakter berikut tidak ditemukan di database resmi: "+missing.join(", "));
+  return;
+ }
+
+ const profiles=usedIds.map(id=>{
+  const motion=motionList.find(m=>m.character_id===id);
+  return characterSnapshot(motion);
+ });
+
+ const missingVoice=profiles.filter(c=>!c.voice.voice_id);
+
+ if(missingVoice.length){
+  alert(
+   "Karakter berikut belum memiliki Voice ID: "+
+   missingVoice.map(c=>c.name).join(", ")+
+   ". Lengkapi Voice ID di Manajer Karakter atau Voice & Sound Studio terlebih dahulu."
+  );
+  return;
+ }
+
+ /* Voice ID yang sama boleh dipakai oleh beberapa karakter. */
+
+ const scenes=sceneList.map(s=>{
+  const sceneMotions=motionList.filter(m=>m.storyboard_id===s.id);
+
+  return {
+   storyboard_id:s.id,
+   number:s.number,
+   title:s.title,
+   location:s.location||"",
+   visual:s.visual||"",
+   visual_notes:s.visual_notes||"",
+   camera:s.camera||"",
+   camera_motion:s.camera_motion||"",
+   duration:Number(s.duration)||5,
+   character_ids:s.character_ids||[],
+   character_snapshots:s.character_snapshots||[],
+   dialogue:s.dialogue||"",
+   character_motions:sceneMotions.map(formatMotion)
+  };
+ });
+
+ const orphanMotions=motionList.filter(m=>
+  !m.storyboard_id||!sceneList.some(s=>s.id===m.storyboard_id)
+ );
+
+ currentJob={
+  job_id:"AIJOB-"+Date.now(),
+
+  project:{
+   id:p.id,
+   title:p.title||"",
+   idea:p.idea||"",
+   story_type:p.story_type||"Cerita",
+   series_title:p.series_title||"",
+   episode_number:p.episode_number||"",
+   continuity_notes:p.continuity_notes||"",
+   style:p.style||"",
+   duration:p.duration||"",
+   language:p.language||"",
+   production_language:p.production_language||p.language||"",
+   audience:p.audience||"",
+   notes:p.notes||"",
+   character_selection_mode:p.character_selection_mode||"",
+   character_selection_instruction:p.character_selection_instruction||"",
+   character_ids:p.character_ids||[],
+   character_count:p.character_count||0,
+   character_identity_rule:p.character_identity_rule||"Pertahankan identitas karakter sesuai snapshot."
+  },
+
+  engine:{
+   provider:"custom",
+   animation_type:p.animation||p.style||"Animasi 3D",
+   resolution:p.quality||p.video_quality||"1080p",
+   fps:Number(String(p.fps||p.frame_rate||"24").replace(/[^0-9]/g,""))||24,
+   aspect_ratio:p.ratio||p.aspect_ratio||"16:9"
+  },
+
+  character_profiles:profiles,
+  scenes:scenes,
+
+  /* Tetap sertakan daftar gerakan di tingkat paket untuk kompatibilitas backend lama. */
+  character_motions:motionList.map(formatMotion),
+  unlinked_character_motions:orphanMotions.map(formatMotion),
+
+  references:{
+   extra_image:extraImage,
+   motion_video:extraVideo
+  },
+
+  visual_instructions:$("visualNotes").value.trim(),
+
+  identity_rules:{
+   use_storyboard_snapshots:true,
+   preserve_face:true,
+   preserve_body_proportions:true,
+   preserve_clothing:true,
+   preserve_colors:true,
+   preserve_personality:true,
+   preserve_voice_id:true,
+   allow_identity_changes:false,
+   instruction:"Gunakan snapshot identitas karakter dari storyboard sebagai acuan utama. Jangan mengubah wajah, tubuh, pakaian, warna, kepribadian, atau Voice ID antaradegan dan antar-episode tanpa persetujuan pengguna."
+  },
+
+  status:"Paket Siap Dikirim",
+  created_at:new Date().toISOString()
+ };
+
+ $("jobPreview").replaceChildren();
+
+ const heading=document.createElement("strong");
+ heading.textContent="Paket berhasil disiapkan: "+currentJob.job_id;
+
+ const summary=document.createElement("p");
+ summary.className="muted";
+ summary.textContent=
+  scenes.length+" adegan | "+
+  profiles.length+" karakter | "+
+  motionList.length+" instruksi gerakan.";
+
+ const detail=document.createElement("pre");
+ detail.textContent=JSON.stringify(currentJob,null,2);
+
+ $("jobPreview").append(heading,summary,detail);
+
+ $("download").disabled=false;
+ $("send").disabled=false;
+ $("sendResult").textContent="";
+}
+
+function formatMotion(m){
+ const scene=storyboards().find(s=>s.id===m.storyboard_id)||{};
+ const identity=characterSnapshot(m);
+
+ return {
+  motion_id:m.id||"",
+  storyboard_id:m.storyboard_id||"",
+  production_id:m.production_id||"",
+  script_id:m.script_id||"",
+  scene_number:scene.number||"",
+  scene_title:scene.title||m.scene||"",
+  scene:m.scene||"",
+  location:m.location||scene.location||"",
+  visual:m.visual||scene.visual||"",
+  visual_notes:scene.visual_notes||"",
+  camera:m.camera||scene.camera||"",
+  camera_motion:m.camera_motion||scene.camera_motion||"",
+  duration:Number(m.duration)||Number(scene.duration)||5,
+
+  character_id:m.character_id,
+  character_name:identity.name,
+  character_identity:identity,
+
+  voice_id:identity.voice.voice_id,
+  voice_language:identity.voice.language,
+  voice_dialect:identity.voice.dialect,
+  voice_description:identity.voice.description,
+  dialogue_audio:m.audio||m.audio_file||identity.voice.audio_file||"",
+
+  mouth:m.mouth||"",
+  lip_sync:m.lip_sync||"",
+  hands:m.hands||"",
+  body:m.body||"",
+  face:m.face||"",
+  head:m.head||"",
+  speed:m.speed||"",
+  dialogue:m.dialogue||"",
+  animation_prompt:m.prompt||""
+ };
+}
+
+function downloadJob(){
+ if(!currentJob)return;
+
+ const blob=new Blob(
+  [JSON.stringify(currentJob,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=currentJob.job_id+".json";
+ link.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function findVideoUrl(data){
+ const candidates=[
+  "video_url","video_link","output_url","download_url",
+  "result_url","asset_url","video","output"
+ ];
+
+ function scan(value,path){
+  if(!value)return "";
+
+  if(typeof value==="string"){
+   const key=path.split(".").pop().toLowerCase();
+   const videoContext=/video|output|result|media|asset/i.test(path);
+
+   if((candidates.includes(key)||(key==="url"&&videoContext))&&validUrl(value)){
+    return value;
+   }
+   return "";
+  }
+
+  if(Array.isArray(value)){
+   for(const item of value){
+    const found=scan(item,path);
+    if(found)return found;
+   }
+   return "";
+  }
+
+  if(typeof value==="object"){
+   for(const key of candidates){
+    if(typeof value[key]==="string"&&validUrl(value[key]))return value[key];
+   }
+   for(const key of Object.keys(value)){
+    const found=scan(value[key],path+"."+key);
+    if(found)return found;
+   }
+  }
+  return "";
+ }
+
+ return scan(data,"response");
+}
+
+function saveAnimationResult(job,videoUrl,backendData){
+ const data=read(KEYS.animations);
+ const existing=data.find(item=>item.engine_job_id===job.job_id);
+ const firstScene=job.scenes[0]||{};
+ const firstMotion=job.character_motions[0]||{};
+
+ if(existing){
+  if(videoUrl)existing.video_link=videoUrl;
+  existing.status=videoUrl?"Video Selesai":"Menunggu Hasil Backend";
+  existing.backend_response=JSON.stringify(backendData).slice(0,2000);
+  existing.updated_at=new Date().toISOString();
+  save(KEYS.animations,data);
+  return existing;
+ }
+
+ const item={
+  id:"ANM-"+Date.now(),
+  engine_job_id:job.job_id,
+  production_id:job.project.id,
+  project_title:job.project.title,
+  storyboard_id:firstScene.storyboard_id||"",
+  scene_title:firstScene.title||job.project.title||"Produksi AI",
+  model:job.engine.animation_type,
+  visual_style:job.project.style||"",
+  duration:Number(firstMotion.duration)||Number(job.project.duration)||5,
+  format:job.engine.aspect_ratio,
+  prompt:job.character_motions.map(m=>m.animation_prompt||"").join("\n\n"),
+  video_link:videoUrl||"",
+  status:videoUrl?"Video Selesai":"Menunggu Hasil Backend",
+  backend_response:JSON.stringify(backendData).slice(0,2000),
+  created_at:new Date().toISOString(),
+  updated_at:new Date().toISOString()
+ };
+
+ data.push(item);
+ save(KEYS.animations,data);
+ return item;
+}
+
+async function sendJob(){
+ if(!currentJob)return;
+
+ const endpoint=$("backendUrl").value.trim();
+
+ if(!endpoint||!validUrl(endpoint)){
+  alert("Masukkan alamat backend yang valid.");
+  return;
+ }
+
+ if(!endpoint.startsWith("https://")){
+  alert("Backend harus menggunakan HTTPS.");
+  return;
+ }
+
+ const button=$("send");
+ button.disabled=true;
+ button.textContent="Mengirim...";
+
+ try{
+  const headers={"Content-Type":"application/json"};
+  const token=$("backendToken").value.trim();
+  if(token)headers.Authorization="Bearer "+token;
+
+  const response=await fetch(endpoint,{
+   method:"POST",
+   headers,
+   body:JSON.stringify(currentJob)
+  });
+
+  const resultText=await response.text();
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status+": "+resultText.slice(0,300));
+  }
+
+  let backendData;
+  try{
+   backendData=JSON.parse(resultText);
+  }catch(e){
+   backendData={message:resultText};
+  }
+
+  const videoUrl=findVideoUrl(backendData);
+  const animation=saveAnimationResult(currentJob,videoUrl,backendData);
+  const history=read(KEYS.jobs);
+
+  history.push({
+   job_id:currentJob.job_id,
+   production_id:currentJob.project.id,
+   animation_id:animation.id,
+   video_link:videoUrl||"",
+   status:videoUrl?"Video Selesai":"Diterima Backend - Menunggu Video",
+   created_at:new Date().toISOString(),
+   response:resultText.slice(0,2000)
+  });
+
+  save(KEYS.jobs,history);
+
+  $("sendResult").textContent=videoUrl?
+   "Backend mengembalikan tautan video. Hasil tersimpan dan dapat diperiksa di Video Editing Studio.":
+   "Backend menerima pekerjaan, tetapi belum mengembalikan tautan video yang dikenali. Jika backend masih memproses video, tautan hasil perlu diperoleh setelah proses selesai.";
+
+  renderHistory();
+  renderVideoResults();
+
+ }catch(error){
+  $("sendResult").textContent=
+   "Pengiriman gagal: "+error.message+
+   ". Periksa alamat backend, koneksi internet, dan pengaturan CORS.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Kirim ke Backend AI";
+ }
+}
+
+function renderVideoResults(){
+ const area=$("videoResults");
+ area.replaceChildren();
+
+ if(!$("project").value){
+  area.textContent="Pilih proyek untuk melihat hasil video.";
+  return;
+ }
+
+ const items=read(KEYS.animations).filter(item=>
+  item.production_id===$("project").value&&item.engine_job_id
+ ).reverse();
+
+ if(!items.length){
+  area.textContent="Belum ada hasil dari AI Animation Engine.";
+  return;
+ }
+
+ items.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("strong");
+  title.textContent=item.scene_title||item.id;
+
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent="ID: "+item.id+" | Status: "+item.status;
+
+  card.append(title,detail);
+
+  if(item.video_link&&validUrl(item.video_link)){
+   const link=document.createElement("a");
+   link.href=item.video_link;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka Video Hasil";
+   card.appendChild(link);
+  }else{
+   const note=document.createElement("p");
+   note.className="warning";
+   note.textContent="Tautan video belum tersedia dari backend.";
+   card.appendChild(note);
+  }
+
+  area.appendChild(card);
+ });
+}
+
+function renderHistory(){
+ const area=$("history");
+ area.replaceChildren();
+
+ if(!$("project").value){
+  area.textContent="Pilih proyek untuk melihat riwayat.";
+  return;
+ }
+
+ const items=read(KEYS.jobs).filter(j=>
+  j.production_id===$("project").value
+ ).reverse();
+
+ if(!items.length){
+  area.textContent="Belum ada riwayat pengiriman.";
+  return;
+ }
+
+ items.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="result";
+
+  const title=document.createElement("strong");
+  title.textContent=item.job_id;
+
+  const detail=document.createElement("p");
+  detail.className="muted";
+  detail.textContent=item.status+" | "+
+   new Date(item.created_at).toLocaleString("id-ID");
+
+  card.append(title,detail);
+
+  if(item.video_link){
+   const link=document.createElement("a");
+   link.href=item.video_link;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Buka video";
+   card.appendChild(link);
+  }
+
+  area.appendChild(card);
+ });
+}
+
+$("project").addEventListener("change",loadProject);
+$("prepare").addEventListener("click",buildJob);
+$("download").addEventListener("click",downloadJob);
+$("send").addEventListener("click",sendJob);
+
+loadProjects();
+loadProject();
+</script>
+</body>
+</html>
