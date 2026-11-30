@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DAVDESIGN AI OFFICE — Ruang David</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif}
+a{color:#e8b85d;text-decoration:none}
+main{max-width:900px;margin:auto;padding:16px}
+.top{margin-bottom:16px}
+.back{font-size:13px}
+.header,.panel{background:#192538;border:1px solid rgba(255,255,255,.12);border-radius:15px;padding:19px;margin-top:15px}
+.header{border-color:#806b35}
+.identity{display:flex;align-items:center;gap:14px}
+.avatar{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#f5d58c,#d69a3e);color:#172033;font-size:30px;font-weight:900}
+h1{font-size:21px;margin:0 0 8px;color:#e8b85d}
+h2{font-size:17px;color:#e8b85d;margin:0 0 12px}
+.name{font-size:19px;font-weight:bold}
+.meta,.hint,.status,.empty{font-size:12px;color:#aab6c8;line-height:1.7}
+.meta{margin-top:13px}
+textarea,select{width:100%;padding:13px;border:1px solid #8996a8;border-radius:10px;background:#fff;color:#111;font:15px Arial;line-height:1.5}
+textarea{min-height:210px;resize:vertical}
+select{min-height:46px}
+label{display:block;font-size:13px;font-weight:bold;color:#e5c77e;margin:14px 0 7px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#e8b85d;color:#172033;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setting{background:#223249;border:1px solid #3b4c62;padding:12px;border-radius:10px}
+.setting label{margin-top:0}
+.history-item{padding:13px 0;border-bottom:1px solid #34445a;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px}
+.history-item:last-child{border-bottom:0}
+.date{display:block;color:#aab6c8;font-size:11px;margin-top:8px}
+.status{margin-top:12px}
+.notice{padding:12px;border-radius:9px;background:#26364b;color:#dce5f1;font-size:12px;line-height:1.7;margin-top:12px}
+.tag{display:inline-block;padding:5px 9px;border-radius:6px;background:#30435c;color:#e8c77d;font-size:11px;margin-top:10px}
+@media(max-width:500px){main{padding:11px}.header,.panel{padding:15px}h1{font-size:18px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="top">
+<a class="back" href="dashboard.html">← Kembali ke Kantor Utama</a>
+</div>
+
+<section class="header">
+<div class="identity">
+<div class="avatar">D</div>
+<div>
+<h1>RUANG DIREKTUR UTAMA</h1>
+<div class="name">David</div>
+<div class="hint">Direktur Utama DAVDESIGN AI OFFICE</div>
+</div>
+</div>
+<div class="meta">
+ID Karyawan: EMP-001<br>
+Jabatan: Direktur Utama<br>
+Divisi: Direksi dan Operasional
+</div>
+<span class="tag">PUSAT PERINTAH ANIMASI</span>
+</section>
+
+<section class="panel">
+<h2>Berikan Perintah kepada David</h2>
+<p class="hint">
+Ceritakan animasi yang ingin Anda buat dengan bahasa biasa.
+Tidak perlu menulis gerakan kamera, gerakan karakter, storyboard,
+atau urutan adegan satu per satu. David dirancang untuk menyiapkan
+rencana tersebut dari perintah Anda.
+</p>
+
+<label for="command">Cerita atau perintah animasi</label>
+<textarea id="command" placeholder="Contoh:
+
+David, buatkan animasi tentang persahabatan Dika dan Jeck.
+
+Ceritanya mereka bertemu di jalan perumahan, saling menyapa,
+lalu berjalan bersama.
+
+Gunakan karakter yang sudah tersimpan di Bank Karakter.
+Pertahankan latar yang sama dan jangan mengubah identitas karakter.
+Gunakan dialog bahasa Indonesia."></textarea>
+</section>
+
+<section class="panel">
+<h2>Pengaturan Video</h2>
+<p class="hint">Pilih format hasil animasi yang Anda inginkan.</p>
+
+<div class="grid">
+<div class="setting">
+<label for="animation">Animasi</label>
+<select id="animation">
+<option value="Animasi 3D">Animasi 3D</option>
+<option value="Animasi 2D">Animasi 2D</option>
+<option value="Anime">Anime</option>
+<option value="Kartun">Kartun</option>
+</select>
+</div>
+
+<div class="setting">
+<label for="quality">Kualitas Video</label>
+<select id="quality">
+<option value="720p">HD — 720p</option>
+<option value="1080p" selected>Full HD — 1080p</option>
+<option value="2K">2K</option>
+<option value="4K">Ultra HD — 4K</option>
+</select>
+</div>
+
+<div class="setting">
+<label for="fps">Frame Rate</label>
+<select id="fps">
+<option value="24 FPS" selected>24 FPS — Sinematik</option>
+<option value="30 FPS">30 FPS — Standar</option>
+<option value="60 FPS">60 FPS — Gerakan Halus</option>
+</select>
+</div>
+
+<div class="setting">
+<label for="ratio">Rasio Video</label>
+<select id="ratio">
+<option value="16:9" selected>16:9 — YouTube / Layar Lebar</option>
+<option value="9:16">9:16 — TikTok / Shorts</option>
+<option value="1:1">1:1 — Persegi</option>
+<option value="4:5">4:5 — Instagram</option>
+</select>
+</div>
+</div>
+
+<button id="sendCommand" type="button">KIRIM PERINTAH KEPADA DAVID</button>
+<div class="status" id="status" aria-live="polite">
+Silakan tulis perintah dan pilih pengaturan video.
+</div>
+
+<div class="notice">
+<strong>Catatan:</strong> Pilihan ini disimpan bersama proyek sebagai
+spesifikasi video. Hasil sebenarnya bergantung pada kemampuan mesin
+video yang nanti dihubungkan. Memilih 4K atau 60 FPS belum menjamin
+mesin video dapat menghasilkan format tersebut.
+</div>
+</section>
+
+<section class="panel">
+<h2>Riwayat Perintah</h2>
+<div id="history">
+<div class="empty">Belum ada perintah.</div>
+</div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const INSTRUCTION_KEY = "davdesign_david_instructions";
+const PROJECT_KEY = "davdesign_production_requests";
+
+const $ = id => document.getElementById(id);
+
+function readArray(key){
+  try{
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  }catch(error){
+    return [];
+  }
+}
+
+function writeArray(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function makeId(){
+  if(window.crypto && crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+  return "DAV-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+}
+
+function makeProjectId(projects){
+  let highest = 0;
+  projects.forEach(project => {
+    const number = parseInt(String(project.id || "").replace("PRD-", ""), 10);
+    if(Number.isFinite(number)) highest = Math.max(highest, number);
+  });
+  return "PRD-" + String(highest + 1).padStart(3, "0");
+}
+
+function makeTitle(command){
+  const firstLine = command.split("\n")
+    .map(line => line.trim())
+    .find(line => line.length > 0) || "Proyek Animasi Baru";
+
+  return firstLine.replace(/^david[,:\s-]*/i, "").slice(0, 150)
+    || "Proyek Animasi Baru";
+}
+
+function renderHistory(){
+  const area = $("history");
+  const items = readArray(INSTRUCTION_KEY);
+  area.replaceChildren();
+
+  if(items.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Belum ada perintah.";
+    area.appendChild(empty);
+    return;
+  }
+
+  items.slice().reverse().forEach(item => {
+    const box = document.createElement("div");
+    box.className = "history-item";
+
+    const content = document.createElement("div");
+    content.textContent = item.text || "";
+
+    const settings = document.createElement("div");
+    settings.className = "hint";
+    settings.textContent =
+      "Animasi: " + (item.animation || "-") +
+      " · Kualitas: " + (item.quality || "-") +
+      " · " + (item.fps || "-") +
+      " · Rasio: " + (item.ratio || "-");
+
+    const date = document.createElement("span");
+    date.className = "date";
+    date.textContent = item.date
+      ? new Date(item.date).toLocaleString("id-ID")
+      : "";
+
+    box.append(content, settings, date);
+    area.appendChild(box);
+  });
+}
+
+function saveCommand(){
+  const button = $("sendCommand");
+  const status = $("status");
+  const command = $("command").value.trim();
+
+  if(!command){
+    status.textContent = "Tulis perintah animasi terlebih dahulu.";
+    $("command").focus();
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Menyimpan perintah...";
+
+  try{
+    const instructions = readArray(INSTRUCTION_KEY);
+    const projects = readArray(PROJECT_KEY);
+
+    const now = new Date().toISOString();
+    const instructionId = makeId();
+    const projectId = makeProjectId(projects);
+
+    const animation = $("animation").value;
+    const quality = $("quality").value;
+    const fps = $("fps").value;
+    const ratio = $("ratio").value;
+
+    const instruction = {
+      id: instructionId,
+      text: command,
+      date: now,
+      project_id: projectId,
+      animation: animation,
+      quality: quality,
+      fps: fps,
+      ratio: ratio
+    };
+
+    const project = {
+      id: projectId,
+      title: makeTitle(command),
+      idea: command,
+      user_command: command,
+      source: "Ruang David",
+      story_type: "Mandiri",
+      style: animation,
+      animation: animation,
+      duration: "Menyesuaikan cerita",
+      audience: "Umum",
+      quality: quality,
+      video_quality: quality,
+      fps: fps,
+      frame_rate: fps,
+      ratio: ratio,
+      aspect_ratio: ratio,
+      selection_mode: "auto",
+      selected_character_ids: [],
+      selected_characters: [],
+      character_notes: "David memilih karakter dari Bank Karakter sesuai cerita. Identitas karakter lama harus tetap konsisten.",
+      production_language: "Menyesuaikan karakter",
+      notes: "David menyiapkan naskah, adegan, gerakan, dialog, suara, dan rencana produksi secara otomatis setelah layanan AI terhubung.",
+      status: "menunggu_integrasi_ai",
+      status_label: "Perintah tersimpan — menunggu koneksi AI",
+      created_at: now,
+      updated_at: now,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    instructions.push(instruction);
+    projects.push(project);
+
+    writeArray(INSTRUCTION_KEY, instructions);
+    writeArray(PROJECT_KEY, projects);
+
+    $("command").value = "";
+    renderHistory();
+
+    status.textContent =
+      "Perintah berhasil disimpan sebagai " + projectId +
+      ". Pengaturan video ikut tersimpan. AI belum menjalankan produksi.";
+  }catch(error){
+    status.textContent =
+      "Gagal menyimpan. Periksa ruang penyimpanan browser.";
+  }finally{
+    button.disabled = false;
+  }
+}
+
+$("sendCommand").addEventListener("click", saveCommand);
+renderHistory();
+</script>
+</body>
+</html>
