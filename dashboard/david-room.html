@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DAVDESIGN AI OFFICE — Ruang David</title>
+<style>
+:root{
+  --bg:#101827;--panel:#192538;--panel2:#223249;
+  --gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;
+  --line:#34445a;--green:#8ee0a7;--red:#ff9c9c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+a{color:var(--gold);text-decoration:none}
+main{max-width:950px;margin:auto;padding:16px}
+.toplink{display:inline-block;margin:3px 0 12px}
+.header,.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:18px;margin-bottom:14px
+}
+.header{border-color:#806b35}
+.identity{display:flex;align-items:center;gap:14px}
+.avatar{
+  width:58px;height:58px;flex-shrink:0;border-radius:15px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#f5d58c,#d69a3e);
+  color:#172033;font-size:30px;font-weight:bold
+}
+h1{font-size:20px;color:var(--gold);margin:0 0 7px}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+.name{font-size:19px;font-weight:bold}
+.hint,.status,.meta{font-size:12px;color:var(--muted);line-height:1.7}
+.meta{margin-top:12px}
+.tag{
+  display:inline-block;background:#30435c;color:#e8c77d;
+  padding:6px 10px;border-radius:7px;font-size:11px;margin-top:10px
+}
+label{display:block;font-size:13px;font-weight:bold;color:#e5c77e;margin:13px 0 7px}
+textarea,select{
+  width:100%;padding:13px;border:1px solid #8996a8;
+  border-radius:10px;background:#fff;color:#111;
+  font:15px Arial;line-height:1.5
+}
+textarea{min-height:210px;resize:vertical}
+select{min-height:46px}
+button{
+  width:100%;padding:14px;margin-top:12px;border:0;
+  border-radius:9px;background:var(--gold);color:#172033;
+  font-weight:bold;font-size:14px;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setting,.match{
+  background:var(--panel2);border:1px solid #3b4c62;
+  padding:12px;border-radius:10px;min-width:0
+}
+.setting label{margin-top:0}
+.notice{
+  padding:12px;border-radius:9px;background:#26364b;
+  color:#dce5f1;font-size:12px;line-height:1.7;margin-top:12px
+}
+.match-list{display:grid;gap:9px;margin-top:12px}
+.match strong{color:#f1d18b;overflow-wrap:anywhere}
+.match small{display:block;color:var(--muted);margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.good{color:var(--green)!important}
+.warn{color:#ffd18a!important}
+.bad{color:var(--red)!important}
+.history-item{
+  padding:13px 0;border-bottom:1px solid var(--line);
+  white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px
+}
+.history-item:last-child{border-bottom:0}
+.date{display:block;color:var(--muted);font-size:11px;margin-top:7px}
+.status{margin-top:12px;overflow-wrap:anywhere}
+@media(max-width:520px){
+  main{padding:11px}
+  .header,.panel{padding:14px}
+  .grid{grid-template-columns:1fr}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<a class="toplink" href="dashboard.html">← Kembali ke Kantor Utama</a>
+
+<section class="header">
+  <div class="identity">
+    <div class="avatar">D</div>
+    <div>
+      <h1>RUANG DIREKTUR UTAMA</h1>
+      <div class="name">David</div>
+      <div class="hint">Direktur Utama DAVDESIGN AI OFFICE</div>
+    </div>
+  </div>
+  <div class="meta">
+    ID Karyawan: EMP-001<br>
+    Jabatan: Direktur Utama<br>
+    Divisi: Direksi dan Operasional
+  </div>
+  <span class="tag">PUSAT PERINTAH ANIMASI</span>
+</section>
+
+<section class="panel">
+  <h2>Berikan Perintah kepada David</h2>
+  <p class="hint">
+    Sampaikan ide animasi dan dialog dengan bahasa biasa.
+    David akan memeriksa nama karakter, Voice ID, dan latar
+    berdasarkan data yang tersimpan. Kamu tidak perlu membuat storyboard.
+  </p>
+
+  <label for="command">Cerita atau perintah animasi</label>
+  <textarea id="command" placeholder="Contoh:
+David, buatkan animasi tentang persahabatan.
+
+Dika: Halo Jeck!
+Jeck: Halo juga, Dika!
+Dika: Ayo kita berjalan bersama.
+
+Latar: Jalan perumahan.
+
+Gunakan karakter dan latar yang sudah tersimpan di bank."></textarea>
+
+  <div class="notice">
+    Format dialog: <b>Nama Karakter: dialog</b><br>
+    Format lokasi: <b>Latar: nama lokasi</b><br>
+    Tuliskan nama sesuai data di Bank Karakter dan Bank Latar.
+    Jangan menuliskan dialog jika kamu belum menentukan dialognya.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pemeriksaan Bank Karakter dan Latar</h2>
+  <p class="hint">
+    Periksa kecocokan nama karakter, Voice ID, dan lokasi sebelum menyimpan perintah.
+  </p>
+  <button id="checkButton" type="button">PERIKSA KARAKTER DAN LATAR</button>
+  <div id="matches" class="match-list" aria-live="polite">
+    <div class="hint">Belum ada pemeriksaan.</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pengaturan Video</h2>
+  <div class="grid">
+    <div class="setting">
+      <label for="animation">Gaya Animasi</label>
+      <select id="animation">
+        <option>Animasi 3D</option>
+        <option>Animasi 2D</option>
+        <option>Anime</option>
+        <option>Kartun</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label for="quality">Kualitas Video</label>
+      <select id="quality">
+        <option value="720p">HD — 720p</option>
+        <option value="1080p" selected>Full HD — 1080p</option>
+        <option value="2K">2K</option>
+        <option value="4K">Ultra HD — 4K</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label for="fps">Frame Rate</label>
+      <select id="fps">
+        <option selected>24 FPS</option>
+        <option>30 FPS</option>
+        <option>60 FPS</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label for="ratio">Rasio Video</label>
+      <select id="ratio">
+        <option value="16:9" selected>16:9 — YouTube</option>
+        <option value="9:16">9:16 — TikTok / Shorts</option>
+        <option value="1:1">1:1 — Persegi</option>
+        <option value="4:5">4:5 — Instagram</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="sendCommand" type="button">SIMPAN PERINTAH UNTUK DAVID</button>
+  <div class="status" id="status" aria-live="polite">
+    Perintah belum disimpan.
+  </div>
+
+  <div class="notice">
+    <b>Catatan:</b> Menyimpan perintah belum berarti video sudah dibuat.
+    Produksi video, suara, animasi, dan rendering memerlukan koneksi
+    mesin AI yang benar-benar aktif. Halaman ini tidak akan mengaku
+    video sudah selesai jika proses tersebut belum berjalan.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Riwayat Perintah</h2>
+  <div id="history"><div class="hint">Belum ada perintah.</div></div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const INSTRUCTION_KEY="davdesign_david_instructions";
+const PROJECT_KEY="davdesign_production_requests";
+const CHARACTER_KEYS=[
+  "davdesign_character_identity",
+  "davdesign_characters"
+];
+const LOCATION_KEYS=[
+  "davdesign_locations",
+  "davdesign_backgrounds",
+  "davdesign_backgrounds_by_ratio"
+];
+
+const $=id=>document.getElementById(id);
+
+function readArray(keys){
+  for(const key of keys){
+    try{
+      const raw=localStorage.getItem(key);
+      if(!raw)continue;
+      const data=JSON.parse(raw);
+      if(Array.isArray(data))return data;
+      if(data&&typeof data==="object")return Object.values(data);
+    }catch(error){
+      console.warn("Tidak dapat membaca data:",key,error);
+    }
+  }
+  return [];
+}
+
+function readCharacters(){
+  return readArray(CHARACTER_KEYS);
+}
+
+function readLocations(){
+  return readArray(LOCATION_KEYS);
+}
+
+function clean(value){
+  return String(value??"").trim().toLocaleLowerCase("id-ID");
+}
+
+function characterName(character){
+  return character.name||
+    character.character_name||
+    character.nama||
+    character.title||
+    "";
+}
+
+function characterVoice(character){
+  const values=[
+    character.voice_id,
+    character.voiceId,
+    character.selected_voice,
+    character.selectedVoice,
+    character.gemini_voice,
+    character.voice
+  ];
+
+  for(const value of values){
+    if(typeof value==="string"&&value.trim())return value.trim();
+
+    if(value&&typeof value==="object"){
+      const id=value.voice_id||value.voiceId||value.id||value.name;
+      if(id)return String(id);
+    }
+  }
+  return "";
+}
+
+function locationName(location){
+  return location.name||location.nama||location.title||location.location_name||"";
+}
+
+function getDialogueNames(command){
+  const found=[];
+  command.split(/\r?\n/).forEach(line=>{
+    const match=line.match(/^\s*([^:：]{1,50})\s*[:：]\s*\S/);
+    if(!match)return;
+    const name=match[1].trim();
+    if(name&&!found.some(item=>clean(item)===clean(name))){
+      found.push(name);
+    }
+  });
+  return found;
+}
+
+function getLocationName(command){
+  const match=command.match(
+    /^\s*(?:latar|lokasi|background)\s*:\s*(.+)$/im
+  );
+  return match?match[1].trim():"";
+}
+
+function getMatches(){
+  const command=$("command").value.trim();
+  const characters=readCharacters();
+  const locations=readLocations();
+  const names=getDialogueNames(command);
+  const requestedLocation=getLocationName(command);
+
+  const matchedCharacters=names.map(name=>{
+    const character=characters.find(item=>
+      clean(characterName(item))===clean(name)
+    );
+    return {
+      requested:name,
+      character:character||null,
+      voiceId:character?characterVoice(character):""
+    };
+  });
+
+  const matchedLocation=requestedLocation
+    ?locations.find(item=>
+      clean(locationName(item))===clean(requestedLocation)
+    )
+    :null;
+
+  return {
+    names,
+    matchedCharacters,
+    requestedLocation,
+    matchedLocation,
+    characters,
+    locations
+  };
+}
+
+function renderMatches(){
+  const result=getMatches();
+  const area=$("matches");
+  area.replaceChildren();
+
+  function addMatch(titleText,detailText,className){
+    const box=document.createElement("div");
+    box.className="match";
+    const title=document.createElement("strong");
+    title.textContent=titleText;
+    const detail=document.createElement("small");
+    detail.className=className||"";
+    detail.textContent=detailText;
+    box.append(title,detail);
+    area.appendChild(box);
+  }
+
+  addMatch(
+    "Ringkasan pemeriksaan",
+    "Dialog: "+result.names.length+
+    " · Karakter di bank: "+result.characters.length+
+    " · Latar di bank: "+result.locations.length,
+    ""
+  );
+
+  if(!result.names.length){
+    addMatch(
+      "Dialog belum terdeteksi",
+      "Gunakan format Nama Karakter: dialog.",
+      "warn"
+    );
+  }
+
+  result.matchedCharacters.forEach(item=>{
+    if(!item.character){
+      addMatch(
+        item.requested,
+        "Nama belum ditemukan di Bank Karakter. Periksa penulisannya.",
+        "bad"
+      );
+    }else if(!item.voiceId){
+      addMatch(
+        item.requested,
+        "Karakter ditemukan, tetapi Voice ID belum terisi.",
+        "warn"
+      );
+    }else{
+      addMatch(
+        item.requested,
+        "Karakter ditemukan · Voice ID: "+item.voiceId,
+        "good"
+      );
+    }
+  });
+
+  if(!result.requestedLocation){
+    addMatch(
+      "Latar belum disebutkan",
+      "Tambahkan baris Latar: nama lokasi jika ingin memakai latar tertentu.",
+      "warn"
+    );
+  }else if(result.matchedLocation){
+    addMatch(
+      "Latar: "+result.requestedLocation,
+      "Latar ditemukan di Bank Latar.",
+      "good"
+    );
+  }else{
+    addMatch(
+      "Latar: "+result.requestedLocation,
+      "Latar belum ditemukan. Periksa nama di Bank Latar.",
+      "bad"
+    );
+  }
+
+  return result;
+}
+
+function makeId(){
+  return window.crypto&&crypto.randomUUID
+    ?crypto.randomUUID()
+    :"DAV-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+}
+
+function makeProjectId(projects){
+  let highest=0;
+  projects.forEach(project=>{
+    const number=parseInt(
+      String(project.id||"").replace("PRD-",""),10
+    );
+    if(Number.isFinite(number))highest=Math.max(highest,number);
+  });
+  return "PRD-"+String(highest+1).padStart(3,"0");
+}
+
+function makeTitle(command){
+  const line=command.split(/\r?\n/).map(x=>x.trim()).find(Boolean)||"";
+  return line.replace(/^david[,:\\s-]*/i,"").slice(0,150)||
+    "Proyek Animasi Baru";
+}
+
+function saveCommand(){
+  const button=$("sendCommand");
+  const status=$("status");
+  const command=$("command").value.trim();
+
+  if(!command){
+    status.textContent="Tulis perintah animasi terlebih dahulu.";
+    $("command").focus();
+    return;
+  }
+
+  button.disabled=true;
+
+  try{
+    const result=renderMatches();
+    const instructions=readArray([INSTRUCTION_KEY]);
+    const projects=readArray([PROJECT_KEY]);
+    const now=new Date().toISOString();
+    const projectId=makeProjectId(projects);
+
+    const animation=$("animation").value;
+    const quality=$("quality").value;
+    const fps=$("fps").value;
+    const ratio=$("ratio").value;
+
+    const selectedCharacters=result.matchedCharacters
+      .filter(item=>item.character)
+      .map(item=>({
+        id:item.character.id||"",
+        name:characterName(item.character),
+        voice_id:item.voiceId||""
+      }));
+
+    const missingCharacters=result.matchedCharacters
+      .filter(item=>!item.character)
+      .map(item=>item.requested);
+
+    const missingVoices=result.matchedCharacters
+      .filter(item=>item.character&&!item.voiceId)
+      .map(item=>item.requested);
+
+    const instruction={
+      id:makeId(),
+      text:command,
+      date:now,
+      project_id:projectId,
+      animation,
+      quality,
+      fps,
+      ratio
+    };
+
+    const project={
+      id:projectId,
+      title:makeTitle(command),
+      idea:command,
+      user_command:command,
+      source:"Ruang David",
+      story_type:"Mandiri",
+      style:animation,
+      animation,
+      duration:"Menyesuaikan cerita",
+      audience:"Umum",
+      quality,
+      video_quality:quality,
+      fps,
+      frame_rate:fps,
+      ratio,
+      aspect_ratio:ratio,
+      selection_mode:"auto",
+      selected_character_ids:selectedCharacters.map(item=>item.id).filter(Boolean),
+      selected_characters:selectedCharacters,
+      requested_character_names:result.names,
+      missing_character_names:missingCharacters,
+      missing_voice_names:missingVoices,
+      requested_background_name:result.requestedLocation,
+      matched_background_id:result.matchedLocation
+        ?result.matchedLocation.id||""
+        :"",
+      background_match_status:result.requestedLocation
+        ?(result.matchedLocation?"found":"not_found")
+        :"not_specified",
+      character_notes:
+        "Gunakan identitas karakter tersimpan. Jangan mengubah wajah, pakaian, bentuk tubuh, atau Voice ID.",
+      production_language:
+        "Mengikuti dialog dan profil bahasa karakter yang tersimpan.",
+      notes:
+        "Perintah disimpan dari Ruang David. Produksi video memerlukan integrasi backend dan mesin AI.",
+      status:"menunggu_integrasi_ai",
+      status_label:"Perintah tersimpan — menunggu koneksi AI",
+      created_at:now,
+      updated_at:now,
+      createdAt:now,
+      updatedAt:now
+    };
+
+    instructions.push(instruction);
+    projects.push(project);
+
+    localStorage.setItem(INSTRUCTION_KEY,JSON.stringify(instructions));
+    localStorage.setItem(PROJECT_KEY,JSON.stringify(projects));
+
+    renderHistory();
+
+    let message="Perintah tersimpan sebagai "+projectId+".";
+    if(missingCharacters.length){
+      message+=" Karakter belum ditemukan: "+missingCharacters.join(", ")+".";
+    }
+    if(missingVoices.length){
+      message+=" Voice ID belum tersedia: "+missingVoices.join(", ")+".";
+    }
+    if(result.requestedLocation&&!result.matchedLocation){
+      message+=" Latar belum ditemukan di Bank Latar.";
+    }
+    message+=" Video belum diproduksi; perintah baru disimpan.";
+    status.textContent=message;
+
+  }catch(error){
+    console.error(error);
+    status.textContent=
+      "Gagal menyimpan. Periksa ruang penyimpanan browser dan coba lagi.";
+  }finally{
+    button.disabled=false;
+  }
+}
+
+function renderHistory(){
+  const area=$("history");
+  const items=readArray([INSTRUCTION_KEY]);
+  area.replaceChildren();
+
+  if(!items.length){
+    const empty=document.createElement("div");
+    empty.className="hint";
+    empty.textContent="Belum ada perintah.";
+    area.appendChild(empty);
+    return;
+  }
+
+  items.slice().reverse().forEach(item=>{
+    const box=document.createElement("div");
+    box.className="history-item";
+
+    const content=document.createElement("div");
+    content.textContent=item.text||"";
+
+    const settings=document.createElement("div");
+    settings.className="hint";
+    settings.textContent=
+      (item.project_id||"")+
+      " · "+(item.animation||"-")+
+      " · "+(item.quality||"-")+
+      " · "+(item.ratio||"-");
+
+    const date=document.createElement("span");
+    date.className="date";
+    date.textContent=item.date
+      ?new Date(item.date).toLocaleString("id-ID")
+      :"";
+
+    box.append(content,settings,date);
+    area.appendChild(box);
+  });
+}
+
+$("checkButton").addEventListener("click",renderMatches);
+$("sendCommand").addEventListener("click",saveCommand);
+renderHistory();
+</script>
+</body>
+</html>
