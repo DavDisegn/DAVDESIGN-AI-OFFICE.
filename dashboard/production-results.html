@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Hasil Animasi | DAVDESIGN AI OFFICE</title>
+<style>
+:root{
+  --bg:#101827;--panel:#192538;--panel2:#223249;
+  --gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;
+  --line:#34445a;--green:#39c98a;--red:#ff7885;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:#101827ed;border-bottom:1px solid var(--line);padding:13px 16px}
+a{color:var(--gold);text-decoration:none;font-size:13px}
+main{max-width:1000px;margin:auto;padding:15px}
+h1,h2{color:var(--gold)}
+h1{font-size:22px;margin:0 0 7px}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:16px;color:#f1d18b;margin:0 0 8px}
+p{margin:7px 0}
+.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.panel,.project{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--panel2);padding:13px;border-radius:10px}
+.number{font-size:25px;color:var(--gold);font-weight:bold}
+.stat-label{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+select,textarea{
+  width:100%;padding:11px;border-radius:9px;
+  border:1px solid var(--line);background:#091625;color:white;
+  font:14px Arial,sans-serif
+}
+textarea{min-height:95px;resize:vertical}
+label{display:block;font-size:12px;color:#e5c77e;margin:12px 0 7px}
+button{padding:11px 14px;border:0;border-radius:9px;background:var(--gold);color:#172033;font-weight:bold;cursor:pointer;margin-top:9px}
+button:disabled{opacity:.5;cursor:wait}
+.video{width:100%;max-height:480px;background:#000;border-radius:10px;margin-top:12px}
+.warning{background:#3b3020;color:#ffdda0;border-left:3px solid var(--gold);padding:11px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.notice{background:#19364d;color:#c9e6ff;border-left:3px solid #79baff;padding:11px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.tag{display:inline-block;padding:5px 8px;border-radius:7px;background:#30435c;color:#e8c77d;font-size:10px;margin:4px 4px 4px 0}
+.status{font-size:12px;margin-top:8px;color:var(--muted)}
+.revision{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.revision-item{background:var(--panel2);border-radius:9px;padding:11px;margin-top:9px;font-size:12px;overflow-wrap:anywhere}
+.empty{padding:23px;text-align:center;color:var(--muted);font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:15px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="dashboard.html">← KEMBALI KE KANTOR UTAMA</a>
+</header>
+
+<main>
+
+<section class="panel">
+<h1>HASIL ANIMASI</h1>
+<p class="muted">
+Periksa video hasil produksi, tulis bagian yang perlu diperbaiki,
+dan tinjau kembali sebelum menyetujui hasil akhir.
+</p>
+<div class="links">
+<a href="david-room.html">Ruang David →</a>
+<a href="production-monitor.html">Pantau Produksi →</a>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat"><div class="number" id="total">0</div><div class="stat-label">TOTAL PROYEK</div></div>
+<div class="stat"><div class="number" id="videoCount">0</div><div class="stat-label">VIDEO TERSEDIA</div></div>
+<div class="stat"><div class="number" id="revisionCount">0</div><div class="stat-label">CATATAN REVISI</div></div>
+<div class="stat"><div class="number" id="approvedCount">0</div><div class="stat-label">SELESAI / DISETUJUI</div></div>
+</section>
+
+<section class="panel">
+<h2>FILTER PROYEK</h2>
+<select id="filter">
+<option value="all">Semua proyek</option>
+<option value="video">Video tersedia</option>
+<option value="waiting">Belum ada video</option>
+<option value="approved">Selesai / disetujui</option>
+</select>
+</section>
+
+<section class="panel">
+<h2>DAFTAR HASIL PROYEK</h2>
+<div id="projectList"></div>
+</section>
+
+<section class="panel">
+<h2>CATATAN REVISI</h2>
+<div id="revisionList" class="muted">Belum ada catatan revisi.</div>
+</section>
+
+<section class="panel">
+<h2>STATUS KONEKSI PRODUKSI</h2>
+<div class="warning">
+Catatan revisi pada halaman ini masih disimpan di browser perangkat.
+Belum dikirim ke David atau Cloudflare. Pengiriman revisi otomatis
+akan diaktifkan setelah rute API revisi di Cloudflare tersedia dan diuji.
+</div>
+<p class="muted">
+Jangan menghapus data situs Safari jika ingin mempertahankan catatan
+revisi yang tersimpan di perangkat ini.
+</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const PROJECT_KEY="davdesign_production_requests";
+const REVISION_KEY="davdesign_revision_requests";
+
+const $=id=>document.getElementById(id);
+
+function readArray(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(value)?value:[];
+  }catch(error){
+    console.error("Gagal membaca "+key,error);
+    return [];
+  }
+}
+
+function writeArray(key,value){
+  localStorage.setItem(key,JSON.stringify(value));
+}
+
+function getVideoUrl(project){
+  return project.video_url||
+    project.output_url||
+    project.result_url||
+    project.rendered_video_url||
+    project.final_video_url||
+    "";
+}
+
+function validVideoUrl(value){
+  if(typeof value!=="string"||!value.trim())return false;
+  try{
+    const url=new URL(value,location.href);
+    return ["http:","https:","blob:"].includes(url.protocol);
+  }catch(error){
+    return false;
+  }
+}
+
+function isApproved(project){
+  const status=String(project.status||"").toLowerCase();
+  return [
+    "selesai","completed","complete","approved","disetujui"
+  ].includes(status);
+}
+
+function statusText(project){
+  if(isApproved(project))return "Selesai / Disetujui";
+
+  const status=String(project.status||"").toLowerCase();
+
+  if(["produksi","processing","running","in_progress","rendering"].includes(status)){
+    return "Dalam Produksi";
+  }
+
+  if(["gagal","failed","error"].includes(status)){
+    return "Perlu Diperiksa";
+  }
+
+  return "Menunggu Integrasi AI";
+}
+
+function element(tag,className,text){
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!==undefined)node.textContent=String(text);
+  return node;
+}
+
+function formatDate(value){
+  if(!value)return "Belum tercatat";
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())
+    ?String(value)
+    :date.toLocaleString("id-ID");
+}
+
+function saveRevision(project){
+  const input=$("revision-"+project.id);
+  const message=$("revision-status-"+project.id);
+  const text=input.value.trim();
+
+  if(!text){
+    message.textContent="Tuliskan revisi terlebih dahulu.";
+    return;
+  }
+
+  const revisions=readArray(REVISION_KEY);
+
+  const revision={
+    id:"REV-"+Date.now(),
+    project_id:project.id||"",
+    project_title:project.title||"Proyek tanpa judul",
+    text:text,
+    status:"menunggu_integrasi_cloudflare",
+    created_at:new Date().toISOString()
+  };
+
+  try{
+    revisions.push(revision);
+    writeArray(REVISION_KEY,revisions);
+    input.value="";
+    message.textContent="Catatan tersimpan di perangkat. Belum dikirim ke Cloudflare.";
+    renderRevisions();
+    updateStats();
+  }catch(error){
+    console.error(error);
+    message.textContent="Gagal menyimpan. Periksa ruang penyimpanan browser.";
+  }
+}
+
+function renderRevisions(){
+  const area=$("revisionList");
+  const revisions=readArray(REVISION_KEY);
+  area.replaceChildren();
+
+  if(!revisions.length){
+    area.textContent="Belum ada catatan revisi.";
+    return;
+  }
+
+  revisions.slice().reverse().forEach(item=>{
+    const box=element("div","revision-item");
+
+    box.appendChild(element(
+      "strong","",
+      item.project_title||item.project_id||"Proyek"
+    ));
+
+    box.appendChild(element("p","",item.text||""));
+
+    box.appendChild(element(
+      "div","muted",
+      "Status: "+(item.status||"Tersimpan")
+    ));
+
+    box.appendChild(element(
+      "small","muted",
+      formatDate(item.created_at)
+    ));
+
+    area.appendChild(box);
+  });
+}
+
+function renderProjects(){
+  const projects=readArray(PROJECT_KEY);
+  const filter=$("filter").value;
+  const area=$("projectList");
+
+  area.replaceChildren();
+
+  const visible=projects.filter(project=>{
+    const hasVideo=validVideoUrl(getVideoUrl(project));
+
+    if(filter==="video")return hasVideo;
+    if(filter==="waiting")return !hasVideo;
+    if(filter==="approved")return isApproved(project);
+
+    return true;
+  });
+
+  if(!visible.length){
+    area.appendChild(element(
+      "div","empty",
+      projects.length
+        ?"Tidak ada proyek pada pilihan filter ini."
+        :"Belum ada proyek. Buat proyek melalui Ruang David."
+    ));
+    return;
+  }
+
+  visible.slice().reverse().forEach((project,index)=>{
+    const projectId=project.id||("project-"+index);
+    const card=element("article","project");
+
+    card.appendChild(element(
+      "h3","",
+      project.title||"Proyek tanpa judul"
+    ));
+
+    card.appendChild(element(
+      "p","muted",
+      "ID Proyek: "+(project.id||"-")
+    ));
+
+    card.appendChild(element(
+      "p","status",
+      "Status: "+statusText(project)
+    ));
+
+    [
+      project.animation||project.style||"Gaya belum dipilih",
+      project.quality||project.video_quality||"Kualitas belum dipilih",
+      project.ratio||project.aspect_ratio||"Rasio belum dipilih"
+    ].forEach(value=>{
+      card.appendChild(element("span","tag",value));
+    });
+
+    card.appendChild(element(
+      "p","muted",
+      "Dibuat: "+formatDate(project.created_at||project.createdAt)
+    ));
+
+    const videoUrl=getVideoUrl(project);
+
+    if(validVideoUrl(videoUrl)){
+      const video=document.createElement("video");
+      video.className="video";
+      video.controls=true;
+      video.preload="metadata";
+      video.src=videoUrl;
+      video.setAttribute("playsinline","");
+      card.appendChild(video);
+    }else{
+      card.appendChild(element(
+        "div","warning",
+        "Video belum tersedia. Belum ada alamat file video hasil render pada data proyek ini."
+      ));
+    }
+
+    const revision=element("div","revision");
+    revision.appendChild(element("strong","","MINTA REVISI"));
+
+    const label=element("label","","Apa yang ingin diperbaiki?");
+    const input=document.createElement("textarea");
+    input.id="revision-"+projectId;
+    input.placeholder="Contoh: Adegan kedua, perbaiki gerakan mulut Amin agar sesuai dialog.";
+    label.appendChild(input);
+
+    const button=element("button","","SIMPAN CATATAN REVISI");
+    button.type="button";
+    button.addEventListener("click",()=>saveRevision({
+      ...project,
+      id:projectId
+    }));
+
+    const message=element("div","status","");
+    message.id="revision-status-"+projectId;
+    message.setAttribute("aria-live","polite");
+
+    revision.append(label,button,message);
+    card.appendChild(revision);
+    area.appendChild(card);
+  });
+}
+
+function updateStats(){
+  const projects=readArray(PROJECT_KEY);
+  const revisions=readArray(REVISION_KEY);
+
+  $("total").textContent=projects.length;
+
+  $("videoCount").textContent=projects.filter(
+    project=>validVideoUrl(getVideoUrl(project))
+  ).length;
+
+  $("revisionCount").textContent=revisions.length;
+
+  $("approvedCount").textContent=projects.filter(
+    isApproved
+  ).length;
+}
+
+function refresh(){
+  renderProjects();
+  renderRevisions();
+  updateStats();
+}
+
+$("filter").addEventListener("change",renderProjects);
+
+window.addEventListener("storage",event=>{
+  if(event.key===PROJECT_KEY||event.key===REVISION_KEY){
+    refresh();
+  }
+});
+
+refresh();
+</script>
+
+</body>
+</html>
