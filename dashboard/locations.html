@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Bank Latar | DAVDESIGN AI OFFICE</title>
+<style>
+:root{
+  --bg:#101827;--panel:#192538;--panel2:#22344a;
+  --gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;
+  --line:rgba(255,255,255,.13);--green:#39c98a
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:#101827ed;border-bottom:1px solid var(--line);padding:14px 16px}
+header a{color:var(--gold);text-decoration:none;font-size:13px}
+main{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:23px;margin:16px 0 5px}
+h2{font-size:17px;color:var(--gold);margin:0 0 13px}
+p{font-size:12px;color:var(--muted)}
+.panel,.place-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:15px}
+label{display:block;font-size:12px;margin:12px 0 6px}
+input,textarea{
+  width:100%;padding:11px;background:#091625;border:1px solid var(--line);
+  border-radius:9px;color:white;font:inherit;font-size:14px
+}
+textarea{min-height:75px}
+input[type=file]{font-size:11px}
+button{border:0;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--gold);color:#172033}
+.secondary{background:#30445e;color:white}
+.danger{background:#572b35;color:#ffe0e4}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{background:#26354a;border-left:3px solid var(--gold);padding:11px;border-radius:8px;font-size:12px;margin-bottom:12px;line-height:1.7}
+.ratio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ratio{background:#101b2b;border:1px solid var(--line);padding:10px;border-radius:10px;min-width:0}
+.ratio strong{display:block;color:var(--gold);font-size:13px;margin-bottom:5px}
+.ratio small{display:block;margin-bottom:8px;color:var(--muted);font-size:11px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:150px}
+.place-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.place-card{margin:0;min-width:0}
+.place-card h3{margin:5px 0;color:var(--gold);font-size:16px}
+.place-id{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.preview{background:#091625;border-radius:9px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.preview img{width:100%;height:110px;object-fit:contain;display:block}
+.preview div{padding:6px;font-size:11px;color:var(--muted)}
+.missing{height:80px;display:grid;place-items:center;color:var(--muted);font-size:10px}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;grid-column:1/-1}
+.status{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){.place-grid{grid-template-columns:1fr}}
+@media(min-width:700px){.ratio-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="dashboard.html">← KEMBALI KE DASHBOARD</a>
+</header>
+
+<main>
+<h1>🌄 Bank Latar Produksi</h1>
+<p>
+Perpustakaan lokasi dan gambar latar untuk menjaga konsistensi
+tempat dalam setiap episode animasi.
+</p>
+
+<section class="panel">
+<h2 id="formTitle">Tambah Lokasi Baru</h2>
+
+<div class="notice">
+Satu lokasi dapat memiliki empat pilihan rasio gambar.
+Jika kamu hanya menambahkan satu rasio, gambar rasio lainnya
+tetap dipertahankan.
+</div>
+
+<form id="backgroundForm">
+<input type="hidden" id="editingId">
+
+<label for="placeName">Nama lokasi *</label>
+<input id="placeName" required placeholder="Contoh: Pasar Desa">
+
+<label for="placeDescription">Deskripsi dan suasana lokasi</label>
+<textarea id="placeDescription" placeholder="Contoh: Pasar tradisional Indonesia, ramai pada pagi hari."></textarea>
+
+<label>Gambar latar berdasarkan rasio</label>
+
+<div class="ratio-grid">
+<div class="ratio">
+<strong>16:9 — Landscape</strong>
+<small>YouTube / layar lebar</small>
+<input id="file169" type="file" accept="image/*">
+</div>
+<div class="ratio">
+<strong>9:16 — Portrait</strong>
+<small>Shorts / Reels / TikTok</small>
+<input id="file916" type="file" accept="image/*">
+</div>
+<div class="ratio">
+<strong>1:1 — Square</strong>
+<small>Video persegi</small>
+<input id="file11" type="file" accept="image/*">
+</div>
+<div class="ratio">
+<strong>4:5 — Portrait</strong>
+<small>Format portrait</small>
+<input id="file45" type="file" accept="image/*">
+</div>
+</div>
+
+<div class="buttons">
+<button class="primary" id="saveButton" type="submit">SIMPAN LOKASI</button>
+<button class="secondary" id="cancelButton" type="button">BATAL</button>
+</div>
+<div class="status" id="formStatus" aria-live="polite"></div>
+</form>
+</section>
+
+<section>
+<div class="toolbar">
+<h2 style="margin:0">Koleksi Latar</h2>
+<input id="search" type="search" placeholder="Cari lokasi...">
+</div>
+<p id="count">Memuat koleksi...</p>
+<div id="places" class="place-grid"></div>
+</section>
+
+<div class="notice">
+Data lokasi disimpan di browser/perangkat ini menggunakan IndexedDB
+dan localStorage. Belum otomatis tersinkron ke cloud atau mesin video AI.
+Jangan hapus data situs Safari jika ingin mempertahankan gambar yang tersimpan.
+</div>
+</main>
+
+<script>
+"use strict";
+
+const META_KEY="davdesign_locations";
+const DB_NAME="davdesign_background_bank";
+const STORE_NAME="backgrounds";
+const DB_VERSION=1;
+
+const RATIOS=[
+  {key:"169",input:"file169",label:"16:9",description:"Landscape"},
+  {key:"916",input:"file916",label:"9:16",description:"Portrait"},
+  {key:"11",input:"file11",label:"1:1",description:"Square"},
+  {key:"45",input:"file45",label:"4:5",description:"Portrait"}
+];
+
+let places=[];
+let db=null;
+let busy=false;
+
+const $=id=>document.getElementById(id);
+
+function loadMeta(){
+  try{
+    const value=JSON.parse(localStorage.getItem(META_KEY)||"[]");
+    return Array.isArray(value)?value:[];
+  }catch(error){
+    console.warn("Metadata latar tidak dapat dibaca",error);
+    return [];
+  }
+}
+
+function saveMeta(){
+  localStorage.setItem(META_KEY,JSON.stringify(places));
+}
+
+function makeId(){
+  return "BG-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+
+    request.onupgradeneeded=()=>{
+      const database=request.result;
+      if(!database.objectStoreNames.contains(STORE_NAME)){
+        database.createObjectStore(STORE_NAME,{keyPath:"id"});
+      }
+    };
+
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+    request.onblocked=()=>reject(new Error("Database sedang digunakan tab lain."));
+  });
+}
+
+function dbRequest(mode,action,value){
+  return new Promise((resolve,reject)=>{
+    if(!db){
+      reject(new Error("Database belum siap."));
+      return;
+    }
+
+    const transaction=db.transaction(STORE_NAME,mode);
+    const store=transaction.objectStore(STORE_NAME);
+    const request=value===undefined
+      ?store[action]()
+      :store[action](value);
+
+    let result;
+
+    request.onsuccess=()=>{result=request.result;};
+    request.onerror=()=>reject(request.error);
+    transaction.oncomplete=()=>resolve(result);
+    transaction.onerror=()=>reject(transaction.error);
+    transaction.onabort=()=>reject(transaction.error||new Error("Transaksi dibatalkan."));
+  });
+}
+
+async function getRecord(id){
+  try{
+    return await dbRequest("readonly","get",id);
+  }catch(error){
+    console.warn("Gambar lokasi tidak dapat dibaca",error);
+    return null;
+  }
+}
+
+function clearForm(){
+  $("backgroundForm").reset();
+  $("editingId").value="";
+  $("formTitle").textContent="Tambah Lokasi Baru";
+  $("saveButton").textContent="SIMPAN LOKASI";
+  $("formStatus").textContent="";
+}
+
+async function saveLocation(event){
+  event.preventDefault();
+
+  if(busy)return;
+
+  const name=$("placeName").value.trim();
+  if(!name){
+    alert("Nama lokasi wajib diisi.");
+    return;
+  }
+
+  const editingId=$("editingId").value;
+  const existing=editingId
+    ?places.find(place=>place.id===editingId)
+    :null;
+
+  if(editingId&&!existing){
+    alert("Lokasi tidak ditemukan. Muat ulang halaman.");
+    return;
+  }
+
+  const files={};
+
+  for(const ratio of RATIOS){
+    const file=$(ratio.input).files[0];
+    if(file){
+      if(!file.type.startsWith("image/")){
+        alert("File harus berupa gambar.");
+        return;
+      }
+      files[ratio.key]=file;
+    }
+  }
+
+  const oldRecord=existing?await getRecord(editingId):null;
+  const oldImages=oldRecord?.images||{};
+
+  if(!existing&&!Object.keys(files).length){
+    alert("Upload minimal satu gambar latar.");
+    return;
+  }
+
+  if(existing&&!Object.keys(files).length&&!oldRecord){
+    alert("Gambar lama tidak dapat dibaca. Jangan lanjutkan dulu; periksa penyimpanan browser.");
+    return;
+  }
+
+  busy=true;
+  const button=$("saveButton");
+  button.disabled=true;
+  button.textContent="MENYIMPAN...";
+  $("formStatus").textContent="Sedang menyimpan lokasi dan gambar...";
+
+  try{
+    const id=existing?existing.id:makeId();
+    const now=new Date().toISOString();
+
+    const metadata={
+      ...(existing||{}),
+      id,
+      name,
+      description:$("placeDescription").value.trim(),
+      status:"Aktif",
+      updatedAt:now,
+      assetType:"animation-background"
+    };
+
+    if(!existing)metadata.createdAt=now;
+
+    const images={...oldImages,...files};
+
+    await dbRequest("readwrite","put",{id,images});
+
+    if(existing){
+      places[places.findIndex(place=>place.id===id)]=metadata;
+    }else{
+      places.push(metadata);
+    }
+
+    saveMeta();
+    clearForm();
+    await render();
+
+    $("formStatus").textContent="Lokasi berhasil disimpan.";
+  }catch(error){
+    console.error(error);
+    $("formStatus").textContent=
+      "Gagal menyimpan. Coba gambar yang lebih kecil atau periksa ruang penyimpanan.";
+    alert("Gagal menyimpan lokasi. Data lama tidak sengaja dihapus.");
+  }finally{
+    busy=false;
+    button.disabled=false;
+    button.textContent=$("editingId").value
+      ?"SIMPAN PERUBAHAN"
+      :"SIMPAN LOKASI";
+  }
+}
+
+async function editLocation(id){
+  const place=places.find(item=>item.id===id);
+  if(!place)return;
+
+  $("editingId").value=id;
+  $("placeName").value=place.name||"";
+  $("placeDescription").value=place.description||"";
+  $("formTitle").textContent="Edit Lokasi: "+place.name;
+  $("saveButton").textContent="SIMPAN PERUBAHAN";
+
+  RATIOS.forEach(ratio=>{
+    $(ratio.input).value="";
+  });
+
+  const record=await getRecord(id);
+  const available=RATIOS.filter(ratio=>record?.images?.[ratio.key]).length;
+
+  $("formStatus").textContent=
+    "Gambar tersimpan: "+available+" dari 4 rasio. Upload hanya rasio yang ingin ditambah atau diganti.";
+
+  $("backgroundForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function deleteLocation(id){
+  const place=places.find(item=>item.id===id);
+  if(!place)return;
+
+  if(!confirm("Hapus lokasi "+place.name+" beserta semua gambar latarnya?")){
+    return;
+  }
+
+  const oldPlaces=places.slice();
+
+  try{
+    places=places.filter(item=>item.id!==id);
+    saveMeta();
+
+    await dbRequest("readwrite","delete",id);
+    await render();
+  }catch(error){
+    console.error(error);
+    places=oldPlaces;
+    saveMeta();
+    alert("Lokasi gagal dihapus. Data metadata dipulihkan.");
+  }
+}
+
+async function render(){
+  const root=$("places");
+  const query=$("search").value.trim().toLocaleLowerCase("id-ID");
+
+  const filtered=places.filter(place=>
+    (String(place.name||"")+" "+String(place.description||""))
+      .toLocaleLowerCase("id-ID").includes(query)
+  );
+
+  $("count").textContent=
+    "Jumlah lokasi: "+places.length+" · Ditampilkan: "+filtered.length;
+
+  root.replaceChildren();
+
+  if(!filtered.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent=places.length
+      ?"Lokasi tidak ditemukan."
+      :"Belum ada lokasi. Tambahkan lokasi pertama di atas.";
+    root.append(empty);
+    return;
+  }
+
+  for(const place of filtered){
+    const card=document.createElement("article");
+    card.className="place-card";
+
+    const id=document.createElement("div");
+    id.className="place-id";
+    id.textContent=place.id||"Lokasi lama";
+
+    const title=document.createElement("h3");
+    title.textContent=place.name||"Lokasi tanpa nama";
+
+    const desc=document.createElement("p");
+    desc.textContent=place.description||"Belum ada deskripsi.";
+
+    const previews=document.createElement("div");
+    previews.className="preview-grid";
+
+    const record=await getRecord(place.id);
+    const images=record?.images||{};
+
+    for(const ratio of RATIOS){
+      const box=document.createElement("div");
+      box.className="preview";
+
+      const blob=images[ratio.key];
+
+      if(blob){
+        const img=document.createElement("img");
+        img.alt="Latar "+place.name+" "+ratio.label;
+        const url=URL.createObjectURL(blob);
+        img.src=url;
+        img.onload=()=>URL.revokeObjectURL(url);
+        img.onerror=()=>URL.revokeObjectURL(url);
+        box.append(img);
+      }else{
+        const missing=document.createElement("div");
+        missing.className="missing";
+        missing.textContent="Belum ada gambar";
+        box.append(missing);
+      }
+
+      const label=document.createElement("div");
+      label.textContent=ratio.label+" — "+ratio.description;
+      box.append(label);
+      previews.append(box);
+    }
+
+    const actions=document.createElement("div");
+    actions.className="buttons";
+
+    const edit=document.createElement("button");
+    edit.className="secondary";
+    edit.textContent="EDIT / TAMBAH RASIO";
+    edit.onclick=()=>editLocation(place.id);
+
+    const remove=document.createElement("button");
+    remove.className="danger";
+    remove.textContent="HAPUS";
+    remove.onclick=()=>deleteLocation(place.id);
+
+    actions.append(edit,remove);
+    card.append(id,title,desc,previews,actions);
+    root.append(card);
+  }
+}
+
+$("backgroundForm").addEventListener("submit",saveLocation);
+$("cancelButton").addEventListener("click",clearForm);
+$("search").addEventListener("input",render);
+
+(async function initialize(){
+  try{
+    db=await openDB();
+    places=loadMeta();
+    await render();
+  }catch(error){
+    console.error(error);
+    $("count").textContent="Penyimpanan gambar tidak tersedia di browser ini.";
+    alert("Tidak dapat membuka penyimpanan latar. Jangan hapus data situs Safari.");
+  }
+})();
+</script>
+</body>
+</html>
