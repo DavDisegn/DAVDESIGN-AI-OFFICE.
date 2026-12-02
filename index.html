@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAVDESIGN AI OFFICE - Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;font-family:Arial,sans-serif;
+ color:white;background:linear-gradient(135deg,#090909,#242424,#550b0b);
+}
+.login{
+ width:100%;max-width:390px;padding:35px 25px;text-align:center;
+ background:#171717;border:1px solid #4a2525;border-radius:18px;
+ box-shadow:0 15px 50px #0009;
+}
+.logo{font-size:42px;margin-bottom:10px}
+h1{font-size:23px;margin:8px 0;color:#fff}
+p{font-size:13px;color:#aaa;line-height:1.6}
+input{
+ width:100%;padding:15px;margin:15px 0;background:#252525;
+ border:1px solid #555;border-radius:9px;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:15px;background:#a71919;border:0;
+ border-radius:9px;color:white;font-weight:bold;font-size:15px;
+}
+#error{color:#ff7777;min-height:20px}
+small{color:#777}
+</style>
+</head>
+<body>
+<div class="login">
+ <div class="logo">🏢</div>
+ <h1>DAVDESIGN AI OFFICE</h1>
+ <p>KANTOR PRODUKSI ANIMASI AI<br>Silakan masukkan password kantor.</p>
+ <input id="password" type="password" placeholder="Password kantor">
+ <button onclick="login()">MASUK KE KANTOR</button>
+ <p id="error"></p>
+ <small>DAVDESIGN AI OFFICE © 2026</small>
+</div>
+<script>
+const PASSWORD_KANTOR = "030434";
+function login(){
+ const value=document.getElementById("password").value;
+ if(value===PASSWORD_KANTOR){
+  sessionStorage.setItem("davdesign_office_login","true");
+  location.href="dashboard/dashboard.html";
+ }else{
+  document.getElementById("error").textContent="Password salah. Silakan coba lagi.";
+ }
+}
+document.getElementById("password").addEventListener("keydown",function(e){
+ if(e.key==="Enter")login();
+});
+</script>
+</body>
+</html>
