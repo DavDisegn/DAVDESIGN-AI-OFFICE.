@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAVDESIGN AI — Mesin Animasi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f4f6fa;font-family:Arial,sans-serif;line-height:1.6}
+main{max-width:950px;margin:auto;padding:14px}
+.panel{background:#10233b;border:1px solid #344a63;border-radius:13px;padding:16px;margin:12px 0}
+h1,h2{color:#e4bd58}
+h1{font-size:22px}h2{font-size:17px}
+button,select{width:100%;padding:13px;border-radius:8px;margin:7px 0;font-size:14px}
+button{border:0;background:#d4ad45;color:#111;font-weight:bold}
+button:disabled{opacity:.5}
+select{background:#071426;color:white;border:1px solid #52647a}
+.muted{color:#aebaca;font-size:13px}
+.good{color:#75dda6}.bad{color:#ff9999}.warning{color:#ffd18a}
+.result{background:#091a2e;border-radius:9px;padding:13px;margin:9px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+a{color:#e4bd58}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<a href="dashboard.html">← Kembali ke Kantor Utama</a>
+<h1>DAVDESIGN AI ANIMATION ENGINE</h1>
+<p class="muted">David — AI Director dan pusat perencanaan produksi animasi.</p>
+<div class="good">● Gemini AI Director tersedia melalui Worker</div>
+<div class="warning">● Mesin render video belum terhubung</div>
+</section>
+
+<section class="panel">
+<h2>1. Pilih proyek</h2>
+<select id="project"><option value="">Memuat proyek...</option></select>
+<button id="refresh">PERBARUI DAFTAR PROYEK</button>
+<div id="projectInfo" class="result muted">Belum ada proyek.</div>
+</section>
+
+<section class="panel">
+<h2>2. Pemeriksaan bahan produksi</h2>
+<div id="checks" class="result muted">Pilih proyek terlebih dahulu.</div>
+</section>
+
+<section class="panel">
+<h2>3. Perintah kepada David</h2>
+<p class="muted">David mengoordinasikan perencanaan adegan berdasarkan cerita, dialog, karakter, dan latar yang Anda berikan. Gemini membantu menyusun arahan visual, gerakan karakter, ekspresi, kamera, dan arahan suara. Cerita dan dialog tidak boleh dibuat atau diubah oleh AI.</p>
+<button id="planButton" disabled>DAVID — BUAT RANCANGAN ADEGAN OTOMATIS</button>
+<div id="planStatus" class="result muted">Belum ada permintaan perencanaan.</div>
+</section>
+
+<section class="panel">
+<h2>4. Hasil rancangan AI Director</h2>
+<div id="planResult" class="result muted">Rancangan adegan belum dibuat.</div>
+<button id="download" disabled>UNDUH RANCANGAN JSON</button>
+</section>
+
+<section class="panel">
+<h2>5. Status produksi video</h2>
+<div class="result">
+<strong class="warning">RENDER VIDEO BELUM AKTIF</strong>
+<p class="muted">AI Director dapat menyusun rancangan adegan. Untuk menghasilkan video animasi, kita masih perlu menghubungkan mesin render video.</p>
+<p class="muted">Halaman ini belum mengirim permintaan render video.</p>
+</div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const WORKER="https://davdesign-ai-backend.akunquetsz.workers.dev";
+const KEYS={
+ projects:"davdesign_production_requests",
+ chars:"davdesign_character_identity",
+ oldChars:"davdesign_characters",
+ locations:"davdesign_locations",
+ plans:"davdesign_ai_director_plans"
+};
+
+const $=id=>document.getElementById(id);
+let current=null;
+let lastPlan=null;
+
+function read(key){
+ try{
+  const v=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(v))return v;
+  if(v&&typeof v==="object")return Object.values(v);
+ }catch(e){}
+ return [];
+}
+
+function norm(v){
+ return String(v||"").trim().toLowerCase();
+}
+
+function nameOf(c){
+ return c?.name||c?.character_name||c?.nama||c?.title||"";
+}
+
+function locName(l){
+ return l?.name||l?.nama||l?.title||l?.location_name||"";
+}
+
+function voiceOf(c){
+ let v=c?.voice_id||c?.voiceId||c?.selected_voice||c?.voice||"";
+ if(typeof v==="object"&&v){
+  v=v.voice_id||v.voiceId||v.id||v.name||"";
+ }
+ return String(v||"").trim();
+}
+
+function allChars(){
+ const a=read(KEYS.chars);
+ return a.length?a:read(KEYS.oldChars);
+}
+
+function linesOf(scene){
+ if(Array.isArray(scene.dialogue_lines)){
+  return scene.dialogue_lines
+   .filter(x=>x&&x.speaker&&x.dialogue)
+   .map(x=>({
+    speaker:String(x.speaker),
+    dialogue:String(x.dialogue)
+   }));
+ }
+
+ return String(scene.dialogue||"")
+  .split(/\r?\n/)
+  .map(line=>{
+   const m=line.match(/^\s*([^:：]{1,60})\s*[:：]\s*(.*?)\s*$/);
+   return m&&m[2]
+    ?{speaker:m[1].trim(),dialogue:m[2].trim()}
+    :null;
+  })
+  .filter(Boolean);
+}
+
+function scenesOf(p){
+ return Array.isArray(p.scenes)?p.scenes:[];
+}
+
+function speakersOf(scenes){
+ const result=[];
+
+ scenes.forEach(s=>{
+  linesOf(s).forEach(l=>{
+   if(!result.some(x=>norm(x)===norm(l.speaker))){
+    result.push(l.speaker);
+   }
+  });
+ });
+
+ return result;
+}
+
+function selectedCharacters(p){
+ const bank=allChars();
+ const snapshots=Array.isArray(p.selected_characters)
+  ?p.selected_characters:[ ];
+
+ return speakersOf(scenesOf(p)).map(name=>{
+  const snap=snapshots.find(c=>norm(nameOf(c))===norm(name));
+
+  const c=bank.find(x=>
+   (snap?.id&&x.id===snap.id)||
+   norm(nameOf(x))===norm(name)
+  )||snap;
+
+  if(!c)return {name,missing:true};
+
+  return {
+   id:c.id||"",
+   name:nameOf(c)||name,
+   voice_id:voiceOf(c),
+   voice_language:c.voice_language||c.language||"Indonesia",
+   voice_dialect:c.voice_dialect||c.dialect||"",
+   appearance:c.appearance||c.physical_description||c.ciri_fisik||"",
+   clothes:c.clothes||c.clothing||c.pakaian||"",
+   visual_signature:c.visual_signature||"",
+   personality:c.personality||"",
+   identity_locked:c.identity_locked!==false,
+   missing:false
+  };
+ });
+}
+
+function selectedLocations(p){
+ const bank=read(KEYS.locations);
+ const snapshots=Array.isArray(p.selected_locations)
+  ?p.selected_locations:[ ];
+
+ const names=[
+  ...new Set(
+   scenesOf(p)
+    .map(s=>String(s.location||"").trim())
+    .filter(Boolean)
+  )
+ ];
+
+ return names.map(name=>{
+  const snap=snapshots.find(l=>norm(locName(l))===norm(name));
+
+  const l=bank.find(x=>
+   (snap?.id&&x.id===snap.id)||
+   norm(locName(x))===norm(name)
+  )||snap;
+
+  return l?{
+   id:l.id||"",
+   name:locName(l)||name,
+   description:l.description||l.atmosphere||l.suasana||"",
+   ratio:l.ratio||l.aspect_ratio||""
+  }:{name,missing:true};
+ });
+}
+
+function checkData(p){
+ const scenes=scenesOf(p);
+ const chars=selectedCharacters(p);
+ const locs=selectedLocations(p);
+ const errors=[];
+
+ if(!scenes.length){
+  errors.push("Proyek belum memiliki adegan/dialog.");
+ }
+
+ if(!chars.length){
+  errors.push("Tidak ada karakter pembicara.");
+ }
+
+ if(chars.length>20){
+  errors.push("Jumlah karakter melebihi 20.");
+ }
+
+ chars.forEach(c=>{
+  if(c.missing){
+   errors.push("Karakter tidak ditemukan: "+c.name);
+  }else if(!c.voice_id){
+   errors.push("Voice ID belum tersedia: "+c.name);
+  }
+ });
+
+ if(locs.length>10){
+  errors.push("Jumlah latar melebihi 10.");
+ }
+
+ locs.forEach(l=>{
+  if(l.missing){
+   errors.push("Latar tidak ditemukan: "+l.name);
+  }
+ });
+
+ scenes.forEach((s,i)=>{
+  if(!s.location){
+   errors.push("Lokasi adegan "+(i+1)+" kosong.");
+  }
+  if(!linesOf(s).length){
+   errors.push("Dialog adegan "+(i+1)+" belum tersedia.");
+  }
+ });
+
+ return {chars,locs,scenes,errors};
+}
+
+function showChecks(){
+ current=read(KEYS.projects).find(
+  p=>String(p.id)===$("project").value
+ )||null;
+
+ lastPlan=null;
+ $("download").disabled=true;
+ $("planResult").textContent="Rancangan adegan belum dibuat.";
+ $("planStatus").textContent="Belum ada permintaan perencanaan.";
+
+ if(!current){
+  $("projectInfo").textContent="Pilih proyek terlebih dahulu.";
+  $("checks").textContent="Belum ada proyek.";
+  $("planButton").disabled=true;
+  return;
+ }
+
+ const r=checkData(current);
+
+ $("projectInfo").textContent=
+  "ID: "+current.id+
+  " | "+(current.title||"Proyek Animasi")+
+  " | "+r.scenes.length+" adegan"+
+  " | "+r.chars.length+" karakter"+
+  " | "+r.locs.length+" lokasi";
+
+ const lines=[];
+
+ r.chars.forEach(c=>{
+  lines.push(
+   (c.missing?"❌ ":"✅ ")+c.name+
+   (c.voice_id?" — Voice ID "+c.voice_id:" — Voice ID belum ada")
+  );
+ });
+
+ r.locs.forEach(l=>{
+  lines.push(
+   (l.missing?"❌ ":"✅ ")+"Latar: "+l.name
+  );
+ });
+
+ r.errors.forEach(e=>{
+  lines.push("❌ "+e);
+ });
+
+ if(!r.errors.length){
+  lines.push("✅ Semua bahan produksi ditemukan.");
+ }
+
+ $("checks").textContent=lines.join("\n");
+ $("checks").className="result "+(r.errors.length?"bad":"good");
+ $("planButton").disabled=!!r.errors.length;
+}
+
+function loadProjects(){
+ const list=read(KEYS.projects);
+ const select=$("project");
+ const previous=select.value;
+
+ select.replaceChildren();
+
+ const first=document.createElement("option");
+ first.value="";
+ first.textContent="Pilih proyek produksi";
+ select.appendChild(first);
+
+ list.slice().reverse().forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=(p.id||"Tanpa ID")+" — "+(p.title||"Proyek");
+  select.appendChild(o);
+ });
+
+ if(list.some(p=>String(p.id)===previous)){
+  select.value=previous;
+ }else if(list.length){
+  const target=list.find(p=>p.id==="PRD-002")||list[list.length-1];
+  select.value=target.id;
+ }
+
+ showChecks();
+}
+
+function subtitleSettings(projectId){
+ const revisions=read("davdesign_revision_requests")
+  .filter(x=>
+   String(x.project_id)===String(projectId)&&
+   ["id","none"].includes(x.subtitle_preference)
+  );
+
+ revisions.sort((a,b)=>
+  new Date(a.created_at||0)-new Date(b.created_at||0)
+ );
+
+ const r=revisions[revisions.length-1];
+
+ return r?.subtitle_preference==="id"
+  ?"Bahasa Indonesia"
+  :r?.subtitle_preference==="none"
+   ?"Tanpa subtitle"
+   :"Belum dipilih";
+}
+
+async function makePlan(){
+ if(!current)return;
+
+ const r=checkData(current);
+
+ if(r.errors.length){
+  $("planStatus").textContent=
+   "Pemeriksaan gagal:\n"+r.errors.join("\n");
+  return;
+ }
+
+ const button=$("planButton");
+ button.disabled=true;
+ button.textContent="DAVID SEDANG BEKERJA...";
+
+ $("planStatus").textContent=
+  "Mengirim bahan proyek kepada Gemini AI Director. Tunggu hingga selesai.";
+
+ try{
+  const payload={
+   project:{
+    id:current.id,
+    title:current.title||"Proyek Animasi",
+    style:current.animation||current.style||"Animasi 3D",
+    quality:current.quality||current.video_quality||"720p",
+    ratio:current.ratio||current.aspect_ratio||"16:9",
+    fps:current.fps||current.frame_rate||"24 FPS",
+    subtitle:subtitleSettings(current.id)
+   },
+
+   creative_authority:{
+    story_owner:"USER",
+    plot_owner:"USER",
+    dialogue_owner:"USER",
+    character_source:"BANK_KARAKTER",
+    location_source:"BANK_LATAR",
+    director:"DAVID",
+    rule:"AI dilarang membuat ide cerita, mengubah alur, menambah dialog, menghapus dialog, atau mengganti kata-kata dialog. AI hanya menyusun arahan produksi visual dan teknis berdasarkan materi pengguna."
+   },
+
+   characters:r.chars,
+   locations:r.locs,
+
+   scenes:r.scenes.map((s,i)=>({
+    scene_number:s.scene_number||i+1,
+    location:s.location,
+    dialogue_lines:linesOf(s)
+   }))
+  };
+
+  const response=await fetch(
+   WORKER+"/api/production/plan",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   }
+  );
+
+  let data;
+
+  try{
+   data=await response.json();
+  }catch(e){
+   throw new Error("Worker mengirim respons yang tidak bisa dibaca.");
+  }
+
+  if(!response.ok||!data.success){
+   throw new Error(
+    data.error||"AI Director gagal. HTTP "+response.status
+   );
+  }
+
+  if(!data.plan||!Array.isArray(data.plan.scenes)){
+   throw new Error("Hasil AI tidak memiliki rancangan adegan.");
+  }
+
+  lastPlan=data;
+
+  const history=read(KEYS.plans);
+
+  history.push({
+   project_id:current.id,
+   created_at:new Date().toISOString(),
+   model:data.model,
+   validated:data.validated,
+   plan:data.plan
+  });
+
+  localStorage.setItem(KEYS.plans,JSON.stringify(history));
+
+  $("planStatus").textContent=
+   "David menerima rancangan Gemini. Pemeriksaan dialog: "+
+   (data.validated?"LULUS":"BELUM LULUS")+". "+
+   "Ini adalah rancangan, bukan video hasil render.";
+
+  $("planStatus").className="result good";
+
+  showPlan(data.plan);
+  $("download").disabled=false;
+
+ }catch(error){
+  $("planStatus").textContent=
+   "Rancangan belum berhasil dibuat: "+error.message;
+
+  $("planStatus").className="result bad";
+
+ }finally{
+  button.disabled=false;
+  button.textContent="DAVID — BUAT RANCANGAN ADEGAN OTOMATIS";
+ }
+}
+
+function showPlan(plan){
+ const area=$("planResult");
+ area.replaceChildren();
+
+ const summary=document.createElement("p");
+ summary.textContent=
+  plan.production_summary||"Rancangan produksi David.";
+
+ area.appendChild(summary);
+
+ (plan.scenes||[]).forEach((scene,i)=>{
+  const box=document.createElement("div");
+  box.className="result";
+
+  const h=document.createElement("h3");
+  h.textContent=
+   "Adegan "+(scene.scene_number||i+1)+
+   " — "+(scene.location||"Lokasi");
+
+  box.appendChild(h);
+
+  const purpose=document.createElement("p");
+  purpose.textContent=scene.scene_purpose||"";
+  box.appendChild(purpose);
+
+  (scene.shots||[]).forEach(shot=>{
+   const pre=document.createElement("pre");
+
+   pre.textContent=
+    "SHOT "+shot.shot_number+" — "+(shot.shot_type||"")+
+    "\nKamera: "+(shot.camera_angle||"")+
+    "\nGerakan kamera: "+(shot.camera_movement||"")+
+    "\nAksi: "+(shot.visual_action||"")+
+    "\nPembicara: "+(shot.speaker||"")+
+    "\nVoice ID: "+(shot.voice_id||"")+
+    "\nDialog: "+(shot.exact_dialogue||"")+
+    "\nReaksi pendengar: "+
+    JSON.stringify(shot.listener_reactions||[]);
+
+   box.appendChild(pre);
+  });
+
+  area.appendChild(box);
+ });
+}
+
+function downloadPlan(){
+ if(!lastPlan)return;
+
+ const blob=new Blob(
+  [JSON.stringify(lastPlan,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=(current?.id||"DAVDESIGN")+
+  "-RANCANGAN-AI.json";
+
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("project").addEventListener("change",showChecks);
+$("refresh").addEventListener("click",loadProjects);
+$("planButton").addEventListener("click",makePlan);
+$("download").addEventListener("click",downloadPlan);
+
+loadProjects();
+</script>
+</main>
+</body>
+</html>
