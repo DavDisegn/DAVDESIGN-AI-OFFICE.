@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171512">
+<title>Koordinasi Tim | DAVDESIGN</title>
+<style>
+:root{
+ --bg:#171512;--panel:#252019;--gold:#d6ad70;
+ --light:#f5eee4;--muted:#b7aa99;--line:#51402f;
+ --green:#82d9a1;--yellow:#f0cb8a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#443525,transparent 50%),#171512;
+ color:var(--light);font-family:Arial,sans-serif;line-height:1.6
+}
+main{max-width:1050px;margin:auto;padding:16px}
+a{color:#e9ce9e;text-decoration:none}
+.back{display:inline-block;font-size:13px;margin:5px 0 16px}
+header,.panel{
+ background:linear-gradient(145deg,#2b241d,#1d1915);
+ border:1px solid var(--line);border-radius:14px;
+ padding:18px;margin-bottom:15px
+}
+header{border-color:#806344}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold)}
+h1{font-size:23px;color:#f1dfc1;margin:7px 0}
+h2{font-size:16px;color:#e8c993;margin:0 0 12px}
+.muted{color:var(--muted);font-size:12px}
+.summary{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:9px;margin-top:17px
+}
+.stat{background:#171410;border:1px solid var(--line);padding:12px;border-radius:9px}
+.stat strong{display:block;font-size:24px;color:#e9c68d}
+.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{
+ border:1px solid #947448;border-radius:8px;padding:11px 15px;
+ background:#443421;color:#f5e5c8;font-weight:bold;cursor:pointer
+}
+button:active{opacity:.7}
+.project{
+ background:#191612;border:1px solid var(--line);
+ border-radius:10px;padding:14px;margin:12px 0
+}
+.project-title{font-weight:bold;color:#f1d5a5;font-size:14px}
+.project-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.task{
+ background:#211c17;border:1px solid #57442f;
+ border-radius:9px;padding:12px;min-width:0
+}
+.task-name{font-size:12px;color:#f1dfc2;font-weight:bold}
+.task-employee{font-size:10px;color:var(--gold);margin-top:4px}
+.task-job{font-size:11px;color:#c6b8a5;margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-status{font-size:10px;color:var(--yellow);margin-top:9px}
+.pill{
+ display:inline-block;border:1px solid #806344;
+ border-radius:20px;padding:3px 8px;font-size:10px;color:#e6c994;margin-top:7px
+}
+.empty{
+ padding:18px;text-align:center;color:var(--muted);
+ background:#191612;border:1px dashed #655039;border-radius:9px;font-size:12px
+}
+.notice{padding:12px;background:#191612;border-left:3px solid var(--gold);font-size:11px;color:#c8b99f}
+@media(max-width:550px){
+ main{padding:11px}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .task-grid{grid-template-columns:1fr}h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="david-room.html">← Kembali ke Ruang David</a>
+
+<header>
+ <div class="eyebrow">DAVDESIGN AI OFFICE · INTERNAL</div>
+ <h1>KOORDINASI TUJUH DIVISI</h1>
+ <div class="muted">Pemantauan catatan pembagian tugas dari David</div>
+ <div class="summary">
+  <div class="stat"><strong id="projectCount">0</strong><span>Proyek</span></div>
+  <div class="stat"><strong id="taskCount">0</strong><span>Catatan tugas</span></div>
+  <div class="stat"><strong id="divisionCount">7</strong><span>Divisi</span></div>
+ </div>
+ <div class="toolbar">
+  <button id="refreshButton" type="button">PERBARUI DATA</button>
+  <a href="dashboard.html"><button type="button">KANTOR UTAMA</button></a>
+ </div>
+</header>
+
+<section class="panel">
+ <h2>Alur Koordinasi</h2>
+ <div class="notice">
+  Kamu memberikan perintah di Ruang David. David membuat catatan tugas untuk tujuh divisi. Halaman ini hanya membaca dan menampilkan catatan tersebut. Tidak ada tombol pembagian tugas manual agar tidak terjadi tugas ganda.
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Daftar Proyek dan Pembagian Tugas</h2>
+ <div class="muted" id="updatedAt">Belum diperbarui.</div>
+ <div id="projectList" style="margin-top:12px">
+  <div class="empty">Memuat data...</div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Fungsi Tujuh Divisi</h2>
+ <div id="divisionList"></div>
+</section>
+
+<section class="panel">
+ <h2>Status Integrasi</h2>
+ <div class="notice">
+  <b>Penyimpanan:</b> catatan tugas dibaca dari localStorage browser yang sama.<br><br>
+  <b>Koordinasi David:</b> pembagian tugas dicatat melalui Ruang David.<br><br>
+  <b>Pelaksanaan AI:</b> belum dapat dianggap berjalan hanya karena catatan tugas tampil di halaman ini. Pengiriman ke backend, pengerjaan AI, dan hasil render harus diuji secara terpisah.
+ </div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const PROJECT_KEY="davdesign_production_requests";
+const TASK_KEY="davdesign_production_assignments";
+
+const divisions=[
+ {id:"DIV-001",name:"Direksi dan Operasional",employee:"EMP-001",
+  job:"David menerima perintah pengguna, mengoordinasikan seluruh divisi, membagikan tugas, dan memantau produksi. David tidak membuat cerita atau dialog sendiri."},
+ {id:"DIV-002",name:"Riset dan Pengembangan",employee:"EMP-005",
+  job:"Mempelajari kebutuhan teknis dan referensi pendukung. Memberi rekomendasi teknis tanpa mengubah cerita pengguna."},
+ {id:"DIV-003",name:"Cerita dan Penulisan",employee:"EMP-009",
+  job:"Memeriksa naskah, urutan dialog, dan pembagian adegan. Menjaga dialog asli pengguna."},
+ {id:"DIV-004",name:"Desain dan Visual",employee:"EMP-013",
+  job:"Menggunakan karakter dari Bank Karakter dan latar dari Bank Latar. Menyiapkan pose, ekspresi, komposisi, pencahayaan, dan sudut kamera tanpa membuat ulang aset yang sudah tersedia."},
+ {id:"DIV-005",name:"Animasi dan Storyboard",employee:"EMP-017",
+  job:"Menyusun storyboard, gerakan karakter, ekspresi, lip-sync, perpindahan adegan, dan pergerakan kamera."},
+ {id:"DIV-006",name:"Suara dan Musik",employee:"EMP-022",
+  job:"Menggunakan Voice ID permanen karakter, menyesuaikan emosi dan bahasa, serta menyiapkan musik dan efek suara."},
+ {id:"DIV-007",name:"Quality Control",employee:"EMP-025",
+  job:"Memeriksa cerita, karakter, latar, gerakan, suara, subtitle, dan kualitas video. Meminta revisi jika ada kesalahan."}
+];
+
+const $=id=>document.getElementById(id);
+
+function readArray(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(data))return data;
+  if(data&&typeof data==="object")return Object.values(data);
+ }catch(error){console.warn("Tidak dapat membaca "+key,error)}
+ return [];
+}
+function safeText(value){
+ return String(value??"");
+}
+function createElement(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined)el.textContent=safeText(text);
+ return el;
+}
+function renderDivisions(){
+ const root=$("divisionList");
+ root.replaceChildren();
+ divisions.forEach(d=>{
+  const item=createElement("div","project");
+  item.append(
+   createElement("div","project-title",d.name),
+   createElement("div","project-meta",d.employee),
+   createElement("div","task-job",d.job)
+  );
+  root.append(item);
+ });
+}
+function statusText(task){
+ return task.status||"Status belum diisi";
+}
+function renderTask(task){
+ const card=createElement("div","task");
+ card.append(
+  createElement("div","task-name",task.department_name||task.department_id||"Divisi"),
+  createElement("div","task-employee",task.employee_id||"Penanggung jawab belum ditentukan"),
+  createElement("div","task-job",task.task_instructions||task.job||"Arahan tugas belum tersedia"),
+  createElement("div","task-status","Status: "+statusText(task))
+ );
+ return card;
+}
+function renderProjects(){
+ const projects=readArray(PROJECT_KEY);
+ const tasks=readArray(TASK_KEY);
+ $("projectCount").textContent=projects.length;
+ $("taskCount").textContent=tasks.length;
+ $("divisionCount").textContent=divisions.length;
+
+ const root=$("projectList");
+ root.replaceChildren();
+
+ if(!projects.length){
+  root.append(createElement("div","empty","Belum ada proyek tersimpan. Masukkan perintah melalui Ruang David."));
+  return;
+ }
+
+ projects.slice().reverse().forEach(project=>{
+  const card=createElement("article","project");
+  const title=createElement("div","project-title",
+   (project.id||"Tanpa ID")+" — "+(project.title||"Proyek tanpa judul"));
+  const meta=createElement("div","project-meta",
+   "Gaya: "+(project.animation||project.style||"-")+
+   " · Kualitas: "+(project.quality||"-")+
+   " · Dibuat: "+(project.created_at||project.createdAt?
+    new Date(project.created_at||project.createdAt).toLocaleString("id-ID"):"-"));
+  const projectTasks=tasks.filter(t=>t.production_id===project.id);
+  const info=createElement("div","project-meta",
+   projectTasks.length+" catatan tugas ditemukan untuk proyek ini.");
+  const pill=createElement("span","pill",
+   projectTasks.length>=7?"7 catatan tugas tersedia":
+   projectTasks.length+" dari 7 catatan tugas");
+  card.append(title,meta,info,pill);
+
+  if(projectTasks.length){
+   const grid=createElement("div","task-grid");
+   projectTasks.forEach(task=>grid.append(renderTask(task)));
+   card.append(grid);
+  }else{
+   card.append(createElement("div","empty",
+    "Belum ada catatan pembagian tugas dari David untuk proyek ini."));
+  }
+  root.append(card);
+ });
+}
+function refresh(){
+ renderDivisions();
+ renderProjects();
+ $("updatedAt").textContent="Data dibaca: "+new Date().toLocaleString("id-ID");
+}
+$("refreshButton").addEventListener("click",refresh);
+window.addEventListener("storage",refresh);
+refresh();
+</script>
+</body>
+</html>
