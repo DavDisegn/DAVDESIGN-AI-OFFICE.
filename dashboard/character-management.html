@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Bank Karakter Gemini Canvas — DAVDESIGN</title>
+<style>
+:root{--bg:#101827;--panel:#19283d;--panel2:#22344c;--gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;--line:rgba(255,255,255,.13);--green:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif;line-height:1.5}
+header{padding:17px;background:#131f31;border-bottom:1px solid var(--line)}header a{color:var(--gold);text-decoration:none;font-size:13px}
+header h1{font-size:22px;margin:12px 0 4px}header p,small{font-size:12px;color:var(--muted)}
+main{max-width:1050px;margin:auto;padding:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}.notice{background:#26354a;border-left:3px solid var(--gold);padding:11px;border-radius:8px;font-size:12px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.full{grid-column:1/-1}
+label{display:block;font-size:12px;margin:0 0 5px}input,select,textarea{width:100%;padding:11px;background:#091625;border:1px solid var(--line);border-radius:8px;color:white;font:inherit}
+textarea{min-height:75px;resize:vertical}button{border:0;border-radius:8px;padding:11px 13px;font-weight:bold;font-size:12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--gold);color:#172033}.secondary{background:#30445e;color:white}.success{background:#174b3a;color:#d9ffeb}.danger{background:#572b35;color:#ffe0e4}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.buttons button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:var(--panel2);padding:10px;border-radius:9px;text-align:center}.stat strong{display:block;color:var(--gold);font-size:21px}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:9px}.preview div{background:#091625;padding:8px;border:1px dashed #49617d;border-radius:8px}.preview img{width:100%;height:130px;object-fit:contain}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.character{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.character h3{margin:0 0 6px}.character p{font-size:12px;overflow-wrap:anywhere;margin:5px 0}
+.pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:10px;margin:3px 3px 5px 0;background:#174b3a;color:#b9f5d3}
+.status{background:#091625;border-radius:9px;padding:11px;font-size:12px;overflow-wrap:anywhere;margin-top:10px}
+audio{width:100%;margin-top:10px}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px;grid-column:1/-1}
+@media(max-width:650px){.grid,.list,.preview{grid-template-columns:1fr}.stats{gap:5px}.stat{padding:8px 3px}}
+</style>
+</head>
+<body>
+<header><a href="dashboard.html">← KEMBALI KE DASHBOARD</a><h1>BANK KARAKTER + GEMINI CANVAS</h1><p>Satu karakter memiliki satu Voice ID tetap. Suasana bicara dapat berubah sesuai dialog.</p></header>
+<main>
+<div class="notice"><b>Aturan utama:</b> identitas karakter dan Voice ID disimpan di Bank Karakter. Suasana/emosi dipilih untuk kebutuhan dialog dan tidak mengganti Voice ID. Data lama di davdesign_character_identity, davdesign_characters, dan gambar IndexedDB dipertahankan.</div>
+<section class="stats">
+<div class="stat"><strong id="total">0</strong><small>Total karakter</small></div>
+<div class="stat"><strong id="withVoice">0</strong><small>Memiliki Voice ID</small></div>
+<div class="stat"><strong id="withoutVoice">0</strong><small>Belum memiliki suara</small></div>
+</section>
+<section class="panel" id="formPanel">
+<h2 id="formTitle">Tambah karakter</h2>
+<form id="form">
+<input type="hidden" id="editingId">
+<div class="grid">
+<div><label>Nama karakter *</label><input id="name" required></div>
+<div><label>Peran</label><input id="role"></div>
+<div><label>Jenis kelamin</label><select id="gender"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option><option>Lainnya</option></select></div>
+<div><label>Gaya visual</label><select id="model"><option>3D</option><option>2D</option><option>Realistis</option><option>Kartun</option></select></div>
+<div class="full"><label>Ciri wajah, rambut, dan bentuk tubuh *</label><textarea id="appearance" required></textarea></div>
+<div class="full"><label>Pakaian dan warna khas *</label><textarea id="clothes" required></textarea></div>
+<div><label>Aksesori</label><input id="accessories"></div>
+<div><label>Ciri visual khusus</label><input id="visualSignature"></div>
+<div class="full"><label>Kepribadian dan gaya bicara</label><textarea id="personality"></textarea></div>
+<div><label>Gambar wajah</label><input type="file" id="face" accept="image/*"></div>
+<div><label>Gambar tubuh</label><input type="file" id="body" accept="image/*"></div>
+<div class="full preview"><div><img id="facePreview" hidden><small id="faceLabel">Gambar wajah belum dipilih</small></div><div><img id="bodyPreview" hidden><small id="bodyLabel">Gambar tubuh belum dipilih</small></div></div>
+<div class="full"><label>URL referensi gambar tambahan</label><input id="referenceImage" type="url"></div>
+<div><label>Bahasa suara</label><select id="language"><option>Indonesia</option><option>Jawa-Indonesia</option><option>Jawa</option><option>Inggris</option></select></div>
+<div><label>Dialek/logat</label><select id="dialect"><option value="">Netral</option><option>Jawa Timur</option><option>Jawa Tengah</option><option>Jawa Timuran santai</option></select></div>
+<div class="full"><label>Catatan pengucapan</label><textarea id="languageNotes" placeholder="Contoh: Bahasa Indonesia dengan logat Jawa Timur ringan"></textarea></div>
+<div class="full"><h2>Identitas suara Gemini</h2><small>Pilih satu suara, dengarkan contoh, lalu simpan. Voice ID tidak boleh dipakai karakter lain.</small></div>
+<div><label>Voice ID Gemini *</label><select id="voiceId" required><option value="">Pilih Voice ID</option></select></div>
+<div><label>Deskripsi suara</label><input id="voiceDescription" placeholder="Contoh: berat, hangat, santai"></div>
+<div class="full"><label>Suasana untuk tes dialog</label><select id="emotion">
+<option value="neutral">Netral / alami</option><option value="calm">Santai / tenang</option><option value="happy">Senang / gembira</option><option value="excited">Bersemangat</option><option value="angry">Marah</option><option value="annoyed">Kesal</option><option value="sad">Sedih</option><option value="surprised">Kaget</option><option value="fearful">Takut</option><option value="sarcastic">Menyindir</option><option value="roasting">Roasting</option><option value="laughing">Tertawa</option><option value="whispering">Berbisik</option></select></div>
+<div class="full"><label>Kalimat tes suara</label><textarea id="testText">Halo, apa kabar? Senang bertemu dengan kalian hari ini.</textarea></div>
+</div>
+<div class="buttons"><button class="secondary" type="button" id="testButton">TES SUARA GEMINI</button><button class="primary" type="submit">SIMPAN KARAKTER</button><button class="secondary" type="button" id="cancel">BATAL / KOSONGKAN</button></div>
+<audio id="player" controls hidden></audio><div class="status" id="status">Pilih Voice ID dan tes suaranya sebelum menyimpan karakter.</div>
+</form>
+</section>
+<section class="panel">
+<h2>Daftar karakter</h2>
+<div class="grid"><div><label>Cari karakter</label><input id="search" placeholder="Nama karakter..."></div><div><label>Filter</label><select id="filter"><option value="all">Semua</option><option value="locked">Identitas terkunci</option><option value="unlocked">Belum terkunci</option><option value="missing">Belum ada Voice ID</option></select></div></div>
+<div id="characters" class="list" style="margin-top:12px"></div>
+</section>
+</main>
+<script>
+"use strict";
+const KEY="davdesign_character_identity",LEGACY="davdesign_characters",DB="davdesign_character_bank",STORE="images",WORKER="https://davdesign-ai-backend.akunquetsz.workers.dev";
+const VOICES=[["Achernar","female"],["Achird","male"],["Algenib","male"],["Algieba","male"],["Alnilam","male"],["Aoede","female"],["Autonoe","female"],["Callirrhoe","female"],["Charon","male"],["Despina","female"],["Enceladus","male"],["Erinome","female"],["Fenrir","male"],["Gacrux","female"],["Iapetus","male"],["Kore","female"],["Laomedeia","female"],["Leda","female"],["Orus","male"],["Puck","male"],["Pulcherrima","female"],["Rasalgethi","male"],["Sadachbia","male"],["Sadaltager","male"],["Schedar","male"],["Sulafat","female"],["Umbriel","male"],["Vindemiatrix","female"],["Zephyr","female"],["Zubenelgenubi","male"]];
+const EMOTIONS={neutral:"Speak naturally with a neutral, conversational tone.",calm:"Speak calmly, gently and relaxed.",happy:"Speak happily with a warm cheerful expression.",excited:"Speak with energetic excitement and enthusiasm.",angry:"Speak angrily with controlled intensity.",annoyed:"Speak with irritation and annoyance.",sad:"Speak sadly and emotionally, with a subdued tone.",surprised:"Speak with clear surprise and astonishment.",fearful:"Speak nervously and fearfully.",sarcastic:"Speak sarcastically with a subtle ironic tone.",roasting:"Speak teasingly with playful roasting energy, not cruel.",laughing:"Speak while laughing naturally.",whispering:"Whisper softly and clearly."};
+const $=id=>document.getElementById(id);let chars=[],db=null,editing=null,faceFile=null,bodyFile=null,audioURL=null;
+function read(k){try{let x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function norm(c){return {...c,id:c.id||c.character_id||makeId(),name:c.name||c.character_name||"",voice_id:c.voice_id||c.voiceId||"",voice_language:c.voice_language||c.voiceLanguage||"Indonesia",voice_dialect:c.voice_dialect||c.voiceDialect||"",identity_locked:Boolean(c.identity_locked??c.identityLocked),identity_history:c.identity_history||[]}}
+function makeId(){let i=1;while(chars.some(c=>c.id==="CHAR-"+String(i).padStart(3,"0")))i++;return "CHAR-"+String(i).padStart(3,"0")}
+function save(){localStorage.setItem(KEY,JSON.stringify(chars))}
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:"id"})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
+function imageGet(id){return new Promise(ok=>{if(!db)return ok(null);let r=db.transaction(STORE).objectStore(STORE).get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
+function imagePut(x){return new Promise((ok,no)=>{let t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(x);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+function imageDelete(id){return new Promise(ok=>{if(!db)return ok();let t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(id);t.oncomplete=ok;t.onerror=ok})}
+function populateVoices(){let s=$("voiceId");VOICES.forEach(([v,g])=>{let o=document.createElement("option");o.value=v;o.textContent=v+" — "+(g==="male"?"Laki-laki":"Perempuan");s.append(o)})}
+function dataForm(){return {name:$("name").value.trim(),role:$("role").value.trim(),gender:$("gender").value,model:$("model").value,appearance:$("appearance").value.trim(),clothes:$("clothes").value.trim(),accessories:$("accessories").value.trim(),visual_signature:$("visualSignature").value.trim(),personality:$("personality").value.trim(),reference_image:$("referenceImage").value.trim(),voice_language:$("language").value,voice_dialect:$("dialect").value,language_notes:$("languageNotes").value.trim(),voice_id:$("voiceId").value,voice_description:$("voiceDescription").value.trim(),voice_emotion:$("emotion").value}}
+function reset(){ $("form").reset();editing=null;faceFile=null;bodyFile=null;$("facePreview").hidden=true;$("bodyPreview").hidden=true;$("faceLabel").textContent="Gambar wajah belum dipilih";$("bodyLabel").textContent="Gambar tubuh belum dipilih";$("formTitle").textContent="Tambah karakter";$("status").textContent="Pilih Voice ID dan tes suaranya sebelum menyimpan."}
+function fill(c){editing=c.id;for(let [id,k] of [["name","name"],["role","role"],["gender","gender"],["model","model"],["appearance","appearance"],["clothes","clothes"],["accessories","accessories"],["visualSignature","visual_signature"],["personality","personality"],["referenceImage","reference_image"],["language","voice_language"],["dialect","voice_dialect"],["languageNotes","language_notes"],["voiceId","voice_id"],["voiceDescription","voice_description"],["emotion","voice_emotion"]])$(id).value=c[k]||"";$("formTitle").textContent="Edit karakter: "+c.name}
+function uniqueVoice(voice,id){return chars.find(c=>c.id!==id&&c.voice_id===voice)}
+function setImagePreview(kind,file){let img=$(kind+"Preview"),label=$(kind+"Label");if(file){img.src=URL.createObjectURL(file);img.hidden=false;label.textContent="Gambar "+(kind==="face"?"wajah":"tubuh")+" siap disimpan"}}
+$("face").onchange=e=>{faceFile=e.target.files[0]||null;setImagePreview("face",faceFile)};
+$("body").onchange=e=>{bodyFile=e.target.files[0]||null;setImagePreview("body",bodyFile)};
+$("testButton").onclick=async()=>{let voice=$("voiceId").value,text=$("testText").value.trim();if(!voice||!text){alert("Pilih Voice ID dan isi kalimat tes.");return}if(uniqueVoice(voice,editing)){alert("Voice ID ini sudah dipakai karakter lain.");return}
+let b=$("testButton");b.disabled=true;b.textContent="MEMBUAT AUDIO...";$("status").textContent="Mengirim tes suara ke Gemini melalui Cloudflare Worker...";
+try{let emotion=$("emotion").value,lang=$("language").value,dialect=$("dialect").value;let style=EMOTIONS[emotion]+" Speak in "+lang+". "+(dialect?"Dialect: "+dialect+". ":"")+"Read the exact supplied words without changing or adding dialogue.";
+let res=await fetch(WORKER+"/api/tts/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice,style})});let d=await res.json();if(!res.ok||!d.success||!d.audio)throw Error(d.error||"Gemini TTS gagal membuat audio.");
+let bin=atob(d.audio),pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+let rate=Number((d.mimeType||"").match(/rate=(\d+)/i)?.[1]||24000),buf=new ArrayBuffer(44+pcm.length),v=new DataView(buf);
+function w(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+w(0,"RIFF");v.setUint32(4,36+pcm.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);
+if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));$("player").src=audioURL;$("player").hidden=false;await $("player").play();$("status").textContent="Tes suara berhasil. Voice ID tetap "+voice+"; suasana tes: "+$("emotion").selectedOptions[0].textContent+".";
+}catch(e){$("status").textContent="Gagal: "+e.message;alert("Tes suara gagal: "+e.message)}finally{b.disabled=false;b.textContent="TES SUARA GEMINI"}};
+$("form").onsubmit=async e=>{e.preventDefault();let d=dataForm(),old=chars.find(c=>c.id===editing);if(!d.name||!d.appearance||!d.clothes||!d.voice_id){alert("Nama, ciri fisik, pakaian, dan Voice ID wajib diisi.");return}if(old?.identity_locked){alert("Buka kunci identitas sebelum mengubah karakter.");return}if(uniqueVoice(d.voice_id,editing)){alert("Voice ID sudah dipakai karakter "+uniqueVoice(d.voice_id,editing).name+". Setiap karakter wajib memiliki suara unik.");return}if(chars.some(c=>c.id!==editing&&c.name.toLowerCase()===d.name.toLowerCase())){alert("Nama karakter sudah dipakai.");return}
+let id=editing||makeId(),img=old?await imageGet(id):null;if(db&&(faceFile||bodyFile)){await imagePut({id,face:faceFile||img?.face||null,body:bodyFile||img?.body||null})}
+let c={...(old||{}),...d,id,face_image_id:(faceFile||img?.face)?id:"",body_image_id:(bodyFile||img?.body)?id:"",identity_locked:false,identity_snapshot:null,identity_history:old?.identity_history||[],updated_at:new Date().toISOString()};c.identity_history.push({date:new Date().toISOString(),action:old?"Profil diperbarui":"Karakter dibuat"});if(old)chars[chars.findIndex(x=>x.id===id)]=c;else{c.created_at=new Date().toISOString();chars.push(c)}save();reset();render();alert("Karakter tersimpan. Voice ID: "+c.voice_id)};
+async function render(){let q=$("search").value.toLowerCase(),f=$("filter").value;let list=chars.filter(c=>(c.name+" "+(c.role||"")).toLowerCase().includes(q)&&(f==="all"||(f==="locked"&&c.identity_locked)||(f==="unlocked"&&!c.identity_locked)||(f==="missing"&&!c.voice_id)));$("total").textContent=chars.length;$("withVoice").textContent=chars.filter(c=>c.voice_id).length;$("withoutVoice").textContent=chars.filter(c=>!c.voice_id).length;let root=$("characters");root.replaceChildren();if(!list.length){root.innerHTML='<div class="empty">Belum ada karakter yang cocok.</div>';return}
+for(let c of list){let card=document.createElement("article");card.className="character";let h=document.createElement("h3");h.textContent=c.name;card.append(h);let p=document.createElement("span");p.className="pill";p.textContent=c.identity_locked?"IDENTITAS TERKUNCI":"BELUM TERKUNCI";card.append(p);let v=document.createElement("span");v.className="pill";v.textContent="Voice ID: "+(c.voice_id||"Belum ada");card.append(v);["ID: "+c.id,"Peran: "+(c.role||"-"),"Ciri fisik: "+(c.appearance||"-"),"Pakaian: "+(c.clothes||"-"),"Bahasa: "+(c.voice_language||"-"),"Suasana default: "+(c.voice_emotion||"neutral")].forEach(t=>{let x=document.createElement("p");x.textContent=t;card.append(x)});
+let actions=document.createElement("div");actions.className="buttons";let edit=document.createElement("button");edit.className="secondary";edit.textContent="EDIT";edit.disabled=c.identity_locked;edit.onclick=async()=>{fill(c);let im=await imageGet(c.id);if(im?.face)setImagePreview("face",im.face);if(im?.body)setImagePreview("body",im.body);$("formPanel").scrollIntoView({behavior:"smooth"})};let lock=document.createElement("button");lock.className="success";lock.textContent=c.identity_locked?"BUKA KUNCI":"KUNCI IDENTITAS";lock.onclick=()=>{if(c.identity_locked&&!confirm("Buka kunci identitas "+c.name+"?"))return;if(!c.identity_locked&&!confirm("Kunci identitas "+c.name+"?"))return;c.identity_locked=!c.identity_locked;c.identity_snapshot=c.identity_locked?{...c}:null;c.identity_history.push({date:new Date().toISOString(),action:c.identity_locked?"Identitas dikunci":"Identitas dibuka"});save();render()};let del=document.createElement("button");del.className="danger";del.textContent="HAPUS";del.disabled=c.identity_locked;del.onclick=async()=>{if(!confirm("Hapus karakter "+c.name+"?"))return;chars=chars.filter(x=>x.id!==c.id);save();await imageDelete(c.id);render()};actions.append(edit,lock,del);card.append(actions);root.append(card)}}
+$("cancel").onclick=reset;$("search").oninput=render;$("filter").onchange=render;
+async function init(){populateVoices();try{await openDB()}catch(e){console.warn("IndexedDB tidak tersedia",e)}let saved=read(KEY);if(!saved.length){let legacy=read(LEGACY);if(legacy.length){saved=legacy;localStorage.setItem(KEY,JSON.stringify(legacy))}}chars=saved.map(norm);save();await render()}
+init();
+</script>
+</body>
+</html>
