@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Monitor Produksi | DAVDESIGN AI OFFICE</title>
+<style>
+:root{
+ --bg:#101827;--panel:#192538;--panel2:#223249;
+ --gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;
+ --line:#34445a;--green:#39c98a;--red:#ff7885;
+ --blue:#79baff;--yellow:#ffdfa0;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;line-height:1.5
+}
+header{
+ position:sticky;top:0;z-index:5;padding:13px 16px;
+ background:#101827ed;border-bottom:1px solid var(--line)
+}
+header a,.links a{color:var(--gold);text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:auto;padding:15px}
+h1{font-size:22px;color:var(--gold);margin:0 0 7px}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+h3{font-size:15px;color:#f1d18b;margin:0 0 7px}
+p{margin:7px 0}
+.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.panel,.project{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:15px;margin-bottom:14px
+}
+.stats{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin:14px 0
+}
+.stat{background:var(--panel2);border-radius:11px;padding:13px;min-width:0}
+.number{font-size:25px;font-weight:bold;color:var(--gold)}
+.stat-label{font-size:11px;color:var(--muted)}
+.toolbar{
+ display:flex;gap:9px;flex-wrap:wrap;align-items:center;
+ margin-bottom:12px
+}
+select,button{
+ background:#091625;color:white;border:1px solid var(--line);
+ border-radius:9px;padding:10px;font-size:13px
+}
+select{min-width:150px}
+button{
+ background:var(--gold);color:#172033;border:0;
+ font-weight:bold;cursor:pointer
+}
+.project{margin:12px 0;overflow-wrap:anywhere}
+.project-top{
+ display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+.project-id{font-size:10px;color:var(--muted)}
+.status{
+ display:inline-block;padding:5px 9px;border-radius:7px;
+ background:#30435c;font-size:11px;margin:7px 0
+}
+.status.finished{background:#174c3b;color:#a5f2ce}
+.status.running{background:#193e62;color:#b8dcff}
+.status.failed{background:#582b35;color:#ffd0d5}
+.status.waiting{background:#493b20;color:#ffdfa0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{
+ display:inline-block;background:#30435c;color:#e8c77d;
+ border-radius:7px;padding:5px 8px;font-size:10px
+}
+.warning{
+ background:#3b3020;color:#ffdda0;border-left:3px solid var(--gold);
+ border-radius:8px;padding:10px;font-size:12px;
+ line-height:1.6;margin-top:10px
+}
+.error{background:#492832;color:#ffd0d5;border-left-color:var(--red)}
+.info{background:#19364d;color:#c9e6ff;border-left-color:var(--blue)}
+.empty{
+ text-align:center;padding:24px 12px;color:var(--muted);font-size:13px
+}
+.links{display:flex;flex-wrap:wrap;gap:16px}
+.project-detail{
+ border-top:1px solid var(--line);margin-top:12px;
+ padding-top:10px;font-size:12px;color:var(--muted)
+}
+.task-section{
+ border-top:1px solid var(--line);margin-top:14px;padding-top:13px
+}
+.task-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;margin-top:10px
+}
+.task{
+ background:#111d2c;border:1px solid var(--line);
+ border-radius:10px;padding:12px;min-width:0
+}
+.task-name{font-size:12px;color:#f1dfc2;font-weight:bold}
+.task-employee{font-size:10px;color:var(--gold);margin-top:4px}
+.task-status{font-size:11px;margin-top:9px}
+.task-job{
+ font-size:11px;color:#c6b8a5;margin-top:8px;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.task-count{font-size:11px;color:var(--muted);margin-top:5px}
+.footer-note{font-size:11px;color:var(--muted);line-height:1.7}
+@media(min-width:650px){
+ .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ main{padding:11px}
+ .task-grid{grid-template-columns:1fr}
+ h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<a href="dashboard.html">← KEMBALI KE KANTOR UTAMA</a>
+</header>
+
+<main>
+
+<section class="panel">
+<h1>MONITOR PRODUKSI DAVDESIGN</h1>
+<p class="muted">
+Pantau proyek yang diperintahkan kepada David dan pembagian pekerjaan tujuh divisi.
+</p>
+<div class="links">
+<a href="david-room.html">Ruang David →</a>
+<a href="task-dispatch.html">Koordinasi Tim →</a>
+<a href="character-management.html">Bank Karakter →</a>
+<a href="locations.html">Bank Latar →</a>
+<a href="production-results.html">Hasil Animasi →</a>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat">
+<div class="number" id="total">0</div>
+<div class="stat-label">TOTAL PROYEK</div>
+</div>
+<div class="stat">
+<div class="number" id="waiting">0</div>
+<div class="stat-label">PROYEK MENUNGGU</div>
+</div>
+<div class="stat">
+<div class="number" id="running">0</div>
+<div class="stat-label">PROYEK BERJALAN</div>
+</div>
+<div class="stat">
+<div class="number" id="finished">0</div>
+<div class="stat-label">PROYEK SELESAI</div>
+</div>
+<div class="stat">
+<div class="number" id="failed">0</div>
+<div class="stat-label">PERLU DIPERIKSA</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>RINGKASAN PEKERJAAN TUJUH DIVISI</h2>
+<div class="stats">
+ <div class="stat">
+  <div class="number" id="taskTotal">0</div>
+  <div class="stat-label">CATATAN TUGAS</div>
+ </div>
+ <div class="stat">
+  <div class="number" id="taskWaiting">0</div>
+  <div class="stat-label">TUGAS MENUNGGU</div>
+ </div>
+ <div class="stat">
+  <div class="number" id="taskRunning">0</div>
+  <div class="stat-label">TUGAS BERJALAN</div>
+ </div>
+ <div class="stat">
+  <div class="number" id="taskFinished">0</div>
+  <div class="stat-label">TUGAS SELESAI</div>
+ </div>
+ <div class="stat">
+  <div class="number" id="taskFailed">0</div>
+  <div class="stat-label">TUGAS BERMASALAH</div>
+ </div>
+</div>
+<p class="muted">
+Angka ini menghitung catatan tugas yang tersimpan, bukan jumlah AI yang sedang bekerja.
+</p>
+</section>
+
+<section class="panel">
+<h2>DAFTAR PROYEK ANIMASI</h2>
+<div class="toolbar">
+<select id="filter" aria-label="Filter proyek">
+<option value="newest">Terbaru dahulu</option>
+<option value="oldest">Terlama dahulu</option>
+<option value="waiting">Menunggu</option>
+<option value="running">Dalam produksi</option>
+<option value="finished">Selesai</option>
+<option value="failed">Perlu diperiksa</option>
+</select>
+<button id="refresh" type="button">MUAT ULANG</button>
+</div>
+<p class="muted" id="lastUpdate">Memuat data...</p>
+<div id="projectList" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<h2>PEMBAGIAN TANGGUNG JAWAB</h2>
+<div id="divisionList"></div>
+</section>
+
+<section class="panel">
+<h2>CATATAN SISTEM</h2>
+<p class="footer-note">
+Halaman ini hanya membaca data dari penyimpanan browser:
+davdesign_production_requests dan davdesign_production_assignments.
+Halaman ini tidak membuat tugas baru, tidak mengubah status, dan tidak
+menjalankan AI secara otomatis.
+<br><br>
+Tugas yang tercatat belum berarti AI sudah mengerjakannya.
+Produksi baru boleh disebut selesai jika video hasil render benar-benar
+tersedia dan dapat diputar.
+</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const PROJECT_KEY="davdesign_production_requests";
+const TASK_KEY="davdesign_production_assignments";
+
+const divisions=[
+ {id:"DIV-001",name:"Direksi dan Operasional",employee:"EMP-001",
+  job:"David memimpin dan mengoordinasikan seluruh produksi serta memantau pekerjaan tujuh divisi. David tidak membuat cerita atau dialog sendiri."},
+ {id:"DIV-002",name:"Riset dan Pengembangan",employee:"EMP-005",
+  job:"Mempelajari kebutuhan teknis dan referensi pendukung. Memberikan rekomendasi teknis tanpa mengubah cerita pengguna."},
+ {id:"DIV-003",name:"Cerita dan Penulisan",employee:"EMP-009",
+  job:"Memeriksa naskah, urutan dialog, dan pembagian adegan. Menjaga dialog asli pengguna."},
+ {id:"DIV-004",name:"Desain dan Visual",employee:"EMP-013",
+  job:"Menggunakan karakter dari Bank Karakter dan latar dari Bank Latar. Menyiapkan pose, ekspresi, komposisi, pencahayaan, dan sudut kamera tanpa membuat ulang aset yang sudah tersedia."},
+ {id:"DIV-005",name:"Animasi dan Storyboard",employee:"EMP-017",
+  job:"Menyusun storyboard, gerakan karakter, ekspresi, lip-sync, perpindahan adegan, dan pergerakan kamera."},
+ {id:"DIV-006",name:"Suara dan Musik",employee:"EMP-022",
+  job:"Menggunakan Voice ID permanen karakter, menyesuaikan emosi dan bahasa, serta menyiapkan musik dan efek suara."},
+ {id:"DIV-007",name:"Quality Control",employee:"EMP-025",
+  job:"Memeriksa cerita, karakter, latar, gerakan, suara, subtitle, dan kualitas video. Meminta revisi jika ada kesalahan."}
+];
+
+const $=id=>document.getElementById(id);
+
+function readArray(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(data))return data;
+  if(data&&typeof data==="object")return Object.values(data);
+ }catch(error){
+  console.warn("Tidak dapat membaca "+key,error);
+ }
+ return [];
+}
+
+function el(tag,className,text){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined)node.textContent=String(text);
+ return node;
+}
+
+function dateValue(project){
+ return project.created_at||project.createdAt||"";
+}
+
+function formatDate(value){
+ if(!value)return "Belum tercatat";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())
+  ?String(value):date.toLocaleString("id-ID");
+}
+
+function projectStatus(project){
+ const s=String(project.status||"").toLowerCase().trim();
+
+ if(["selesai","completed","complete","approved","disetujui"].includes(s))
+  return "finished";
+
+ if(["produksi","processing","running","in_progress","rendering","dalam produksi"].includes(s))
+  return "running";
+
+ if(["gagal","failed","error","perlu diperiksa"].includes(s))
+  return "failed";
+
+ return "waiting";
+}
+
+function taskStatus(task){
+ const s=String(task.status||"").toLowerCase().trim();
+
+ if(["selesai","completed","complete","approved","disetujui"].includes(s))
+  return "finished";
+
+ if(["produksi","processing","running","in_progress","rendering","dalam produksi","sedang dikerjakan"].includes(s))
+  return "running";
+
+ if(["gagal","failed","error","perlu diperiksa","revisi","bermasalah"].includes(s))
+  return "failed";
+
+ return "waiting";
+}
+
+function statusLabel(status){
+ if(status==="finished")return "Selesai";
+ if(status==="running")return "Dalam Produksi";
+ if(status==="failed")return "Perlu Diperiksa";
+ return "Menunggu Pelaksanaan";
+}
+
+function renderDivisions(){
+ const root=$("divisionList");
+ root.replaceChildren();
+
+ divisions.forEach(d=>{
+  const card=el("div","project");
+  card.append(
+   el("div","task-name",d.name),
+   el("div","task-employee",d.employee),
+   el("div","task-job",d.job)
+  );
+  root.append(card);
+ });
+}
+
+function renderTask(task){
+ const card=el("div","task");
+ const status=taskStatus(task);
+
+ card.append(
+  el("div","task-name",task.department_name||task.department_id||"Divisi belum diketahui"),
+  el("div","task-employee",task.employee_id||"Penanggung jawab belum ditentukan"),
+  el("div","status "+status,"STATUS: "+statusLabel(status)),
+  el("div","task-job",task.task_instructions||task.job||"Arahan tugas belum tersedia")
+ );
+
+ if(task.created_at){
+  card.append(el("div","task-count","Catatan dibuat: "+formatDate(task.created_at)));
+ }
+
+ return card;
+}
+
+function renderProject(project,tasks){
+ const card=el("article","project");
+ const top=el("div","project-top");
+
+ const heading=el("div");
+ heading.append(
+  el("h3","",project.title||"Proyek tanpa judul"),
+  el("div","project-id","ID: "+(project.id||"Belum tersedia"))
+ );
+
+ const status=projectStatus(project);
+ top.append(
+  heading,
+  el("div","status "+status,"STATUS PROYEK: "+statusLabel(status))
+ );
+ card.append(top);
+
+ const tags=el("div","tags");
+ tags.append(
+  el("span","tag",project.animation||project.style||"Gaya belum dipilih"),
+  el("span","tag",project.quality||project.video_quality||"Kualitas belum dipilih"),
+  el("span","tag",project.ratio||project.aspect_ratio||"Rasio belum dipilih")
+ );
+ card.append(tags);
+
+ const detail=el("div","project-detail");
+ detail.append(
+  el("p","","Dibuat: "+formatDate(dateValue(project))),
+  el("p","","Jumlah karakter: "+(project.character_count??"Belum tercatat")),
+  el("p","","Jumlah adegan: "+(project.scene_count??"Belum tercatat"))
+ );
+
+ if(project.user_command||project.description){
+  detail.append(el("p","","Materi perintah: "+(project.user_command||project.description)));
+ }
+ card.append(detail);
+
+ const projectTasks=tasks.filter(t=>
+  String(t.production_id||"")===String(project.id||"")
+ );
+
+ const section=el("div","task-section");
+ const title=el("h3","","PEKERJAAN TUJUH DIVISI");
+ section.append(title);
+
+ section.append(el(
+  "div","task-count",
+  projectTasks.length+" dari 7 catatan tugas ditemukan untuk proyek ini."
+ ));
+
+ if(projectTasks.length){
+  const grid=el("div","task-grid");
+  projectTasks.forEach(task=>grid.append(renderTask(task)));
+  section.append(grid);
+
+  if(projectTasks.length<7){
+   section.append(el(
+    "div","warning",
+    "Belum semua catatan tugas ditemukan. Periksa Koordinasi Tim dan data proyek."
+   ));
+  }
+ }else{
+  section.append(el(
+   "div","warning",
+   "Belum ada catatan pembagian tugas David untuk proyek ini."
+  ));
+ }
+
+ card.append(section);
+
+ if(status==="waiting"){
+  card.append(el(
+   "div","warning",
+   "Perintah tersimpan. Status menunggu tidak berarti mesin AI sedang bekerja."
+  ));
+ }
+
+ if(status==="failed"){
+  card.append(el(
+   "div","warning error",
+   "Proyek perlu diperiksa sebelum proses dilanjutkan."
+  ));
+ }
+
+ const links=el("div","links");
+ links.style.marginTop="12px";
+
+ const david=el("a","","Buka Ruang David →");
+ david.href="david-room.html";
+
+ const coordination=el("a","","Buka Koordinasi Tim →");
+ coordination.href="task-dispatch.html";
+
+ const results=el("a","","Lihat Hasil Animasi →");
+ results.href="production-results.html";
+
+ links.append(david,coordination,results);
+ card.append(links);
+
+ return card;
+}
+
+function render(){
+ const projects=readArray(PROJECT_KEY);
+ const tasks=readArray(TASK_KEY);
+ const filter=$("filter").value;
+
+ const projectCounts={
+  total:projects.length,waiting:0,running:0,finished:0,failed:0
+ };
+
+ projects.forEach(p=>projectCounts[projectStatus(p)]++);
+
+ Object.keys(projectCounts).forEach(key=>{
+  $(key).textContent=projectCounts[key];
+ });
+
+ const taskCounts={
+  total:tasks.length,waiting:0,running:0,finished:0,failed:0
+ };
+
+ tasks.forEach(t=>taskCounts[taskStatus(t)]++);
+
+ $("taskTotal").textContent=taskCounts.total;
+ $("taskWaiting").textContent=taskCounts.waiting;
+ $("taskRunning").textContent=taskCounts.running;
+ $("taskFinished").textContent=taskCounts.finished;
+ $("taskFailed").textContent=taskCounts.failed;
+
+ let shown=projects.slice();
+
+ if(["waiting","running","finished","failed"].includes(filter)){
+  shown=shown.filter(p=>projectStatus(p)===filter);
+ }
+
+ shown.sort((a,b)=>{
+  const da=new Date(dateValue(a)||0).getTime();
+  const db=new Date(dateValue(b)||0).getTime();
+  return filter==="oldest"?da-db:db-da;
+ });
+
+ const root=$("projectList");
+ root.replaceChildren();
+
+ $("lastUpdate").textContent=
+  "Terakhir diperbarui: "+new Date().toLocaleString("id-ID")+
+  " · "+shown.length+" proyek ditampilkan.";
+
+ if(!shown.length){
+  root.append(el(
+   "div","empty",
+   projects.length
+    ?"Tidak ada proyek pada kategori ini."
+    :"Belum ada proyek. Berikan perintah melalui Ruang David."
+  ));
+ }else{
+  shown.forEach(project=>root.append(renderProject(project,tasks)));
+ }
+
+ renderDivisions();
+}
+
+$("filter").addEventListener("change",render);
+$("refresh").addEventListener("click",render);
+
+window.addEventListener("storage",event=>{
+ if(!event.key||event.key===PROJECT_KEY||event.key===TASK_KEY){
+  render();
+ }
+});
+
+render();
+</script>
+</body>
+</html>
