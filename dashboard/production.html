@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102440">
+<title>Ruang Produksi | DAVDESIGN</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif}
+.production{max-width:1000px;margin:auto;padding:22px}
+.hero,.panel,.project-card{
+ background:#102440;color:white;border:1px solid #b99a55;
+ border-radius:14px;padding:22px;margin-bottom:20px
+}
+h1,h2,h3{color:#e5c477}
+h1{font-size:22px}
+h2{font-size:17px}
+.muted{color:#c5cbd5;line-height:1.6}
+.status{color:#e5c477;font-size:13px}
+.empty{color:#c5cbd5;padding:12px 0}
+.back{color:#e5c477;display:inline-block;margin-bottom:18px}
+.action{
+ display:block;text-align:center;text-decoration:none;
+ background:#c5a45e;color:#14243b;border-radius:8px;
+ padding:14px 18px;margin-top:12px;font-weight:bold
+}
+.action.secondary{background:#263d59;color:#e5c477;border:1px solid #b99a55}
+.project-card{background:#172d49}
+.project-card p{overflow-wrap:anywhere}
+.project-meta{font-size:12px;color:#c5cbd5;line-height:1.8}
+.project-card .project-status{color:#e5c477;font-weight:bold}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.count{
+ background:#172d49;border:1px solid #52647a;
+ border-radius:10px;padding:14px;text-align:center
+}
+.count strong{display:block;color:#e5c477;font-size:24px}
+.count span{font-size:12px;color:#c5cbd5}
+@media(max-width:520px){
+ .production{padding:12px}
+ .hero,.panel,.project-card{padding:15px}
+ .counts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<main class="production">
+
+<a class="back" href="dashboard.html">← Kembali ke Dashboard</a>
+
+<header class="hero">
+ <p>DAVDESIGN AI OFFICE</p>
+ <h1>RUANG PRODUKSI ANIMASI</h1>
+ <p class="muted">
+  Pusat pemantauan seluruh proyek animasi DAVDESIGN.
+  David mengoordinasikan pekerjaan produksi berdasarkan cerita,
+  dialog, karakter, dan latar yang Anda berikan.
+ </p>
+ <a class="action" href="david-room.html">BUKA RUANG DIREKTUR DAVID</a>
+ <a class="action secondary" href="ai-animation-engine.htm">BUKA MESIN ANIMASI</a>
+</header>
+
+<section class="panel">
+ <h2>Ringkasan Produksi</h2>
+ <div class="counts">
+  <div class="count">
+   <strong id="total">0</strong>
+   <span>Total Proyek</span>
+  </div>
+  <div class="count">
+   <strong id="waiting">0</strong>
+   <span>Menunggu Proses</span>
+  </div>
+  <div class="count">
+   <strong id="completed">0</strong>
+   <span>Selesai</span>
+  </div>
+ </div>
+ <p class="muted" id="lastUpdate">Data dibaca dari penyimpanan Safari.</p>
+</section>
+
+<section class="panel">
+ <h2>Daftar Proyek Animasi</h2>
+ <p class="muted">
+  Proyek yang disimpan melalui Ruang David akan muncul di sini.
+  Halaman ini hanya memantau data dan tidak membuat salinan proyek baru.
+ </p>
+ <button class="action" id="refresh" type="button">PERBARUI DAFTAR PROYEK</button>
+ <div id="productionList">
+  <p class="empty">Memuat proyek...</p>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Aturan Produksi DAVDESIGN</h2>
+ <p class="muted">
+  1. Ide, cerita, alur, dan dialog berasal dari pengguna.
+ </p>
+ <p class="muted">
+  2. David bertugas mengatur dan mengawasi seluruh tim, bukan menciptakan cerita.
+ </p>
+ <p class="muted">
+  3. Karakter wajib menggunakan Bank Karakter dan Voice ID tetap.
+ </p>
+ <p class="muted">
+  4. Latar wajib menggunakan Bank Latar.
+ </p>
+ <p class="muted">
+  5. Maksimal 20 karakter dan 10 latar dalam satu episode.
+ </p>
+ <p class="muted">
+  6. Hasil animasi harus dapat diperiksa dan direvisi sebelum disetujui.
+ </p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const STORAGE_KEY="davdesign_production_requests";
+
+function getProductions(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  console.error("Gagal membaca proyek:",error);
+  return [];
+ }
+}
+
+function safeText(value){
+ return String(value??"");
+}
+
+function projectStatus(item){
+ const status=safeText(item.status||"menunggu_integrasi_ai");
+ const label=safeText(item.status_label||"");
+
+ if(status==="completed"||status==="selesai")return "Selesai";
+ if(status==="rendering")return "Sedang Render";
+ if(status==="in_review")return "Menunggu Pemeriksaan";
+ if(status==="revision")return "Menunggu Revisi";
+ if(status==="menunggu_integrasi_ai")return "Menunggu Integrasi AI";
+ if(status==="menunggu_animation_engine")return "Menunggu Mesin Animasi";
+
+ return label||"Menunggu Proses";
+}
+
+function renderProductions(){
+ const list=document.getElementById("productionList");
+ const productions=getProductions();
+
+ document.getElementById("total").textContent=productions.length;
+
+ const completed=productions.filter(p=>
+  ["completed","selesai"].includes(safeText(p.status).toLowerCase())
+ ).length;
+
+ document.getElementById("completed").textContent=completed;
+ document.getElementById("waiting").textContent=productions.length-completed;
+
+ document.getElementById("lastUpdate").textContent=
+  "Terakhir diperbarui: "+new Date().toLocaleString("id-ID");
+
+ list.replaceChildren();
+
+ if(!productions.length){
+  const empty=document.createElement("p");
+  empty.className="empty";
+  empty.textContent="Belum ada proyek. Silakan berikan cerita dan dialog melalui Ruang David.";
+  list.appendChild(empty);
+  return;
+ }
+
+ productions.slice().reverse().forEach(item=>{
+  const card=document.createElement("article");
+  card.className="project-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=safeText(item.title||"Proyek Animasi");
+
+  const id=document.createElement("p");
+  id.className="status";
+  id.textContent=safeText(item.id||"Tanpa ID");
+
+  const status=document.createElement("p");
+  status.className="project-status";
+  status.textContent="Status: "+projectStatus(item);
+
+  const details=document.createElement("p");
+  details.className="project-meta";
+
+  const scenes=Array.isArray(item.scenes)?item.scenes:[];
+  const characters=Array.isArray(item.selected_characters)?item.selected_characters:[];
+  const locations=Array.isArray(item.selected_locations)?item.selected_locations:[];
+
+  details.textContent=
+   "Gaya: "+safeText(item.animation||item.style||"-")+
+   "\nKualitas: "+safeText(item.quality||"-")+
+   "\nAdegan: "+(item.scene_count??scenes.length)+
+   "\nKarakter: "+(item.character_count??characters.length)+
+   "\nLatar: "+(item.location_count??locations.length)+
+   "\nDibuat: "+(
+    item.created_at?
+    new Date(item.created_at).toLocaleString("id-ID"):"-"
+   );
+
+  const description=document.createElement("p");
+  description.className="muted";
+  description.textContent=safeText(
+   item.idea||item.user_command||"Belum ada ringkasan cerita."
+  );
+
+  card.append(heading,id,status,details,description);
+  list.appendChild(card);
+ });
+}
+
+document.getElementById("refresh").addEventListener("click",renderProductions);
+
+window.addEventListener("storage",function(event){
+ if(event.key===STORAGE_KEY)renderProductions();
+});
+
+renderProductions();
+</script>
+</body>
+</html>
