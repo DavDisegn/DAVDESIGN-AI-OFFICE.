@@ -1,0 +1,788 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Mesin Animasi | DAVDESIGN AI OFFICE</title>
+<style>
+:root{--bg:#101827;--panel:#192538;--panel2:#22344a;--gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;--line:rgba(255,255,255,.13);--green:#39c98a;--red:#ff8585;--yellow:#f2c879}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif;line-height:1.55}
+header{position:sticky;top:0;z-index:5;background:#101827ed;border-bottom:1px solid var(--line);padding:14px 16px}
+header a{color:var(--gold);text-decoration:none;font-size:12px}
+main{max-width:1050px;margin:auto;padding:15px}
+h1{font-size:23px;margin:14px 0 5px}
+h2{font-size:16px;color:var(--gold);margin:0 0 12px}
+p,.muted{font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:14px}
+.notice{background:#26354a;border-left:3px solid var(--gold);padding:11px;border-radius:8px;font-size:12px;margin:10px 0;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--panel2);padding:10px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--gold)}
+.stat small{font-size:10px;color:var(--muted)}
+textarea,input,select{width:100%;padding:11px;background:#091625;border:1px solid var(--line);border-radius:8px;color:white;font:inherit}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+button{border:0;border-radius:8px;padding:12px 14px;font-size:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--gold);color:#172033}
+.secondary{background:#30445e;color:white}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.buttons button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#101b2b;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card h3{font-size:14px;color:var(--gold);margin:0 0 7px}
+.card p{overflow-wrap:anywhere}
+.card img{width:100%;max-height:170px;object-fit:contain;background:#091625;border-radius:7px;margin-top:8px}
+.card audio{width:100%;margin-top:8px}
+.tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#30445e;font-size:10px;margin:3px 3px 3px 0}
+.good{color:var(--green)!important}
+.bad{color:var(--red)!important}
+.warn{color:var(--yellow)!important}
+.status{padding:11px;border-radius:8px;background:#091625;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted);grid-column:1/-1}
+.scene{border-left:3px solid var(--gold);padding:9px 12px;margin:10px 0;background:#101b2b;border-radius:0 8px 8px 0}
+.scene strong{color:var(--gold)}
+.line{font-size:12px;padding:5px 0;border-bottom:1px solid #ffffff12}
+.line:last-child{border:0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<a href="dashboard.html">← KEMBALI KE KANTOR UTAMA</a>
+</header>
+
+<main>
+<h1>🎬 MESIN ANIMASI DAVDESIGN</h1>
+<p>Pemeriksaan aset karakter, suara, latar, dialog, dan persiapan produksi animasi.</p>
+
+<div class="notice">
+<b>Aturan produksi DAVDESIGN:</b><br>
+Cerita dan dialog tetap berasal dari pengguna. Karakter, identitas, Voice ID, dan file suara diambil dari Bank Karakter. Gambar lokasi diambil dari Bank Latar. Tidak boleh mengganti suara atau karakter secara sembarangan.
+</div>
+
+<section class="stats">
+<div class="stat"><strong id="characterCount">0</strong><small>Karakter ditemukan</small></div>
+<div class="stat"><strong id="voiceCount">0</strong><small>Voice ID tersedia</small></div>
+<div class="stat"><strong id="audioCount">0</strong><small>File audio tersedia</small></div>
+<div class="stat"><strong id="locationCount">0</strong><small>Latar ditemukan</small></div>
+</section>
+
+<section class="panel">
+<h2>1. Naskah Produksi</h2>
+<p>Mesin mengambil perintah terakhir dari Ruang David. Kamu masih dapat memeriksa naskahnya di sini.</p>
+<textarea id="script" placeholder="Naskah dari Ruang David akan muncul di sini."></textarea>
+<div class="buttons">
+<button class="secondary" id="loadLatest">AMBIL PERINTAH TERAKHIR DAVID</button>
+<button class="secondary" id="checkAssets">PERIKSA BANK KARAKTER & LATAR</button>
+</div>
+<div id="projectInfo" class="status" style="margin-top:10px">Belum ada proyek yang dipilih.</div>
+</section>
+
+<section class="panel">
+<h2>2. Pemeriksaan Karakter dan Suara</h2>
+<p>Karakter dicocokkan otomatis berdasarkan nama yang tertulis sebelum tanda titik dua pada dialog.</p>
+<div id="characterResults" class="grid">
+<div class="empty">Belum dilakukan pemeriksaan.</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. Pemeriksaan Bank Latar</h2>
+<p>Nama setelah tulisan “Latar:” harus cocok dengan nama lokasi di Bank Latar.</p>
+<div id="locationResults" class="grid">
+<div class="empty">Belum dilakukan pemeriksaan.</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>4. Urutan Adegan dan Dialog</h2>
+<div id="sceneResults" class="status">Adegan akan ditampilkan setelah pemeriksaan.</div>
+</section>
+
+<section class="panel">
+<h2>5. Persiapan Pekerjaan Mesin Animasi</h2>
+<div id="readiness" class="status">Belum ada pemeriksaan aset.</div>
+<div class="buttons">
+<button class="primary" id="saveJob">SIMPAN RENCANA MESIN ANIMASI</button>
+</div>
+<div id="saveStatus" class="status" style="margin-top:10px">Rencana belum disimpan.</div>
+</section>
+
+<section class="panel">
+<h2>6. Riwayat Rencana Animasi</h2>
+<div id="jobHistory" class="status">Belum ada rencana tersimpan.</div>
+</section>
+
+<div class="notice">
+<b>Catatan penting:</b> Halaman ini membaca data Bank Karakter dan Bank Latar serta menyimpan rencana kerja di browser. Ini belum menjalankan render video. Video baru boleh disebut selesai apabila mesin render benar-benar mengembalikan file video yang bisa diputar.
+</div>
+</main>
+
+<script>
+"use strict";
+
+const CHARACTER_KEYS=["davdesign_character_identity","davdesign_characters"];
+const LOCATION_KEY="davdesign_locations";
+const PROJECT_KEY="davdesign_production_requests";
+const JOB_KEY="davdesign_animation_jobs";
+
+const CHAR_DB="davdesign_character_bank";
+const CHAR_STORE="images";
+const LOC_DB="davdesign_background_bank";
+const LOC_STORE="backgrounds";
+
+const $=id=>document.getElementById(id);
+
+let characters=[];
+let locations=[];
+let characterMedia={};
+let locationMedia={};
+let currentProject=null;
+let latestCheck=null;
+let objectURLs=[];
+
+function readArray(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(value))return value;
+  if(value&&typeof value==="object")return Object.values(value);
+ }catch(e){console.warn("Tidak dapat membaca",key,e)}
+ return [];
+}
+
+function readCharacters(){
+ for(const key of CHARACTER_KEYS){
+  const list=readArray(key);
+  if(list.length)return list;
+ }
+ return [];
+}
+
+function readLocations(){
+ return readArray(LOCATION_KEY);
+}
+
+function readProjects(){
+ return readArray(PROJECT_KEY);
+}
+
+function readJobs(){
+ return readArray(JOB_KEY);
+}
+
+function nameOfCharacter(c){
+ return String(c.name||c.character_name||c.nama||c.title||"").trim();
+}
+
+function idOfCharacter(c){
+ return String(c.id||c.character_id||"");
+}
+
+function voiceOf(c){
+ const v=c.voice_id||c.voiceId||c.selected_voice||c.selectedVoice||"";
+ if(typeof v==="string")return v.trim();
+ if(v&&typeof v==="object"){
+  return String(v.voice_id||v.voiceId||v.id||v.name||"").trim();
+ }
+ return "";
+}
+
+function nameOfLocation(l){
+ return String(l.name||l.nama||l.title||l.location_name||"").trim();
+}
+
+function openExistingDB(name){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){
+   reject(new Error("IndexedDB tidak tersedia."));
+   return;
+  }
+  const request=indexedDB.open(name);
+  request.onsuccess=()=>{
+   const db=request.result;
+   resolve(db);
+  };
+  request.onerror=()=>reject(request.error||new Error("Database tidak dapat dibuka."));
+ });
+}
+
+function getRecord(db,storeName,id){
+ return new Promise((resolve,reject)=>{
+  if(!db||!db.objectStoreNames.contains(storeName)){
+   resolve(null);
+   return;
+  }
+  try{
+   const request=db.transaction(storeName,"readonly").objectStore(storeName).get(id);
+   request.onsuccess=()=>resolve(request.result||null);
+   request.onerror=()=>reject(request.error);
+  }catch(e){reject(e)}
+ });
+}
+
+async function loadCharacterMedia(){
+ characterMedia={};
+ let db;
+ try{
+  db=await openExistingDB(CHAR_DB);
+  if(!db.objectStoreNames.contains(CHAR_STORE)){
+   db.close();
+   return;
+  }
+  for(const c of characters){
+   const id=idOfCharacter(c);
+   if(!id)continue;
+   characterMedia[id]=await getRecord(db,CHAR_STORE,id);
+  }
+  db.close();
+ }catch(e){
+  console.warn("Media karakter tidak dapat dibaca",e);
+  if(db)db.close();
+ }
+}
+
+async function loadLocationMedia(){
+ locationMedia={};
+ let db;
+ try{
+  db=await openExistingDB(LOC_DB);
+  if(!db.objectStoreNames.contains(LOC_STORE)){
+   db.close();
+   return;
+  }
+  for(const l of locations){
+   if(!l.id)continue;
+   locationMedia[l.id]=await getRecord(db,LOC_STORE,l.id);
+  }
+  db.close();
+ }catch(e){
+  console.warn("Gambar latar tidak dapat dibaca",e);
+  if(db)db.close();
+ }
+}
+
+function makeURL(blob){
+ if(!(blob instanceof Blob))return "";
+ const url=URL.createObjectURL(blob);
+ objectURLs.push(url);
+ return url;
+}
+
+function clearURLs(){
+ objectURLs.forEach(url=>URL.revokeObjectURL(url));
+ objectURLs=[];
+}
+
+function parseScript(source){
+ const scenes=[];
+ const dialogueLines=[];
+ const locationLines=[];
+ let currentLocation="";
+ let buffer=[];
+
+ function flush(){
+  if(!buffer.length)return;
+  const lines=buffer.splice(0);
+  scenes.push({
+   scene_number:scenes.length+1,
+   location:currentLocation,
+   dialogue_lines:lines,
+   character_names:[...new Set(lines.map(x=>x.speaker))]
+  });
+ }
+
+ source.split(/\r?\n/).forEach((original,index)=>{
+  const line=original.trim();
+  if(!line)return;
+
+  const loc=line.match(/^(?:latar|lokasi|background)\s*:\s*(.*?)\s*$/i);
+  if(loc){
+   flush();
+   currentLocation=loc[1].trim();
+   if(currentLocation){
+    locationLines.push({name:currentLocation,line:index+1});
+   }
+   return;
+  }
+
+  const match=line.match(/^([^:：]{1,60})\s*[:：]\s*(.*?)\s*$/);
+  if(match&&match[2]){
+   const item={
+    speaker:match[1].trim(),
+    dialogue:match[2],
+    original_line:original,
+    line:index+1
+   };
+   buffer.push(item);
+   dialogueLines.push(item);
+  }
+ });
+
+ flush();
+
+ return {scenes,dialogueLines,locationLines};
+}
+
+function uniqueNames(values){
+ const seen=new Set();
+ return values.filter(value=>{
+  const key=value.toLocaleLowerCase("id-ID");
+  if(!key||seen.has(key))return false;
+  seen.add(key);
+  return true;
+ });
+}
+
+function findCharacter(name){
+ return characters.find(c=>
+  nameOfCharacter(c).toLocaleLowerCase("id-ID")===
+  name.toLocaleLowerCase("id-ID")
+ )||null;
+}
+
+function findLocation(name){
+ return locations.find(l=>
+  nameOfLocation(l).toLocaleLowerCase("id-ID")===
+  name.toLocaleLowerCase("id-ID")
+ )||null;
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+function setProject(project){
+ currentProject=project;
+ const text=project?.user_command||project?.idea||project?.script||
+  project?.dialogue||"";
+ $("script").value=text;
+ $("projectInfo").textContent=project
+  ?"Proyek: "+(project.title||"Tanpa judul")+
+   " · ID: "+(project.id||"Tidak tercatat")+
+   " · Status: "+(project.status_label||project.status||"Belum diketahui")
+  :"Belum ada perintah produksi tersimpan dari Ruang David.";
+}
+
+function loadLatestProject(){
+ const projects=readProjects();
+ if(!projects.length){
+  currentProject=null;
+  $("projectInfo").textContent="Belum ada perintah di Ruang David.";
+  $("script").value="";
+  return;
+ }
+ const sorted=projects.slice().sort((a,b)=>
+  new Date(b.created_at||b.createdAt||0)-
+  new Date(a.created_at||a.createdAt||0)
+ );
+ setProject(sorted[0]);
+}
+
+function renderCharacters(matches){
+ const root=$("characterResults");
+ root.replaceChildren();
+
+ if(!matches.length){
+  root.innerHTML='<div class="empty">Tidak ada dialog karakter yang dapat dibaca.</div>';
+  return;
+ }
+
+ for(const item of matches){
+  const c=item.character;
+  const card=document.createElement("article");
+  card.className="card";
+
+  if(!c){
+   card.innerHTML=
+    '<h3>'+escapeHTML(item.name)+'</h3>'+
+    '<span class="tag bad">KARAKTER TIDAK DITEMUKAN</span>'+
+    '<p>Tambahkan karakter ini ke Bank Karakter terlebih dahulu.</p>';
+   root.append(card);
+   continue;
+  }
+
+  const id=idOfCharacter(c);
+  const media=characterMedia[id]||{};
+  const voice=voiceOf(c);
+  const audio=media.audio;
+  const face=media.face;
+  const body=media.body;
+
+  const voiceOK=Boolean(voice);
+  const audioOK=audio instanceof Blob;
+
+  let html='<h3>'+escapeHTML(nameOfCharacter(c))+'</h3>';
+  html+='<span class="tag">ID: '+escapeHTML(id||"Tidak ada")+'</span>';
+  html+='<p><b>Voice ID:</b> '+escapeHTML(voice||"Belum diisi")+'</p>';
+  html+='<p><b>Bahasa:</b> '+escapeHTML(c.voice_language||"Belum diatur")+'</p>';
+  html+='<p><b>Dialek:</b> '+escapeHTML(c.voice_dialect||"Tidak ditentukan")+'</p>';
+  html+='<p><b>Identitas:</b> '+escapeHTML(c.appearance||"Deskripsi belum diisi")+'</p>';
+  html+='<p><b>Pakaian:</b> '+escapeHTML(c.clothes||"Belum diisi")+'</p>';
+  html+='<p><b>Kepribadian:</b> '+escapeHTML(c.personality||"Belum diisi")+'</p>';
+  html+='<span class="tag '+(voiceOK?"good":"bad")+'">'+(voiceOK?"VOICE ID ADA":"VOICE ID KOSONG")+'</span>';
+  html+='<span class="tag '+(audioOK?"good":"bad")+'">'+(audioOK?"FILE AUDIO ADA":"FILE AUDIO BELUM ADA")+'</span>';
+
+  card.innerHTML=html;
+
+  if(face instanceof Blob){
+   const img=document.createElement("img");
+   img.alt="Referensi wajah "+nameOfCharacter(c);
+   img.src=makeURL(face);
+   card.append(img);
+  }
+
+  if(body instanceof Blob){
+   const img=document.createElement("img");
+   img.alt="Referensi tubuh "+nameOfCharacter(c);
+   img.src=makeURL(body);
+   card.append(img);
+  }
+
+  if(audioOK){
+   const audioPlayer=document.createElement("audio");
+   audioPlayer.controls=true;
+   audioPlayer.preload="none";
+   audioPlayer.src=makeURL(audio);
+   card.append(audioPlayer);
+  }
+
+  root.append(card);
+ }
+}
+
+function renderLocations(matches){
+ const root=$("locationResults");
+ root.replaceChildren();
+
+ if(!matches.length){
+  root.innerHTML='<div class="empty">Tidak ada nama latar pada naskah.</div>';
+  return;
+ }
+
+ for(const item of matches){
+  const l=item.location;
+  const card=document.createElement("article");
+  card.className="card";
+
+  if(!l){
+   card.innerHTML=
+    '<h3>'+escapeHTML(item.name)+'</h3>'+
+    '<span class="tag bad">LATAR TIDAK DITEMUKAN</span>'+
+    '<p>Nama lokasi tidak cocok dengan Bank Latar.</p>';
+   root.append(card);
+   continue;
+  }
+
+  const record=locationMedia[l.id]||{};
+  const images=record.images||{};
+  const ratioOrder=["169","916","11","45"];
+  let html='<h3>'+escapeHTML(nameOfLocation(l))+'</h3>';
+  html+='<span class="tag good">LOKASI DITEMUKAN</span>';
+  html+='<p>'+escapeHTML(l.description||"Tidak ada deskripsi.")+'</p>';
+  card.innerHTML=html;
+
+  let found=0;
+  for(const ratio of ratioOrder){
+   const blob=images[ratio];
+   if(!(blob instanceof Blob))continue;
+   found++;
+   const img=document.createElement("img");
+   img.alt="Gambar latar "+nameOfLocation(l);
+   img.src=makeURL(blob);
+   card.append(img);
+  }
+
+  const note=document.createElement("p");
+  note.textContent=found
+   ?"Gambar latar tersedia: "+found+" pilihan rasio."
+   :"Data lokasi ada, tetapi file gambar latar belum ditemukan.";
+  note.className=found?"good":"bad";
+  card.append(note);
+  root.append(card);
+ }
+}
+
+function renderScenes(parsed,locationMatches){
+ const root=$("sceneResults");
+ root.replaceChildren();
+
+ if(!parsed.scenes.length){
+  root.textContent="Belum ada adegan. Periksa format dialog Nama: dialog.";
+  return;
+ }
+
+ parsed.scenes.forEach(scene=>{
+  const box=document.createElement("div");
+  box.className="scene";
+
+  const heading=document.createElement("strong");
+  heading.textContent="ADEGAN "+scene.scene_number;
+  box.append(heading);
+
+  const location=document.createElement("p");
+  location.textContent="Latar: "+(scene.location||"Belum ditentukan");
+  box.append(location);
+
+  scene.dialogue_lines.forEach(line=>{
+   const div=document.createElement("div");
+   div.className="line";
+   div.textContent=line.speaker+": "+line.dialogue;
+   box.append(div);
+  });
+
+  root.append(box);
+ });
+}
+
+function checkAssets(){
+ clearURLs();
+
+ characters=readCharacters();
+ locations=readLocations();
+
+ const source=$("script").value.trim();
+ const parsed=parseScript(source);
+ const speakerNames=uniqueNames(parsed.dialogueLines.map(x=>x.speaker));
+ const locationNames=uniqueNames(parsed.locationLines.map(x=>x.name));
+
+ return Promise.all([
+  loadCharacterMedia(),
+  loadLocationMedia()
+ ]).then(()=>{
+  const characterMatches=speakerNames.map(name=>{
+   const character=findCharacter(name);
+   const media=character?characterMedia[idOfCharacter(character)]||{}:{};
+   return {
+    name,
+    character,
+    voice_id:character?voiceOf(character):"",
+    audio_available:media.audio instanceof Blob,
+    face_available:media.face instanceof Blob,
+    body_available:media.body instanceof Blob
+   };
+  });
+
+  const locationMatches=locationNames.map(name=>{
+   const location=findLocation(name);
+   const record=location?locationMedia[location.id]||{}:{};
+   const images=record.images||{};
+   return {
+    name,
+    location,
+    image_available:["169","916","11","45"].some(k=>images[k] instanceof Blob)
+   };
+  });
+
+  const errors=[];
+  const warnings=[];
+
+  if(!source)errors.push("Naskah masih kosong.");
+  if(!parsed.dialogueLines.length)errors.push("Tidak ada dialog dengan format Nama: dialog.");
+  if(speakerNames.length>20)errors.push("Jumlah karakter melebihi batas 20 karakter per episode.");
+  if(locationNames.length>10)errors.push("Jumlah lokasi melebihi batas 10 lokasi per episode.");
+
+  characterMatches.forEach(item=>{
+   if(!item.character)errors.push("Karakter tidak ada di Bank Karakter: "+item.name);
+   else{
+    if(!item.voice_id)errors.push("Voice ID belum tersedia: "+item.name);
+    if(!item.audio_available)errors.push("File audio belum tersedia di Bank Karakter: "+item.name);
+    if(!item.face_available)warnings.push("Gambar wajah belum tersedia: "+item.name);
+    if(!item.body_available)warnings.push("Gambar tubuh belum tersedia: "+item.name);
+   }
+  });
+
+  locationMatches.forEach(item=>{
+   if(!item.location)errors.push("Lokasi tidak ada di Bank Latar: "+item.name);
+   else if(!item.image_available)errors.push("Gambar latar belum tersedia: "+item.name);
+  });
+
+  if(!locationNames.length)warnings.push("Naskah belum memiliki baris Latar: nama lokasi.");
+
+  const uniqueVoices=characterMatches
+   .filter(x=>x.character&&x.voice_id)
+   .map(x=>x.voice_id);
+
+  const repeated=uniqueVoices.filter((v,i)=>uniqueVoices.indexOf(v)!==i);
+  if(repeated.length){
+   errors.push("Ada Voice ID yang dipakai lebih dari satu karakter. Periksa Bank Karakter.");
+  }
+
+  $("characterCount").textContent=characterMatches.filter(x=>x.character).length;
+  $("voiceCount").textContent=characterMatches.filter(x=>x.voice_id).length;
+  $("audioCount").textContent=characterMatches.filter(x=>x.audio_available).length;
+  $("locationCount").textContent=locationMatches.filter(x=>x.location).length;
+
+  renderCharacters(characterMatches);
+  renderLocations(locationMatches);
+  renderScenes(parsed,locationMatches);
+
+  latestCheck={
+   source,
+   parsed,
+   characterMatches,
+   locationMatches,
+   errors,
+   warnings,
+   checked_at:new Date().toISOString()
+  };
+
+  const ready=$("readiness");
+  ready.replaceChildren();
+
+  const title=document.createElement("b");
+  title.textContent=errors.length
+   ?"BELUM SIAP — ADA ASET YANG HARUS DIPERBAIKI"
+   :"PEMERIKSAAN DASAR SELESAI";
+  title.className=errors.length?"bad":"good";
+  ready.append(title);
+
+  const summary=document.createElement("p");
+  summary.textContent=
+   "Dialog: "+parsed.dialogueLines.length+
+   " · Adegan: "+parsed.scenes.length+
+   " · Karakter: "+speakerNames.length+
+   " · Lokasi: "+locationNames.length;
+  ready.append(summary);
+
+  errors.forEach(message=>{
+   const p=document.createElement("p");
+   p.className="bad";
+   p.textContent="✖ "+message;
+   ready.append(p);
+  });
+
+  warnings.forEach(message=>{
+   const p=document.createElement("p");
+   p.className="warn";
+   p.textContent="! "+message;
+   ready.append(p);
+  });
+
+  if(!errors.length){
+   const p=document.createElement("p");
+   p.className="good";
+   p.textContent="Karakter, Voice ID, audio, dan gambar latar yang diperiksa tersedia.";
+   ready.append(p);
+  }
+
+  const note=document.createElement("p");
+  note.textContent="Pemeriksaan aset tidak sama dengan render video. Mesin render belum dijalankan oleh halaman ini.";
+  ready.append(note);
+
+  $("saveStatus").textContent="Pemeriksaan selesai. Kamu dapat menyimpan rencana untuk ditinjau.";
+ });
+}
+
+function saveAnimationJob(){
+ if(!latestCheck){
+  $("saveStatus").textContent="Periksa aset terlebih dahulu.";
+  return;
+ }
+
+ const projectId=currentProject?.id||"";
+ const job={
+  id:"ANIM-"+Date.now(),
+  production_id:projectId,
+  project_title:currentProject?.title||"Produksi tanpa judul",
+  source:"DAVDESIGN_AI_ANIMATION_ENGINE",
+  original_script:latestCheck.source,
+  scenes:latestCheck.parsed.scenes,
+  character_ids:latestCheck.characterMatches
+   .filter(x=>x.character).map(x=>idOfCharacter(x.character)),
+  character_names:latestCheck.characterMatches.map(x=>x.name),
+  voice_ids:latestCheck.characterMatches.map(x=>({
+   character:x.name,
+   voice_id:x.voice_id,
+   audio_available:x.audio_available
+  })),
+  location_ids:latestCheck.locationMatches
+   .filter(x=>x.location).map(x=>x.location.id),
+  missing_assets:latestCheck.errors.slice(),
+  warnings:latestCheck.warnings.slice(),
+  identity_rule:"Gunakan profil, gambar, dan Voice ID tetap dari Bank Karakter. Jangan mengganti karakter atau suara.",
+  dialogue_rule:"Pertahankan dialog asli pengguna tanpa perubahan.",
+  audio_rule:"Ambil file audio dari Bank Karakter. Jangan memakai suara pengganti.",
+  lip_sync_required:true,
+  storyboard_required:true,
+  user_review_required:true,
+  render_status:"BELUM_DIRENDER",
+  production_status:latestCheck.errors.length
+   ?"PERLU_PERBAIKAN_ASET"
+   :"RENCANA_TERSIMPAN_MENUNGGU_INTEGRASI_RENDER",
+  created_at:new Date().toISOString()
+ };
+
+ try{
+  const jobs=readJobs();
+  jobs.unshift(job);
+  localStorage.setItem(JOB_KEY,JSON.stringify(jobs));
+  $("saveStatus").textContent=
+   "Rencana tersimpan dengan ID "+job.id+
+   ". Status: "+job.production_status+
+   ". Belum ada video yang dirender.";
+  renderHistory();
+ }catch(e){
+  $("saveStatus").textContent="Gagal menyimpan rencana: "+e.message;
+ }
+}
+
+function renderHistory(){
+ const jobs=readJobs();
+ const root=$("jobHistory");
+ root.replaceChildren();
+
+ if(!jobs.length){
+  root.textContent="Belum ada rencana tersimpan.";
+  return;
+ }
+
+ jobs.slice(0,8).forEach(job=>{
+  const item=document.createElement("div");
+  item.className="line";
+  item.textContent=
+   (job.project_title||"Proyek")+
+   " · "+(job.id||"Tanpa ID")+
+   " · "+(job.production_status||"Status tidak diketahui");
+  root.append(item);
+ });
+}
+
+async function initialize(){
+ characters=readCharacters();
+ locations=readLocations();
+ loadLatestProject();
+ renderHistory();
+
+ $("loadLatest").addEventListener("click",()=>{
+  loadLatestProject();
+  latestCheck=null;
+  $("readiness").textContent="Periksa ulang aset setelah mengambil perintah.";
+ });
+
+ $("checkAssets").addEventListener("click",()=>{
+  checkAssets().catch(e=>{
+   console.error(e);
+   $("readiness").textContent="Pemeriksaan gagal: "+e.message;
+  });
+ });
+
+ $("saveJob").addEventListener("click",saveAnimationJob);
+
+ $("script").addEventListener("input",()=>{
+  latestCheck=null;
+  $("readiness").textContent="Naskah berubah. Lakukan pemeriksaan ulang.";
+ });
+
+ $("characterCount").textContent=characters.length;
+ $("locationCount").textContent=locations.length;
+}
+
+initialize();
+</script>
+</body>
+</html>
