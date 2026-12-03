@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Studio Suara Multi-Karakter - DAVDESIGN</title>
+<style>
+:root{--bg:#101827;--panel:#19283d;--panel2:#22344c;--gold:#e8b85d;--text:#f4f6fa;--muted:#aab6c8;--line:rgba(255,255,255,.12);--green:#39c98a;--red:#ff7777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{padding:18px;background:#131f31;border-bottom:1px solid var(--line)}
+header a{color:var(--gold);text-decoration:none;font-size:13px}
+header h1{font-size:22px;margin:12px 0 4px}
+header p,small{font-size:12px;color:var(--muted)}
+main{max-width:950px;margin:auto;padding:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:15px}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+label{display:block;font-size:12px;margin-bottom:5px}
+textarea,input,select{width:100%;padding:11px;background:#091625;color:white;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px}
+textarea{min-height:190px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 14px;font-size:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--gold);color:#172033}
+.secondary{background:#30445e;color:white}
+.success{background:#174b3a;color:#d9ffeb}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.buttons button{flex:1}
+.notice,.status{background:#091625;padding:12px;border-radius:9px;font-size:12px;margin:10px 0;overflow-wrap:anywhere}
+.notice{background:#26354a;border-left:3px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.list{display:grid;gap:9px}
+.item{background:var(--panel2);padding:11px;border-radius:9px;border:1px solid var(--line);font-size:12px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.muted{color:var(--muted)}
+audio{width:100%;margin-top:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<a href="dashboard.html">← KEMBALI KE DASHBOARD</a>
+<h1>🎙️ STUDIO SUARA MULTI-KARAKTER</h1>
+<p>Satu naskah, banyak karakter, setiap karakter memakai suara tetap dari Bank Karakter.</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>1. Naskah Animasi</h2>
+<div class="notice">
+Masukkan dialog dengan format <b>Nama Karakter: dialog</b> dan lokasi dengan format <b>Latar: nama lokasi</b>. Sistem akan mencari semua pembicara di Bank Karakter secara otomatis.
+</div>
+<label for="script">Naskah multi-karakter</label>
+<textarea id="script" placeholder="Dika: Halo Jeck, apa kabar?
+Jeck: Baik, Dik. Kamu sendiri bagaimana?
+Latar: Jalan perumahan
+Musa: Ayo kita berangkat."></textarea>
+<small>Nama pembicara harus sesuai dengan nama karakter di Bank Karakter. Baris Latar tidak dibuat menjadi suara.</small>
+</section>
+
+<section class="panel">
+<h2>2. Pemeriksaan Karakter Otomatis</h2>
+<div id="summary" class="status">Memuat Bank Karakter...</div>
+<div id="characterList" class="list"></div>
+<button class="secondary" id="checkButton" style="width:100%;margin-top:10px">PERIKSA NASKAH</button>
+</section>
+
+<section class="panel">
+<h2>3. Pengaturan Suara</h2>
+<div class="grid">
+<div>
+<label for="language">Bahasa default</label>
+<select id="language">
+<option value="Indonesia">Bahasa Indonesia</option>
+<option value="Jawa-Indonesia">Jawa-Indonesia</option>
+</select>
+</div>
+<div>
+<label for="dialect">Logat default</label>
+<select id="dialect">
+<option value="Netral">Netral</option>
+<option value="Jawa Timur">Jawa Timur</option>
+<option value="Jawa Tengah">Jawa Tengah</option>
+<option value="Jawa Timuran santai">Jawa Timuran santai</option>
+</select>
+</div>
+</div>
+<div class="notice">
+Voice ID tidak dibuat atau diganti di halaman ini. Setiap dialog memakai Voice ID milik karakter yang ditemukan di Bank Karakter.
+</div>
+</section>
+
+<section class="panel">
+<h2>4. Buat Audio Semua Karakter</h2>
+<div class="status" id="progress">Belum ada proses audio.</div>
+<button class="primary" id="generateButton" style="width:100%">▶ BUAT AUDIO MULTI-KARAKTER</button>
+<audio id="player" controls hidden></audio>
+<div class="buttons">
+<button class="success" id="downloadButton" disabled>UNDUH AUDIO WAV</button>
+</div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const CHARACTER_KEY="davdesign_character_identity";
+const LEGACY_KEY="davdesign_characters";
+const WORKER_URL="https://davdesign-ai-backend.akunquetsz.workers.dev";
+
+const $=id=>document.getElementById(id);
+let characters=[];
+let parsedLines=[];
+let finalBlob=null;
+let finalUrl=null;
+
+function loadCharacters(){
+  try{
+    const data=JSON.parse(localStorage.getItem(CHARACTER_KEY)||"null");
+    if(Array.isArray(data))return data;
+  }catch(e){}
+  try{
+    const data=JSON.parse(localStorage.getItem(LEGACY_KEY)||"[]");
+    if(Array.isArray(data))return data;
+  }catch(e){}
+  return [];
+}
+
+function voiceId(c){
+  return c.voice_id||c.voiceId||"";
+}
+
+function findCharacter(name){
+  return characters.find(c=>
+    String(c.name||"").trim().toLowerCase()===name.trim().toLowerCase()
+  );
+}
+
+function parseScript(){
+  const lines=$("script").value.split(/\r?\n/);
+  const result=[];
+  const errors=[];
+  const used=new Map();
+
+  lines.forEach((raw,index)=>{
+    const line=raw.trim();
+    if(!line)return;
+
+    if(/^latar\s*:/i.test(line)){
+      result.push({type:"location",text:line.slice(line.indexOf(":")+1).trim(),line:index+1});
+      return;
+    }
+
+    const colon=line.indexOf(":");
+    if(colon<1){
+      errors.push("Baris "+(index+1)+": format harus Nama Karakter: dialog.");
+      return;
+    }
+
+    const name=line.slice(0,colon).trim();
+    const dialogue=line.slice(colon+1).trim();
+
+    if(!name||!dialogue){
+      errors.push("Baris "+(index+1)+": nama atau dialog masih kosong.");
+      return;
+    }
+
+    const character=findCharacter(name);
+    if(!character){
+      errors.push("Baris "+(index+1)+": karakter '"+name+"' tidak ditemukan di Bank Karakter.");
+      return;
+    }
+
+    if(!voiceId(character)){
+      errors.push("Karakter '"+character.name+"' belum memiliki Voice ID.");
+      return;
+    }
+
+    if(character.audio_file_id&&!character.audio_updated_at){
+      // Metadata audio lama tetap diperiksa melalui Bank Karakter.
+    }
+
+    used.set(character.id,character);
+    result.push({
+      type:"dialogue",
+      name:character.name,
+      character,
+      voice:voiceId(character),
+      text:dialogue,
+      line:index+1
+    });
+  });
+
+  const speakers=[...used.values()];
+  if(speakers.length>20)errors.push("Maksimal 20 karakter dalam satu episode.");
+
+  const voiceOwners=new Map();
+  speakers.forEach(c=>{
+    const id=voiceId(c);
+    if(voiceOwners.has(id)){
+      errors.push("Voice ID "+id+" dipakai lebih dari satu karakter: "+voiceOwners.get(id)+" dan "+c.name+".");
+    }else{
+      voiceOwners.set(id,c.name);
+    }
+  });
+
+  return {result,errors,speakers};
+}
+
+function showCheck(){
+  const parsed=parseScript();
+  parsedLines=parsed.result;
+
+  $("characterList").replaceChildren();
+
+  parsed.speakers.forEach(c=>{
+    const item=document.createElement("div");
+    item.className="item";
+    const title=document.createElement("strong");
+    title.textContent=c.name;
+    const detail=document.createElement("div");
+    detail.className="muted";
+    detail.textContent="Voice ID: "+voiceId(c);
+    const language=document.createElement("div");
+    language.className="muted";
+    language.textContent="Bahasa: "+(c.voice_language||"Indonesia")+" | Logat: "+(c.voice_dialect||"Netral");
+    item.append(title,detail,language);
+    $("characterList").append(item);
+  });
+
+  parsed.result.filter(x=>x.type==="location").forEach(x=>{
+    const item=document.createElement("div");
+    item.className="item";
+    item.textContent="📍 Latar: "+x.text;
+    $("characterList").append(item);
+  });
+
+  if(!parsed.speakers.length){
+    const item=document.createElement("div");
+    item.className="item muted";
+    item.textContent="Belum ditemukan dialog karakter.";
+    $("characterList").append(item);
+  }
+
+  const errors=parsed.errors;
+  $("summary").innerHTML="";
+  const count=document.createElement("strong");
+  count.textContent=parsed.speakers.length+" karakter ditemukan";
+  $("summary").append(count);
+
+  const detail=document.createElement("div");
+  detail.style.marginTop="7px";
+  detail.textContent=parsed.result.filter(x=>x.type==="dialogue").length+" baris dialog.";
+  $("summary").append(detail);
+
+  errors.forEach(e=>{
+    const row=document.createElement("div");
+    row.className="bad";
+    row.style.marginTop="6px";
+    row.textContent="⚠ "+e;
+    $("summary").append(row);
+  });
+
+  if(!errors.length&&parsed.speakers.length){
+    const ok=document.createElement("div");
+    ok.className="good";
+    ok.style.marginTop="7px";
+    ok.textContent="✓ Naskah siap diproses.";
+    $("summary").append(ok);
+  }
+  return parsed;
+}
+
+function decodeBase64(base64){
+  const binary=atob(base64);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+
+function getSampleRate(mime){
+  const match=String(mime||"").match(/rate=(\d+)/i);
+  return match?Number(match[1]):24000;
+}
+
+function makeWav(chunks,sampleRate){
+  let total=chunks.reduce((n,c)=>n+c.length,0);
+  const pcm=new Uint8Array(total);
+  let offset=0;
+  chunks.forEach(c=>{pcm.set(c,offset);offset+=c.length;});
+
+  const buffer=new ArrayBuffer(44+pcm.length);
+  const view=new DataView(buffer);
+  function write(pos,str){
+    for(let i=0;i<str.length;i++)view.setUint8(pos+i,str.charCodeAt(i));
+  }
+  write(0,"RIFF");
+  view.setUint32(4,36+pcm.length,true);
+  write(8,"WAVE");
+  write(12,"fmt ");
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true);
+  view.setUint16(34,16,true);
+  write(36,"data");
+  view.setUint32(40,pcm.length,true);
+  new Uint8Array(buffer,44).set(pcm);
+  return new Blob([buffer],{type:"audio/wav"});
+}
+
+async function requestSpeech(line){
+  const c=line.character;
+  const language=c.voice_language||$("language").value;
+  const dialect=c.voice_dialect||$("dialect").value;
+
+  const style=language==="Jawa-Indonesia"
+    ?"Speak naturally using Indonesian and Javanese pronunciation where appropriate. Dialect: "+dialect+". Read the exact supplied dialogue without changing its words."
+    :"Speak naturally in Indonesian. Dialect: "+dialect+". Read the exact supplied dialogue without changing its words.";
+
+  const response=await fetch(WORKER_URL+"/api/tts/preview",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      text:line.text,
+      voice:line.voice,
+      style:style
+    })
+  });
+
+  let data;
+  try{data=await response.json();}
+  catch(e){throw new Error("Respons server tidak dapat dibaca.");}
+
+  if(!response.ok||!data.success||!data.audio){
+    throw new Error(data.error||"Gagal membuat suara untuk "+line.name+".");
+  }
+
+  if(String(data.mimeType||"").toLowerCase().includes("wav")){
+    throw new Error("Server mengirim WAV, bukan PCM. Penggabungan audio belum dapat dilakukan dengan format ini.");
+  }
+
+  return {
+    bytes:decodeBase64(data.audio),
+    rate:getSampleRate(data.mimeType)
+  };
+}
+
+async function generateAll(){
+  const parsed=showCheck();
+  if(parsed.errors.length){
+    alert("Perbaiki pemeriksaan naskah terlebih dahulu. Lihat daftar peringatan.");
+    return;
+  }
+
+  const dialogue=parsed.result.filter(x=>x.type==="dialogue");
+  if(!dialogue.length){
+    alert("Belum ada dialog karakter.");
+    return;
+  }
+
+  const button=$("generateButton");
+  button.disabled=true;
+  $("downloadButton").disabled=true;
+  $("progress").textContent="Memulai pembuatan "+dialogue.length+" baris dialog...";
+
+  const chunks=[];
+  let sampleRate=null;
+
+  try{
+    for(let i=0;i<dialogue.length;i++){
+      const line=dialogue[i];
+      $("progress").textContent=
+        "Memproses "+(i+1)+" dari "+dialogue.length+
+        "\nKarakter: "+line.name+
+        "\nVoice ID: "+line.voice+
+        "\nDialog: "+line.text;
+
+      const result=await requestSpeech(line);
+
+      if(sampleRate===null)sampleRate=result.rate;
+      if(result.rate!==sampleRate){
+        throw new Error("Sample rate audio berbeda. Audio belum dapat digabungkan dengan aman.");
+      }
+
+      chunks.push(result.bytes);
+
+      // Jeda singkat antar dialog.
+      if(i<dialogue.length-1){
+        chunks.push(new Uint8Array(Math.round(sampleRate*0.25)*2));
+      }
+    }
+
+    finalBlob=makeWav(chunks,sampleRate);
+    if(finalUrl)URL.revokeObjectURL(finalUrl);
+    finalUrl=URL.createObjectURL(finalBlob);
+
+    $("player").src=finalUrl;
+    $("player").hidden=false;
+    $("downloadButton").disabled=false;
+    $("progress").textContent=
+      "✓ Audio multi-karakter selesai dibuat.\n"+
+      parsed.speakers.length+" karakter, "+dialogue.length+" dialog.\n"+
+      "Dengarkan hasilnya sebelum digunakan dalam produksi.";
+
+    $("player").play().catch(()=>{});
+  }catch(error){
+    console.error(error);
+    $("progress").textContent="Gagal: "+error.message;
+    alert("Pembuatan audio belum berhasil.\n\n"+error.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+function downloadAudio(){
+  if(!finalBlob||!finalUrl)return;
+  const a=document.createElement("a");
+  a.href=finalUrl;
+  a.download="DAVDESIGN-audio-multi-karakter.wav";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+$("checkButton").addEventListener("click",showCheck);
+$("generateButton").addEventListener("click",generateAll);
+$("downloadButton").addEventListener("click",downloadAudio);
+$("script").addEventListener("input",()=>{
+  $("summary").textContent="Naskah berubah. Tekan PERIKSA NASKAH untuk memeriksa kembali.";
+});
+
+characters=loadCharacters();
+$("summary").textContent=characters.length
+  +" profil karakter dimuat dari Bank Karakter. Masukkan naskah untuk memulai.";
+
+</script>
+</body>
+</html>
